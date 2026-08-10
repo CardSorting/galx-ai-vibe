@@ -35,6 +35,17 @@ Each application is owned by a user account, published with canonical routing (`
 
 ---
 
+## ⌨️ Interactive Keyboard Hotkeys & Shortcuts
+
+| Hotkey | Action | Description | Scope |
+| :--- | :--- | :--- | :--- |
+| `<Space>` | **Toggle Voice Input** | Activate Web Speech API audio stream | Voice Orb Stage |
+| `<Cmd + K>` / `<Ctrl + K>` | **Global Command Palette** | Open quick navigation and account switcher | System Wide |
+| `<Esc>` | **Close Dialog / Modal** | Dismiss active modal dialogs | Modals HUD |
+| `<Option + Remix>` | **Quick Remix / Fork** | 1-Click fork application under active account | App Cards & Headers |
+
+---
+
 ## 🏗️ System Flow & Edge Architecture
 
 ```mermaid
