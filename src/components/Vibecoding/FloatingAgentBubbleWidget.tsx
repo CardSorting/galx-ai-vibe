@@ -30,7 +30,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
     {
       id: 'msg_1',
       sender: 'ai',
-      text: `Hi there! I'm Fin, your AI PM agent. Your app is live on Pass ${passNumber}! How can I help evolve your app next?`,
+      text: `Hi there! I'm LUMI, your AI PM agent. Your app is live on Pass ${passNumber}! How can I help evolve your app next?`,
       timestamp: 'Just now',
     },
   ]);
@@ -39,8 +39,10 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
   const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isBuilding]);
+    if (isOpen) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages, isBuilding, isOpen]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -132,10 +134,10 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
   };
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 font-sans select-none">
-      {/* Pixel-Perfect Intercom Fin AI Messenger Panel */}
+    <>
+      {/* Intercom Fin AI Messenger Panel - Fixed Anchored Position above launcher */}
       {isOpen && (
-        <div className="mb-3 w-80 sm:w-96 h-[480px] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl animate-fade-slide-up">
+        <div className="fixed bottom-24 right-5 w-80 sm:w-96 h-[480px] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl z-50 animate-fade-slide-up">
           {/* Intercom Signature #5C24FF -> #0057FF Gradient Header */}
           <div className="p-4 bg-gradient-to-r from-[#5C24FF] via-[#3B28F6] to-[#0057FF] text-white border-b border-white/10 flex items-center justify-between shrink-0 shadow-md">
             <div className="flex items-center gap-3">
@@ -150,7 +152,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
               <div>
                 <h4 className="text-xs font-black tracking-wide flex items-center gap-1.5 text-white">
-                  Fin AI Agent
+                  LUMI AI Agent
                   <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">AI</span>
                 </h4>
                 <p className="text-[10px] font-semibold text-white/80">
@@ -203,7 +205,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
             {isBuilding && (
               <div className="flex items-center gap-2 text-sky-300 text-xs font-semibold italic p-3 rounded-2xl bg-slate-900 border border-slate-800 w-fit">
                 <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
-                <span>Fin is evolving your app code...</span>
+                <span>LUMI is evolving your app code...</span>
               </div>
             )}
 
@@ -248,17 +250,18 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
             {/* Intercom Footer Badge */}
             <div className="flex items-center justify-center gap-1 text-[10px] text-slate-400 font-medium pt-0.5">
               <Zap className="w-3 h-3 text-sky-400" />
-              <span>Fin AI Agent • Powered by DreamBees</span>
+              <span>LUMI AI Agent • Powered by DreamBees</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* 60px Intercom Circular Floating Launcher */}
+      {/* 60px Intercom Circular Floating Launcher - ROCK SOLID FIXED ANCHOR */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-15 h-15 w-[60px] h-[60px] rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] p-0.5 shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 relative group flex items-center justify-center"
-        title="Chat with Fin AI Agent"
+        className="fixed bottom-5 right-5 z-50 w-[60px] h-[60px] rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] p-0.5 shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center focus:outline-none"
+        title="Chat with LUMI AI Agent"
       >
         <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center group-hover:bg-slate-900 transition">
           {isOpen ? (
@@ -274,6 +277,6 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
           </span>
         )}
       </button>
-    </div>
+    </>
   );
 };
