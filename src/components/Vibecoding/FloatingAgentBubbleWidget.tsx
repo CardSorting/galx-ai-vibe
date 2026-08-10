@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User, Zap, ThumbsUp, ThumbsDown, Volume2, Trophy, Code2, ArrowUpRight } from 'lucide-react';
+import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User, Zap, ThumbsUp, ThumbsDown, Volume2, VolumeX, Trophy, Code2 } from 'lucide-react';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
+import { AstCodeDiffInspectorModal } from './AstCodeDiffInspectorModal';
 
 interface EvolutionAttachment {
   passNumber: number;
   xpReward: number;
   summary: string;
+  promptSummary: string;
 }
 
 interface ChatMessage {
@@ -33,8 +35,20 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [isVoiceMuted, setIsVoiceMuted] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
+
+  const [activeDiffModal, setActiveDiffModal] = useState<{
+    isOpen: boolean;
+    passNumber: number;
+    promptSummary: string;
+  }>({
+    isOpen: false,
+    passNumber: 1,
+    promptSummary: '',
+  });
+
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'msg_1',
@@ -47,13 +61,28 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
   const recognitionRef = useRef<any>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
 
+  // Restore & Save Draft Memory via LocalStorage
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedDraft = localStorage.getItem('lumi_chat_draft');
+      if (savedDraft) setInput(savedDraft);
+    }
+  }, []);
+
+  const handleInputChange = (val: string) => {
+    setInput(val);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('lumi_chat_draft', val);
+    }
+  };
+
   useEffect(() => {
     if (isOpen) {
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isBuilding, isOpen]);
 
-  // Cmd+K / Ctrl+K & Esc Global Hotkey Listeners!
+  // Cmd+K & Esc Hotkey Listeners
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -83,7 +112,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
             current += event.results[i][0].transcript;
           }
           setTranscript(current);
-          setInput(current);
+          handleInputChange(current);
           if (event.results[0].isFinal && current.trim()) {
             setIsListening(false);
             AudioFeedbackEngine.playBuildCompleteChime();
@@ -143,14 +172,20 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
     };
 
     setMessages((prev) => [...prev, userMsg]);
-    setInput('');
+    handleInputChange('');
     setTranscript('');
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('lumi_chat_draft');
+    }
 
     try {
       await onSendFollowUp(textToSend);
       const nextPass = passNumber + 1;
       const responseText = `Evolved your app to Pass ${nextPass} with "${textToSend}".`;
-      AgencyVoiceAssistant.speak(responseText);
+
+      if (!isVoiceMuted) {
+        AgencyVoiceAssistant.speak(responseText);
+      }
 
       const aiMsg: ChatMessage = {
         id: `msg_ai_${Date.now()}`,
@@ -161,6 +196,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
           passNumber: nextPass,
           xpReward: 250,
           summary: `AST Code Evolution: Synthesized "${textToSend}" in SessionVfs.`,
+          promptSummary: textToSend,
         },
       };
       setMessages((prev) => [...prev, aiMsg]);
@@ -177,7 +213,9 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
   };
 
   const handleSpeakMessage = (text: string) => {
-    AgencyVoiceAssistant.speak(text);
+    if (!isVoiceMuted) {
+      AgencyVoiceAssistant.speak(text);
+    }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -194,7 +232,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
   return (
     <>
-      {/* Benchmark Intercom Fin AI Messenger Panel */}
+      {/* Pinnacle Intercom Fin AI Messenger Panel */}
       {isOpen && (
         <div className="fixed bottom-24 right-5 w-80 sm:w-96 h-[530px] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl z-50 animate-fade-slide-up">
           {/* Intercom Signature #5C24FF -> #0057FF Gradient Header */}
@@ -221,9 +259,19 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
             </div>
 
             <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setIsVoiceMuted(!isVoiceMuted)}
+                className="p-1.5 rounded-full hover:bg-white/20 text-white/90 transition"
+                title={isVoiceMuted ? 'Unmute voice' : 'Mute voice'}
+              >
+                {isVoiceMuted ? <VolumeX className="w-4 h-4 text-rose-300" /> : <Volume2 className="w-4 h-4 text-sky-300" />}
+              </button>
+
               <span className="text-[9px] font-mono font-bold text-white/70 bg-white/10 px-2 py-0.5 rounded">
                 ⌘K
               </span>
+
               <button
                 onClick={toggleOpen}
                 className="p-1.5 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition"
@@ -258,7 +306,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
                     {/* Fin Pass Evolution Card Attachment */}
                     {msg.evolution && (
-                      <div className="mt-2.5 p-2.5 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-1.5 text-[11px] font-sans">
+                      <div className="mt-2.5 p-2.5 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-2 text-[11px] font-sans">
                         <div className="flex items-center justify-between">
                           <span className="font-extrabold text-purple-200 flex items-center gap-1">
                             <Trophy className="w-3.5 h-3.5 text-yellow-400" /> Pass {msg.evolution.passNumber} Compiled
@@ -267,9 +315,25 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                             +{msg.evolution.xpReward} XP
                           </span>
                         </div>
+
                         <p className="text-[10px] text-slate-400 font-mono leading-tight">
                           {msg.evolution.summary}
                         </p>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setActiveDiffModal({
+                              isOpen: true,
+                              passNumber: msg.evolution!.passNumber,
+                              promptSummary: msg.evolution!.promptSummary,
+                            })
+                          }
+                          className="w-full py-1 px-2 rounded-lg bg-purple-500/20 hover:bg-purple-500/30 border border-purple-500/40 text-[10px] font-bold text-purple-200 flex items-center justify-center gap-1 transition"
+                        >
+                          <Code2 className="w-3 h-3 text-sky-400" />
+                          <span>View Code Changes</span>
+                        </button>
                       </div>
                     )}
 
@@ -379,7 +443,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
               <input
                 type="text"
                 value={input}
-                onChange={(e) => setInput(e.target.value)}
+                onChange={(e) => handleInputChange(e.target.value)}
                 placeholder={isListening ? 'Listening to voice...' : 'Write a message...'}
                 disabled={isBuilding}
                 className="flex-1 bg-transparent text-slate-100 text-xs font-medium focus:outline-none placeholder-slate-500 disabled:opacity-50"
@@ -429,6 +493,14 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
           )}
         </button>
       </div>
+
+      {/* AST Code Diff Inspector Modal */}
+      <AstCodeDiffInspectorModal
+        isOpen={activeDiffModal.isOpen}
+        onClose={() => setActiveDiffModal((prev) => ({ ...prev, isOpen: false }))}
+        passNumber={activeDiffModal.passNumber}
+        promptSummary={activeDiffModal.promptSummary}
+      />
     </>
   );
 };
