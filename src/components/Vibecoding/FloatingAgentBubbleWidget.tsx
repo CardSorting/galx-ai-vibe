@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User, Zap } from 'lucide-react';
+import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User, Zap, ThumbsUp, ThumbsDown, Volume2 } from 'lucide-react';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
+import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
 
 interface ChatMessage {
   id: string;
   sender: 'ai' | 'user';
   text: string;
   timestamp: string;
+  reaction?: 'up' | 'down';
 }
 
 interface FloatingAgentBubbleWidgetProps {
@@ -74,6 +76,13 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
     }
   }, [onSendFollowUp]);
 
+  const toggleOpen = () => {
+    if (!isOpen) {
+      AudioFeedbackEngine.playMilestoneChime();
+    }
+    setIsOpen(!isOpen);
+  };
+
   const toggleListening = () => {
     if (isBuilding) return;
 
@@ -102,6 +111,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
   const handleSend = async (textToSend: string) => {
     if (!textToSend.trim() || isBuilding) return;
+    AudioFeedbackEngine.playBuildCompleteChime();
 
     const userMsg: ChatMessage = {
       id: `msg_${Date.now()}`,
@@ -116,10 +126,13 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
     try {
       await onSendFollowUp(textToSend);
+      const responseText = `Evolved your app to Pass ${passNumber + 1} with "${textToSend}".`;
+      AgencyVoiceAssistant.speak(responseText);
+
       const aiMsg: ChatMessage = {
         id: `msg_ai_${Date.now()}`,
         sender: 'ai',
-        text: `Evolved your app to Pass ${passNumber + 1} with "${textToSend}". Let me know if you want further tweaks!`,
+        text: responseText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, aiMsg]);
@@ -128,16 +141,34 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
     }
   };
 
+  const handleReaction = (msgId: string, type: 'up' | 'down') => {
+    AudioFeedbackEngine.playMilestoneChime();
+    setMessages((prev) =>
+      prev.map((msg) => (msg.id === msgId ? { ...msg, reaction: type } : msg))
+    );
+  };
+
+  const handleSpeakMessage = (text: string) => {
+    AgencyVoiceAssistant.speak(text);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     handleSend(input);
   };
 
+  const quickActionChips = [
+    { label: '✨ Add Dark Mode', prompt: 'Add dark mode toggle and sleek glass cards' },
+    { label: '🔊 Synthesize SFX', prompt: 'Add Web Audio API synthesizer for tactile sound FX' },
+    { label: '📊 Add Leaderboard', prompt: 'Add real-time score leaderboard and stats drawer' },
+    { label: '🎨 Neon Vibe', prompt: 'Infuse app with glowing 80s cyberpunk neon palette' },
+  ];
+
   return (
     <>
-      {/* Intercom Fin AI Messenger Panel - Fixed Anchored Position above launcher */}
+      {/* World-Class Intercom Fin AI Messenger Panel */}
       {isOpen && (
-        <div className="fixed bottom-24 right-5 w-80 sm:w-96 h-[480px] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl z-50 animate-fade-slide-up">
+        <div className="fixed bottom-24 right-5 w-80 sm:w-96 h-[520px] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl z-50 animate-fade-slide-up">
           {/* Intercom Signature #5C24FF -> #0057FF Gradient Header */}
           <div className="p-4 bg-gradient-to-r from-[#5C24FF] via-[#3B28F6] to-[#0057FF] text-white border-b border-white/10 flex items-center justify-between shrink-0 shadow-md">
             <div className="flex items-center gap-3">
@@ -162,7 +193,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
             </div>
 
             <button
-              onClick={() => setIsOpen(false)}
+              onClick={toggleOpen}
               className="p-1.5 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition"
             >
               <X className="w-4 h-4" />
@@ -182,15 +213,57 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                   </div>
                 )}
 
-                <div
-                  className={`max-w-[80%] p-3 leading-relaxed shadow ${
-                    msg.sender === 'user'
-                      ? 'bg-[#0057FF] text-white rounded-2xl rounded-tr-sm font-semibold'
-                      : 'bg-slate-800/90 border border-slate-700/80 text-slate-100 rounded-2xl rounded-tl-sm font-medium'
-                  }`}
-                >
-                  <p>{msg.text}</p>
-                  <span className="text-[9px] opacity-60 block text-right mt-1 font-mono">{msg.timestamp}</span>
+                <div className="space-y-1 max-w-[82%]">
+                  <div
+                    className={`p-3 leading-relaxed shadow ${
+                      msg.sender === 'user'
+                        ? 'bg-[#0057FF] text-white rounded-2xl rounded-tr-sm font-semibold'
+                        : 'bg-slate-800/90 border border-slate-700/80 text-slate-100 rounded-2xl rounded-tl-sm font-medium'
+                    }`}
+                  >
+                    <p>{msg.text}</p>
+                    <div className="flex items-center justify-between mt-1 text-[9px] opacity-60 font-mono">
+                      {msg.sender === 'ai' && (
+                        <button
+                          onClick={() => handleSpeakMessage(msg.text)}
+                          className="hover:opacity-100 flex items-center gap-0.5 transition"
+                          title="Read out loud"
+                        >
+                          <Volume2 className="w-3 h-3 text-sky-300" />
+                          <span>Speak</span>
+                        </button>
+                      )}
+                      <span className="ml-auto">{msg.timestamp}</span>
+                    </div>
+                  </div>
+
+                  {/* Reaction Buttons for AI Responses */}
+                  {msg.sender === 'ai' && (
+                    <div className="flex items-center gap-1.5 pl-1 pt-0.5">
+                      <button
+                        onClick={() => handleReaction(msg.id, 'up')}
+                        className={`p-1 rounded-md transition ${
+                          msg.reaction === 'up'
+                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                            : 'text-slate-500 hover:text-slate-300'
+                        }`}
+                        title="Helpful"
+                      >
+                        <ThumbsUp className="w-3 h-3" />
+                      </button>
+                      <button
+                        onClick={() => handleReaction(msg.id, 'down')}
+                        className={`p-1 rounded-md transition ${
+                          msg.reaction === 'down'
+                            ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                            : 'text-slate-500 hover:text-slate-300'
+                        }`}
+                        title="Needs Tweak"
+                      >
+                        <ThumbsDown className="w-3 h-3" />
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 {msg.sender === 'user' && (
@@ -203,13 +276,27 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
             {/* Intercom Animated Typing Wave */}
             {isBuilding && (
-              <div className="flex items-center gap-2 text-sky-300 text-xs font-semibold italic p-3 rounded-2xl bg-slate-900 border border-slate-800 w-fit">
+              <div className="flex items-center gap-2 text-sky-300 text-xs font-semibold italic p-3 rounded-2xl bg-slate-900 border border-slate-800 w-fit animate-pulse">
                 <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
                 <span>LUMI is evolving your app code...</span>
               </div>
             )}
 
             <div ref={chatEndRef} />
+          </div>
+
+          {/* 1-Tap Quick Action Chips Bar */}
+          <div className="px-3 py-1.5 bg-slate-950 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+            {quickActionChips.map((chip, idx) => (
+              <button
+                key={idx}
+                onClick={() => handleSend(chip.prompt)}
+                disabled={isBuilding}
+                className="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-purple-950/60 border border-slate-800 hover:border-purple-500/50 text-[10px] font-extrabold text-purple-200 whitespace-nowrap transition shrink-0 disabled:opacity-50"
+              >
+                {chip.label}
+              </button>
+            ))}
           </div>
 
           {/* Intercom Input Capsule & Footer */}
@@ -256,27 +343,30 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
         </div>
       )}
 
-      {/* 60px Intercom Circular Floating Launcher - ROCK SOLID FIXED ANCHOR */}
-      <button
-        type="button"
-        onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-5 right-5 z-50 w-[60px] h-[60px] rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] p-0.5 shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center focus:outline-none"
-        title="Chat with LUMI AI Agent"
-      >
-        <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center group-hover:bg-slate-900 transition">
-          {isOpen ? (
-            <X className="w-6 h-6 text-white" />
-          ) : (
-            <MessageSquare className="w-6 h-6 text-sky-300 group-hover:scale-110 transition-transform" />
-          )}
-        </div>
+      {/* 60px Intercom Circular Floating Launcher with Ambient Glow Ring */}
+      <div className="fixed bottom-5 right-5 z-50">
+        <span className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] opacity-75 blur-md animate-pulse" />
+        <button
+          type="button"
+          onClick={toggleOpen}
+          className="relative w-[60px] h-[60px] rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] p-0.5 shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center focus:outline-none"
+          title="Chat with LUMI AI Agent"
+        >
+          <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center group-hover:bg-slate-900 transition">
+            {isOpen ? (
+              <X className="w-6 h-6 text-white" />
+            ) : (
+              <MessageSquare className="w-6 h-6 text-sky-300 group-hover:scale-110 transition-transform" />
+            )}
+          </div>
 
-        {!isOpen && (
-          <span className="absolute top-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-slate-900 flex items-center justify-center text-[9px] font-extrabold text-slate-950 shadow">
-            1
-          </span>
-        )}
-      </button>
+          {!isOpen && (
+            <span className="absolute top-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-slate-900 flex items-center justify-center text-[9px] font-extrabold text-slate-950 shadow">
+              1
+            </span>
+          )}
+        </button>
+      </div>
     </>
   );
 };
