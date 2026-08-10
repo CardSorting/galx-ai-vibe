@@ -72,14 +72,31 @@ galx.ai Route Architecture:
 └── GET /api/og                              # Dynamic OpenGraph SVG Social Card Generator
 ```
 
-### Key Ownership & Routing Capabilities:
-- **Canonical Routing**: `/u/[username]/[appSlug]`
-- **Vanity Handles**: `/@username/[appSlug]` transparently rewritten by `middleware.ts`.
-- **Subdomains**: `username.galx.ai` host-header rewrites.
-- **Ownership Transfer**: Safe transfer of app ownership with timestamped audit ledgers (`transferHistory`).
-- **Co-Creation RBAC**: Manage co-creators (`collaborators`) with `'editor'` or `'viewer'` roles.
-- **Fork Provenance Tree**: Interactive visual lineage graph (`ForkLineageModal`) connecting root app creators to descendant remixes.
-- **1-Click Source Export**: Export standalone single-file HTML bundles of any project.
+---
+
+## 📡 REST API & Client SDK Examples
+
+### 1. Query User App Catalog via REST (`GET /api/u/[username]/apps`):
+```bash
+curl -X GET "https://galx.ai/api/u/alex_dev/apps" \
+  -H "Accept: application/json"
+```
+
+### 2. Generate Dynamic OpenGraph Preview Banner (`GET /api/og`):
+```html
+<meta property="og:image" content="https://galx.ai/api/og?username=alex_dev&slug=retro-canvas-game" />
+```
+
+### 3. Programmatic TypeScript Client (`user-ownership.ts`):
+```typescript
+import { userOwnershipService } from '@/lib/lumi/user-ownership';
+
+// Fetch profile & apps
+const apps = userOwnershipService.getAppsByOwner('alex_dev');
+
+// 1-Click Remix/Fork App
+const forked = userOwnershipService.forkApp('alex_dev', 'retro-canvas-game', 'sara_vibes');
+```
 
 ---
 
