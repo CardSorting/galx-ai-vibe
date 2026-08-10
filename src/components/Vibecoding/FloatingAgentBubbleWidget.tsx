@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User } from 'lucide-react';
+import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User, Zap } from 'lucide-react';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
-import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
 
 interface ChatMessage {
   id: string;
@@ -31,7 +30,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
     {
       id: 'msg_1',
       sender: 'ai',
-      text: `Hi! I'm LUMI, your AI PM. Your app is live on Pass ${passNumber}! What feature or vibe should we add next?`,
+      text: `Hi there! I'm Fin, your AI PM agent. Your app is live on Pass ${passNumber}! How can I help evolve your app next?`,
       timestamp: 'Just now',
     },
   ]);
@@ -118,7 +117,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
       const aiMsg: ChatMessage = {
         id: `msg_ai_${Date.now()}`,
         sender: 'ai',
-        text: `Awesome! Evolved your app to Pass ${passNumber + 1} with "${textToSend}".`,
+        text: `Evolved your app to Pass ${passNumber + 1} with "${textToSend}". Let me know if you want further tweaks!`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, aiMsg]);
@@ -134,42 +133,42 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
   return (
     <div className="fixed bottom-5 right-5 z-50 font-sans select-none">
-      {/* Intercom Fin AI Messenger Panel */}
+      {/* Pixel-Perfect Intercom Fin AI Messenger Panel */}
       {isOpen && (
-        <div className="mb-3 w-80 sm:w-96 h-[460px] bg-slate-900 border-2 border-indigo-500/40 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl animate-fade-slide-up">
-          {/* Intercom Fin AI Gradient Header */}
-          <div className="p-4 bg-gradient-to-r from-indigo-900 via-purple-900 to-slate-900 border-b border-indigo-500/30 flex items-center justify-between shrink-0 shadow-lg">
+        <div className="mb-3 w-80 sm:w-96 h-[480px] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl animate-fade-slide-up">
+          {/* Intercom Signature #5C24FF -> #0057FF Gradient Header */}
+          <div className="p-4 bg-gradient-to-r from-[#5C24FF] via-[#3B28F6] to-[#0057FF] text-white border-b border-white/10 flex items-center justify-between shrink-0 shadow-md">
             <div className="flex items-center gap-3">
               <div className="relative">
-                <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-500 to-sky-400 p-0.5 shadow-md flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-white/20 p-0.5 shadow-md flex items-center justify-center backdrop-blur-md">
                   <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center">
-                    <Bot className="w-5 h-5 text-sky-300" />
+                    <Sparkles className="w-5 h-5 text-sky-300 animate-pulse" />
                   </div>
                 </div>
-                <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-slate-900" />
+                <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 border-2 border-indigo-900" />
               </div>
 
               <div>
-                <h4 className="text-xs font-black text-white flex items-center gap-1.5">
-                  LUMI AI Agent
-                  <Sparkles className="w-3.5 h-3.5 text-sky-400" />
+                <h4 className="text-xs font-black tracking-wide flex items-center gap-1.5 text-white">
+                  Fin AI Agent
+                  <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">AI</span>
                 </h4>
-                <p className="text-[10px] font-semibold text-slate-300">
-                  Active now • Built by DreamBees
+                <p className="text-[10px] font-semibold text-white/80">
+                  Active now • Answers in seconds
                 </p>
               </div>
             </div>
 
             <button
               onClick={() => setIsOpen(false)}
-              className="p-1.5 rounded-full hover:bg-white/10 text-slate-300 hover:text-white transition"
+              className="p-1.5 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           {/* Intercom Conversational Chat Stream */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950/90 text-xs">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950 text-xs">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -182,13 +181,13 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                 )}
 
                 <div
-                  className={`max-w-[80%] p-3 rounded-2xl leading-relaxed shadow ${
+                  className={`max-w-[80%] p-3 leading-relaxed shadow ${
                     msg.sender === 'user'
-                      ? 'bg-purple-600 text-white rounded-br-none'
-                      : 'bg-slate-900 border border-slate-800 text-slate-200 rounded-bl-none'
+                      ? 'bg-[#0057FF] text-white rounded-2xl rounded-tr-sm font-semibold'
+                      : 'bg-slate-800/90 border border-slate-700/80 text-slate-100 rounded-2xl rounded-tl-sm font-medium'
                   }`}
                 >
-                  <p className="font-medium">{msg.text}</p>
+                  <p>{msg.text}</p>
                   <span className="text-[9px] opacity-60 block text-right mt-1 font-mono">{msg.timestamp}</span>
                 </div>
 
@@ -200,19 +199,20 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
               </div>
             ))}
 
+            {/* Intercom Animated Typing Wave */}
             {isBuilding && (
-              <div className="flex items-center gap-2 text-purple-300 text-xs font-semibold italic p-2 rounded-xl bg-purple-950/40 border border-purple-500/20">
-                <Loader2 className="w-4 h-4 animate-spin text-purple-400" />
-                <span>LUMI AI is synthesizing code evolution...</span>
+              <div className="flex items-center gap-2 text-sky-300 text-xs font-semibold italic p-3 rounded-2xl bg-slate-900 border border-slate-800 w-fit">
+                <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
+                <span>Fin is evolving your app code...</span>
               </div>
             )}
 
             <div ref={chatEndRef} />
           </div>
 
-          {/* Intercom Sleek Input Capsule */}
-          <form onSubmit={handleSubmit} className="p-3 bg-slate-900 border-t border-slate-800 shrink-0">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-950 border border-slate-800 focus-within:border-purple-500 transition shadow-inner">
+          {/* Intercom Input Capsule & Footer */}
+          <div className="p-3 bg-slate-900 border-t border-slate-800 shrink-0 space-y-1.5">
+            <form onSubmit={handleSubmit} className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-950 border border-slate-800 focus-within:border-[#0057FF] transition shadow-inner">
               <button
                 type="button"
                 onClick={toggleListening}
@@ -231,7 +231,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={isListening ? 'Listening...' : 'Write a reply...'}
+                placeholder={isListening ? 'Listening...' : 'Write a message...'}
                 disabled={isBuilding}
                 className="flex-1 bg-transparent text-slate-100 text-xs font-medium focus:outline-none placeholder-slate-500 disabled:opacity-50"
               />
@@ -239,20 +239,26 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
               <button
                 type="submit"
                 disabled={!input.trim() || isBuilding}
-                className="p-1.5 rounded-full bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white transition shadow"
+                className="p-1.5 rounded-full bg-[#0057FF] hover:bg-blue-600 disabled:opacity-40 text-white transition shadow"
               >
                 {isBuilding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               </button>
+            </form>
+
+            {/* Intercom Footer Badge */}
+            <div className="flex items-center justify-center gap-1 text-[10px] text-slate-400 font-medium pt-0.5">
+              <Zap className="w-3 h-3 text-sky-400" />
+              <span>Fin AI Agent • Powered by DreamBees</span>
             </div>
-          </form>
+          </div>
         </div>
       )}
 
-      {/* 56px Intercom Circular Floating Launcher */}
+      {/* 60px Intercom Circular Floating Launcher */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="w-14 h-14 rounded-full bg-gradient-to-tr from-indigo-600 via-purple-600 to-sky-500 p-0.5 shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 relative group flex items-center justify-center"
-        title="Chat with LUMI AI Agent"
+        className="w-15 h-15 w-[60px] h-[60px] rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] p-0.5 shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 relative group flex items-center justify-center"
+        title="Chat with Fin AI Agent"
       >
         <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center group-hover:bg-slate-900 transition">
           {isOpen ? (
