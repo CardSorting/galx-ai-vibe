@@ -1,8 +1,33 @@
-# Changelog — DreamBees AI
+# Changelog — galx.ai
 
-All notable changes to **DreamBees AI — Pure Voice Studio** will be documented in this file.
+All notable changes to **galx.ai — Voice AI Web App Engine & Vibecoding Studio** will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [2.0.0] - 2026-08-10
+
+### Added
+- **galx.ai Canonical URL Schema & Dynamic Routing**: Implemented `/u/[username]`, `/u/[username]/[appSlug]`, `/u/[username]/[appSlug]/v/[passId]`, `/u/[username]/[appSlug]/[embed|diff|qr]`, and `/account` dynamic App Router pages.
+- **Edge Middleware Vanity Handle & Subdomain Rewriter (`middleware.ts`)**: Added Next.js edge middleware transparently rewriting `/@username/[appSlug]` vanity handles and `username.galx.ai` host headers to canonical user app routes.
+- **User Ownership & Co-Creation Service (`user-ownership.ts`)**: Added `UserOwnershipService` managing `UserProfile` and `AppOwnership` data structures, app creation, ownership transfers, remixing/forking, starring, view analytics counter (`viewsCount`), and co-creator permissions (`collaborators`).
+- **Interactive Modals Suite**:
+  - `ForkLineageModal.tsx`: Visual provenance tree graph connecting parent origin creators to child remixes.
+  - `CollaboratorsModal.tsx`: Management modal for adding co-creators with `'editor'` or `'viewer'` roles.
+  - `EmbedWidgetModal.tsx`: Production HTML `<iframe>` and `<galx-app>` Web Component embed code generator.
+  - `TransferOwnershipModal.tsx`: Safe app ownership transfer dialog with handle confirmation validation.
+- **Standalone Web Component Widget (`public/widget/galx-app.js`)**: Created production `<galx-app username="..." slug="...">` script for third-party embedding.
+- **Global Community Explorer (`src/app/explore/page.tsx`)**: Created `/explore` discovery hub featuring search bar, tag pills, top creator spotlight, and trending projects grid.
+- **Global Glass Navbar (`Navbar.tsx`) & Root Layout Integration**: Mounts sticky glass header with `galx.ai` logo, primary navigation links, active profile badge, and instant account switcher dropdown across all routes.
+- **Dynamic APIs**: Added GET `/api/u/[username]/apps` REST JSON endpoint and GET `/api/og` SVG social card image renderer.
+- **Creator Verified Badges & Toast Notifications**: Added `VerifiedBadge.tsx` component and `ToastHUD.tsx` glass notification system.
+- **1-Click Source Code ZIP Exporter**: Added 1-click `Export 📥` source bundle downloader to `UserOwnershipHeader`.
+- **ADR-013 Architectural Decision Record**: Created `docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md`.
+
+### Changed
+- Standardized project branding on **galx.ai** across documentation (`README.md`, `ARCHITECTURE.md`), services (`domain-mapping.ts`), and headers.
+- Converted legacy `/v/[appId]` single-segment routes to issue automated 307 server redirects to `/u/alex_dev/[appId]`.
 
 ---
 

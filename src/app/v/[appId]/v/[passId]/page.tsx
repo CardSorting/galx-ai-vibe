@@ -1,32 +1,15 @@
-import React from 'react';
-import { PlayableAppStage } from '@/components/Vibecoding/PlayableAppStage';
+import { redirect } from 'next/navigation';
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 
-export default async function PassPermalinkPage({
+export default async function LegacyPassPermalinkRedirect({
   params,
 }: {
   params: Promise<{ appId: string; passId: string }>;
 }) {
   const resolvedParams = await params;
-  const appId = resolvedParams.appId;
-  const passNumber = parseInt(resolvedParams.passId, 10) || 1;
-  const title = appId.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-
-  return (
-    <PlayableAppStage
-      serverUrl="/api/lumi?file=/index.html"
-      selections={{
-        concept: {
-          id: appId,
-          title: `${title} (Pass ${passNumber})`,
-          desc: `Pass ${passNumber} Snapshot for ${title}`,
-          iconName: 'game',
-          promptFragment: title,
-        },
-      }}
-      onResetDiscovery={async () => {}}
-      onSendFollowUp={async () => {}}
-      isBuilding={false}
-      passNumber={passNumber}
-    />
-  );
+  const { appId, passId } = resolvedParams;
+  const numPass = parseInt(passId, 10) || 1;
+  const targetUrl = LumiUrlSchema.getUserPassPermalink('alex_dev', appId, numPass);
+  redirect(targetUrl);
 }
+

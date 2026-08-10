@@ -1,14 +1,13 @@
-import React from 'react';
-import { HeroAppCanvas } from '@/components/Vibecoding/HeroAppCanvas';
+import { redirect } from 'next/navigation';
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 
-export default async function EmbedRoutePage({
+export default async function LegacyEmbedRedirect({
   params,
 }: {
   params: Promise<{ appId: string }>;
 }) {
-  return (
-    <div className="h-screen w-screen bg-slate-950 overflow-hidden">
-      <HeroAppCanvas serverUrl="/api/lumi?file=/index.html" />
-    </div>
-  );
+  const resolvedParams = await params;
+  const targetUrl = LumiUrlSchema.getUserEmbedUrl('alex_dev', resolvedParams.appId);
+  redirect(targetUrl);
 }
+

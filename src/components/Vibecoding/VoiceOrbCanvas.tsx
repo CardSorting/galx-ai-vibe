@@ -25,7 +25,7 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
 
   useEffect(() => {
     AgencyVoiceAssistant.setEnabled(true);
-    AgencyVoiceAssistant.speak('Welcome to DreamBees AI. What app do you want to create today?');
+    AgencyVoiceAssistant.speak('Welcome to GALX AI. What app do you want to create today?');
 
     if (typeof window !== 'undefined') {
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;

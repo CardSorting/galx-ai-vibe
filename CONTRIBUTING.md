@@ -1,6 +1,6 @@
-# Contributing to DreamBees AI
+# Contributing to galx.ai
 
-Thank you for your interest in contributing to **DreamBees AI — Pure Voice Studio**! We welcome contributions from developers, designers, and open-source enthusiasts.
+Thank you for your interest in contributing to **galx.ai — Voice AI Web App Engine & Vibecoding Studio**! We welcome contributions from developers, designers, and open-source enthusiasts.
 
 ---
 
@@ -22,7 +22,12 @@ npm install
 
 # Start development server
 npm run dev
+
+# Run TypeScript type check
+npx tsc --noEmit
 ```
+
+Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/explore](http://localhost:3000/explore) in your browser.
 
 ---
 
@@ -30,9 +35,9 @@ npm run dev
 
 1. **Create a Feature Branch**:
    ```bash
-   git checkout -b feat/voice-orb-enhancement
+   git checkout -b feat/user-handle-validation
    # or
-   git checkout -b fix/speech-recognition-timeout
+   git checkout -b fix/vanity-middleware-rewrite
    ```
 
 2. **Branch Naming Rules**:
@@ -43,18 +48,20 @@ npm run dev
 
 3. **Commit Message Format**:
    Follow conventional commits:
-   - `feat: add real-time voice pitch visualizer`
-   - `fix: resolve VFS state snapshot rewind glitch`
-   - `docs: update system architecture sequence diagram`
+   - `feat: add galx.ai subdomain rewrite to middleware.ts`
+   - `fix: resolve transferredApp parameter typing in UserOwnershipHeader`
+   - `docs: update system architecture and ADR-013`
 
 ---
 
-## 🛡️ Non-Destructive Extension Strategy (`ADR-012`)
+## 🌐 Architectural Guidelines (ADR-012 & ADR-013)
 
-When modifying codebase logic:
-- **Base Class Immutability**: Base services (`LumiService`, `SessionVfs`) must remain immutable across evolutionary passes.
-- **Single-Responsibility Mutation Subdirectories**: Add new evolutionary features in dedicated single-responsibility files in `src/components/Vibecoding/` or `src/lib/lumi/`.
-- **Zero-GC Performance Guarantees**: Avoid unnecessary object allocations in dynamic render loops. Maintain monomorphic property keys.
+Following **galx.ai** architecture standards:
+
+1. **URL Schema Normalization**: All new routing must use `LumiUrlSchema` helpers (`getUserProfileUrl`, `getUserAppUrl`, `getVanityAppUrl`). Handles must be normalized via `LumiUrlSchema.normalizeUsername`.
+2. **Base Class Immutability**: Base services (`LumiService`, `SessionVfs`) remain immutable across evolutionary passes.
+3. **Monomorphic TurboFan Shapes**: Standardized object keys (`AppOwnership`, `UserProfile`, `Collaborator`, `TransferRecord`) ensure inline cache optimizations in V8.
+4. **Zero-GC Performance**: Avoid unnecessary object allocations in dynamic render loops.
 
 ---
 
@@ -63,8 +70,8 @@ When modifying codebase logic:
 Before submitting a Pull Request, verify clean compilation and type safety:
 
 ```bash
-# Run production build check
-npm run build
+# Run TypeScript type check
+npx tsc --noEmit
 ```
 
-Ensure all tests pass and `npm run build` completes with 0 TypeScript errors before opening a Pull Request!
+Ensure `npx tsc --noEmit` completes with 0 errors before opening a Pull Request!

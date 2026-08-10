@@ -1,22 +1,13 @@
-import React from 'react';
-import { AstCodeDiffInspectorModal } from '@/components/Vibecoding/AstCodeDiffInspectorModal';
+import { redirect } from 'next/navigation';
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 
-export default async function DiffRoutePage({
+export default async function LegacyDiffRedirect({
   params,
 }: {
   params: Promise<{ appId: string }>;
 }) {
   const resolvedParams = await params;
-  const appId = resolvedParams.appId;
-
-  return (
-    <div className="h-screen w-screen bg-slate-950 flex items-center justify-center p-4">
-      <AstCodeDiffInspectorModal
-        isOpen={true}
-        onClose={() => {}}
-        passNumber={1}
-        promptSummary={`AST Modifications for ${appId}`}
-      />
-    </div>
-  );
+  const targetUrl = LumiUrlSchema.getUserDiffUrl('alex_dev', resolvedParams.appId);
+  redirect(targetUrl);
 }
+

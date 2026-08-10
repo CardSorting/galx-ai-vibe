@@ -1,6 +1,67 @@
-# AI Agent Tool API Reference Guide
+# AI Agent Tool API Reference Guide — galx.ai
 
-This document defines the formal Tool API surface for autonomous AI agents (Gemma 4, Antigravity, Claude, Cursor, LangChain, AutoGen) interacting with **DreamBees AI — Pure Voice Studio** (`/Users/bozoegg/Desktop/DreamBeesAI`).
+This document defines the formal Tool & REST API surface for autonomous AI agents (Gemma 4, Antigravity, Claude, Cursor, LangChain, AutoGen) interacting with **galx.ai** (`/Users/bozoegg/Desktop/GALX-AI`).
+
+---
+
+## 📌 Public User Apps REST API (`GET /api/u/[username]/apps`)
+
+Query public user profile details, app catalogs, star counts, and fork metadata.
+
+**Request**:
+```http
+GET /api/u/alex_dev/apps HTTP/1.1
+Host: galx.ai
+```
+
+**Response**:
+```json
+{
+  "status": "success",
+  "user": {
+    "id": "usr_alex",
+    "username": "alex_dev",
+    "displayName": "Alex Chen",
+    "avatarUrl": "https://images.unsplash.com/...",
+    "bio": "Creative technologist & generative canvas dev.",
+    "stats": {
+      "totalApps": 4,
+      "totalStars": 342,
+      "totalForks": 28,
+      "totalViews": 12450
+    },
+    "badges": ["PRO VIBECODER", "CREATOR"]
+  },
+  "totalApps": 2,
+  "apps": [
+    {
+      "appId": "app_retro_canvas",
+      "appSlug": "retro-canvas-game",
+      "title": "3D Retro Particle Stage",
+      "ownerUsername": "alex_dev",
+      "visibility": "public",
+      "starsCount": 142,
+      "forksCount": 18,
+      "currentPassId": 4
+    }
+  ],
+  "timestamp": 1786361600000
+}
+```
+
+---
+
+## 🖼️ Dynamic OpenGraph Social Image API (`GET /api/og`)
+
+Renders dynamic SVG preview cards for social link sharing.
+
+**Request**:
+```http
+GET /api/og?username=alex_dev&slug=retro-canvas-game HTTP/1.1
+Host: galx.ai
+```
+
+**Response**: `Content-Type: image/svg+xml`
 
 ---
 
@@ -61,42 +122,32 @@ Synthesizes monolithic HTML5/JS application code in the in-memory `SessionVfs` a
 
 ---
 
-### Action: `getFile`
-Retrieves single file content from in-memory SessionVfs.
+## 🌐 User Ownership Service API (`user-ownership.ts`)
 
-**Request Payload**:
-```json
-{
-  "action": "getFile",
-  "path": "/index.html"
-}
+```typescript
+import { userOwnershipService } from '@/lib/lumi/user-ownership';
+
+// Get profile
+const profile = userOwnershipService.getUser('alex_dev');
+
+// Get owner apps
+const apps = userOwnershipService.getAppsByOwner('alex_dev');
+
+// Fork app
+const forked = userOwnershipService.forkApp('alex_dev', 'retro-canvas-game', 'sara_vibes');
+
+// Transfer ownership
+const result = userOwnershipService.transferOwnership('retro-canvas-game', 'alex_dev', 'sara_vibes');
+
+// Get provenance tree
+const lineage = userOwnershipService.getForkTree('alex_dev', 'retro-canvas-game');
 ```
 
 ---
 
-## 🔮 Voice Synthesis Hook (`AgencyVoiceAssistant.ts`)
+## 🧩 Standalone Web Component (`galx-app.js`)
 
-```typescript
-import { AgencyVoiceAssistant } from '@/components/Vibecoding/AgencyVoiceAssistant';
-
-// Enable speech output
-AgencyVoiceAssistant.setEnabled(true);
-
-// Speak message out loud via macOS SpeechSynthesis / Web Speech API
-AgencyVoiceAssistant.speak('Welcome to DreamBees AI!');
-```
-
----
-
-## ⚡ Pass Progression Engine (`pass-progression-engine.ts`)
-
-```typescript
-import { PassProgressionEngine } from '@/lib/lumi/pass-progression-engine';
-
-// Calculate builder level and XP for pass N
-const state = PassProgressionEngine.calculatePassState(1);
-// -> { passNumber: 1, level: 1, xp: 250, xpToNextLevel: 500 }
-
-// Generate proposals for pass N+1
-const proposals = PassProgressionEngine.generateNextPassProposals(1, 'Particle Game');
+```html
+<script type="module" src="https://galx.ai/widget/galx-app.js"></script>
+<galx-app username="alex_dev" slug="retro-canvas-game" width="100%" height="600px"></galx-app>
 ```
