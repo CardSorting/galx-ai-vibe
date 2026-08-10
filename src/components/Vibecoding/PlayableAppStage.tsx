@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { HeroAppCanvas } from './HeroAppCanvas';
 import { QrShareModal } from './QrShareModal';

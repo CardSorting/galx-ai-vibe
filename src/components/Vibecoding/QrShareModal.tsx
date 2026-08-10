@@ -1,3 +1,5 @@
+'use client';
+
 import React, { useState } from 'react';
 import { Wifi, Copy, Check, X, QrCode, Smartphone } from 'lucide-react';
 
