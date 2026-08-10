@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Wand2, CheckCircle2, RotateCcw, Edit2, Volume2, Sparkles } from 'lucide-react';
+import Link from 'next/link';
+import { Mic, Wand2, CheckCircle2, RotateCcw, Edit2, Volume2, Sparkles, Home } from 'lucide-react';
 import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { AudioWaveformVisualizer } from './AudioWaveformVisualizer';
@@ -125,6 +126,7 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
 
   return (
     <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 px-4 font-sans select-none overflow-hidden relative">
+
       {/* Dynamic Pulsing Glow Orbs */}
       <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full transition-all duration-700 pointer-events-none blur-[140px] ${
         isListening

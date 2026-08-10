@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { VoiceOrbCanvas } from './VoiceOrbCanvas';
 import { VoiceAbDecisionOverlay } from './VoiceAbDecisionOverlay';
 import { PlayableAppStage } from './PlayableAppStage';
@@ -15,15 +15,32 @@ export interface ChatTurn {
   timestamp: number;
 }
 
-export const VibecodingStudio: React.FC = () => {
+export interface VibecodingStudioProps {
+  sessionId?: string;
+  initialPrompt?: string;
+  initialTemplate?: string;
+}
+
+export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
+  sessionId,
+  initialPrompt,
+  initialTemplate,
+}) => {
   const [phase, setPhase] = useState<'voice' | 'ab_overlay' | 'app_stage'>('voice');
   const [isBuilding, setIsBuilding] = useState(false);
   const [serverUrl, setServerUrl] = useState<string>('/api/lumi?file=/index.html');
   const [activeThemeId, setActiveThemeId] = useState<string>('cyberpunk');
-  const [currentPrompt, setCurrentPrompt] = useState<string>('');
+  const [currentPrompt, setCurrentPrompt] = useState<string>(initialPrompt || initialTemplate || '');
   const [collectedSpecs, setCollectedSpecs] = useState<DecisionOption[]>([]);
   const [guidedState, setGuidedState] = useState<GuidedSpecState | null>(null);
   const [passNumber, setPassNumber] = useState<number>(1);
+
+  useEffect(() => {
+    const activeText = initialPrompt || initialTemplate;
+    if (activeText && activeText.trim()) {
+      handleVoiceTranscript(activeText);
+    }
+  }, [initialPrompt, initialTemplate]);
 
   const handleVoiceTranscript = async (spokenText: string) => {
     if (!spokenText.trim()) return;

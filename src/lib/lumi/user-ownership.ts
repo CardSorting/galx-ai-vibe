@@ -272,6 +272,10 @@ class UserOwnershipService {
     return Array.from(this.usersMap.values());
   }
 
+  public getPublicApps(): AppOwnership[] {
+    return Array.from(this.appsMap.values()).filter((app) => app.visibility === 'public');
+  }
+
   public getAppsByOwner(ownerUsername: string, viewerUsername?: string): AppOwnership[] {
     const handle = LumiUrlSchema.normalizeUsername(ownerUsername);
     const viewer = viewerUsername ? LumiUrlSchema.normalizeUsername(viewerUsername) : null;

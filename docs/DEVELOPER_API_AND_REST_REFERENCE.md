@@ -97,9 +97,40 @@ Synthesizes application code and evolutionary A/B decision cards in memory.
 
 ---
 
-## ⚡ TypeScript Client SDK Usage (`user-ownership.ts`)
+## ⚡ TypeScript Client SDK Usage (`url-schema.ts` & `user-ownership.ts`)
 
-For internal Next.js server components and client features:
+### 1. Canonical URL Schema Builders (`LumiUrlSchema`):
+
+```typescript
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
+
+// Homepage with pre-loaded prompt
+const homeUrl = LumiUrlSchema.getHomepageUrl({ prompt: 'Build an audio synth' });
+
+// Dedicated App Creation URL
+const createUrl = LumiUrlSchema.getCreateAppUrl({ prompt: 'Build an audio synth' });
+
+// Stateful Studio Session URL
+const studioUrl = LumiUrlSchema.getStudioSessionUrl('s_918237', { prompt: 'Build an audio synth' });
+
+// Canonical User App URL
+const userAppUrl = LumiUrlSchema.getUserAppUrl('alex_dev', 'retro-canvas-game');
+// -> '/u/alex_dev/retro-canvas-game'
+
+// Short Root Handle Vanity URL
+const shortAppUrl = LumiUrlSchema.getShortAppUrl('alex_dev', 'retro-canvas-game');
+// -> '/alex_dev/retro-canvas-game'
+
+// Vanity @ Handle URL
+const vanityAppUrl = LumiUrlSchema.getVanityAppUrl('alex_dev', 'retro-canvas-game');
+// -> '/@alex_dev/retro-canvas-game'
+
+// Parse any route pathname
+const params = LumiUrlSchema.parseLumiUrl('/u/alex_dev/retro-canvas-game/v/3');
+// -> { username: 'alex_dev', appSlug: 'retro-canvas-game', passId: 3, subRoute: 'pass' }
+```
+
+### 2. User Ownership Service (`user-ownership.ts`):
 
 ```typescript
 import { userOwnershipService } from '@/lib/lumi/user-ownership';

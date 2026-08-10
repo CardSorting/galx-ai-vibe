@@ -42,13 +42,16 @@ import {
   Send,
   Wand2
 } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { VibecodingStudio } from '@/components/Vibecoding/VibecodingStudio';
 import { ToastHUD } from '@/components/Vibecoding/ToastHUD';
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 
-export default function VibecodingSaasLandingPage() {
-  const [isStudioStarted, setIsStudioStarted] = useState(false);
+function VibecodingSaasLandingPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [isListening, setIsListening] = useState(false);
-  const [inputPrompt, setInputPrompt] = useState('');
+  const [inputPrompt, setInputPrompt] = useState(searchParams?.get('prompt') || '');
   const [activeStack, setActiveStack] = useState<'react' | 'next' | 'tailwind'>('react');
   const [compilationStatus, setCompilationStatus] = useState<'IDLE' | 'COMPILING' | 'READY'>('READY');
   const [activeTab, setActiveTab] = useState<'preview' | 'code' | 'vfs'>('preview');
@@ -64,11 +67,12 @@ export default function VibecodingSaasLandingPage() {
 
   const handlePromptSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!inputPrompt.trim() && !isListening) return;
+    const promptToUse = inputPrompt.trim() || "Create a Web Audio synthesizer with animated spectrum meters";
     setCompilationStatus('COMPILING');
+    const sessionId = LumiUrlSchema.generateLegibleSessionSlug(promptToUse);
     setTimeout(() => {
-      setIsStudioStarted(true);
-    }, 900);
+      router.push(LumiUrlSchema.getStudioSessionUrl(sessionId, { prompt: promptToUse }));
+    }, 400);
   };
 
   const handleSelectSample = (promptText: string) => {
@@ -79,15 +83,22 @@ export default function VibecodingSaasLandingPage() {
     setTimeout(() => {
       setCompilationStatus('READY');
       setIsListening(false);
-    }, 1000);
+      const sessionId = LumiUrlSchema.generateLegibleSessionSlug(promptText);
+      router.push(LumiUrlSchema.getStudioSessionUrl(sessionId, { prompt: promptText }));
+    }, 600);
   };
 
   const toggleVoiceMode = () => {
     setIsListening(!isListening);
     if (!isListening) {
-      setInputPrompt("Create a minimalist dark Web Audio synthesizer with animated spectrum meters...");
+      const defaultVoicePrompt = "Create a minimalist dark Web Audio synthesizer with animated spectrum meters...";
+      setInputPrompt(defaultVoicePrompt);
       setCompilationStatus('COMPILING');
-      setTimeout(() => setCompilationStatus('READY'), 1100);
+      setTimeout(() => {
+        setCompilationStatus('READY');
+        const sessionId = LumiUrlSchema.generateLegibleSessionSlug(defaultVoicePrompt);
+        router.push(LumiUrlSchema.getStudioSessionUrl(sessionId, { prompt: defaultVoicePrompt }));
+      }, 700);
     }
   };
 
@@ -103,10 +114,6 @@ export default function VibecodingSaasLandingPage() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
-
-  if (isStudioStarted) {
-    return <VibecodingStudio />;
-  }
 
   const faqs = [
     {
@@ -131,8 +138,21 @@ export default function VibecodingSaasLandingPage() {
     }
   ];
 
+  const webSiteJsonLd = LumiUrlSchema.getWebSiteJsonLd();
+  const softwareJsonLd = LumiUrlSchema.getSoftwareApplicationJsonLd();
+
   return (
     <div className="min-h-screen bg-[#07080B] text-slate-100 font-sans select-none overflow-x-hidden relative bg-grid-pattern">
+      {/* SEO JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
+      />
+
       <ToastHUD />
       {/* Background Lighting Vignettes */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[650px] bg-gradient-to-b from-amber-500/15 via-amber-500/5 to-transparent blur-[160px] pointer-events-none" />
@@ -172,7 +192,10 @@ export default function VibecodingSaasLandingPage() {
 
           <div className="flex items-center gap-3">
             <button
-              onClick={() => setIsStudioStarted(true)}
+              onClick={() => {
+                const sessionId = `s_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+                router.push(LumiUrlSchema.getStudioSessionUrl(sessionId));
+              }}
               className="px-4 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition shadow-md shadow-amber-500/20 flex items-center gap-2"
             >
               <span>Start Building Free</span>
@@ -395,7 +418,10 @@ export default function VibecodingSaasLandingPage() {
                   <div className="flex items-center justify-between text-xs font-mono text-slate-400 pt-2 border-t border-white/[0.06]">
                     <span>[SPOKEN DIRECTIVE APPLIED]: "Added glass dials and frequency response curve"</span>
                     <button 
-                      onClick={() => setIsStudioStarted(true)}
+                      onClick={() => {
+                        const sessionId = `s_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+                        router.push(LumiUrlSchema.getStudioSessionUrl(sessionId));
+                      }}
                       className="text-amber-400 font-bold hover:underline flex items-center gap-1"
                     >
                       Open Full App <ExternalLink className="w-3 h-3" />
@@ -595,7 +621,10 @@ export default function VibecodingSaasLandingPage() {
             </div>
 
             <button
-              onClick={() => setIsStudioStarted(true)}
+              onClick={() => {
+                const sessionId = `s_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+                router.push(LumiUrlSchema.getStudioSessionUrl(sessionId));
+              }}
               className="w-full py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-100 font-bold text-xs transition border border-white/[0.08]"
             >
               Start Free Building
@@ -630,7 +659,10 @@ export default function VibecodingSaasLandingPage() {
             </div>
 
             <button
-              onClick={() => setIsStudioStarted(true)}
+              onClick={() => {
+                const sessionId = `s_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+                router.push(LumiUrlSchema.getStudioSessionUrl(sessionId));
+              }}
               className="w-full py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition shadow-lg shadow-amber-500/20"
             >
               Launch Pro Studio
@@ -660,7 +692,10 @@ export default function VibecodingSaasLandingPage() {
             </div>
 
             <button
-              onClick={() => setIsStudioStarted(true)}
+              onClick={() => {
+                const sessionId = `s_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+                router.push(LumiUrlSchema.getStudioSessionUrl(sessionId));
+              }}
               className="w-full py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-slate-100 font-bold text-xs transition border border-white/[0.08]"
             >
               Contact Sales
@@ -725,7 +760,10 @@ export default function VibecodingSaasLandingPage() {
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 max-w-md mx-auto">
             <button
-              onClick={() => setIsStudioStarted(true)}
+              onClick={() => {
+                const sessionId = `s_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+                router.push(LumiUrlSchema.getStudioSessionUrl(sessionId));
+              }}
               className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2 group"
             >
               <Mic className="w-4 h-4" />
@@ -825,6 +863,14 @@ export default function VibecodingSaasLandingPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function VibecodingSaasLandingPage() {
+  return (
+    <React.Suspense fallback={<div className="min-h-screen bg-[#07080B]" />}>
+      <VibecodingSaasLandingPageContent />
+    </React.Suspense>
   );
 }
 

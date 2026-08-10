@@ -25,6 +25,8 @@ export function Navbar() {
   };
 
   const navLinks = [
+    { href: '/', label: 'Home', icon: '🏠' },
+    { href: LumiUrlSchema.getCreateAppUrl(), label: 'New App', icon: '✨' },
     { href: '/explore', label: 'Explore', icon: '🚀' },
     { href: '/account', label: 'Dashboard', icon: '⚙️' },
     { href: LumiUrlSchema.getUserProfileUrl(activeUser.username), label: 'My Profile', icon: '👤' },
@@ -35,7 +37,7 @@ export function Navbar() {
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <div className="flex items-center gap-6">
-          <Link href="/explore" className="flex items-center gap-2 group">
+          <Link href="/" className="flex items-center gap-2 group">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-sky-500 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
               ⚡
             </div>
@@ -50,7 +52,7 @@ export function Navbar() {
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href || (link.href.startsWith('/u/') && pathname.startsWith('/u/'));
+              const isActive = pathname === link.href || (link.href !== '/' && link.href.startsWith('/u/') && pathname.startsWith('/u/'));
               return (
                 <Link
                   key={link.href}
@@ -70,7 +72,16 @@ export function Navbar() {
         </div>
 
         {/* Right Section: User Profile & Account Switcher Dropdown */}
-        <div className="relative">
+        <div className="flex items-center gap-3">
+          <Link
+            href={LumiUrlSchema.getCreateAppUrl()}
+            className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 hover:brightness-110 transition-all"
+          >
+            <span>+</span>
+            <span>Create App</span>
+          </Link>
+
+          <div className="relative">
           <button
             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             className="flex items-center gap-2.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-1.5 pr-3 rounded-2xl transition-all shadow-lg shadow-black/40"
@@ -137,6 +148,7 @@ export function Navbar() {
           )}
         </div>
       </div>
-    </header>
-  );
+    </div>
+  </header>
+);
 }

@@ -85,19 +85,26 @@ flowchart TD
 
 ### 1. URL Routing & Handle Schema (`url-schema.ts`)
 - **Normalized Handles**: Converts raw user inputs into canonical lowercase handles (`@Alex_Dev` $\rightarrow$ `alex_dev`).
-- **Validation**: Enforces 3-30 character length rules, alphanumeric + underscore constraints, and checks against reserved route keywords (`api`, `studio`, `v`, `u`, `account`, `settings`, `admin`, `auth`, `explore`, `trending`).
-- **Path Generators**:
-  - Profile: `/u/[username]`
-  - App Stage: `/u/[username]/[appSlug]`
-  - Pass Permalink: `/u/[username]/[appSlug]/v/[passId]`
-  - Embed: `/u/[username]/[appSlug]/embed`
-  - Diff: `/u/[username]/[appSlug]/diff`
-  - QR: `/u/[username]/[appSlug]/qr`
-  - Vanity Handles: `/@username` and `/@username/[appSlug]`
-  - galx.ai Production Handles: `https://galx.ai/@username/[appSlug]`
+- **Validation**: Enforces 3-30 character length rules, alphanumeric + underscore constraints, and checks against reserved route keywords (`api`, `studio`, `create`, `new`, `build`, `v`, `u`, `account`, `settings`, `admin`, `auth`, `explore`, `trending`, `dashboard`, `help`, `docs`, `static`, `widget`, `og`, `app`, `apps`).
+- **Path Generators (`LumiUrlSchema`)**:
+  - Homepage: `getHomepageUrl(options?)` $\rightarrow$ `/` or `/?prompt=...`
+  - App Creation: `getCreateAppUrl(options?)` $\rightarrow$ `/create` or `/create?prompt=...`
+  - Creation Alias: `/new`
+  - Studio Sessions: `getStudioSessionUrl(sessionId, options?)` $\rightarrow$ `/studio/[sessionId]?prompt=...`
+  - Profile: `getUserProfileUrl(username)` $\rightarrow$ `/u/[username]`
+  - Short Profile: `getShortUserUrl(username)` $\rightarrow$ `/[username]`
+  - Vanity Profile: `getVanityUserUrl(username)` $\rightarrow$ `/@username`
+  - App Stage: `getUserAppUrl(username, appSlug)` $\rightarrow$ `/u/[username]/[appSlug]`
+  - Short App Stage: `getShortAppUrl(username, appSlug)` $\rightarrow$ `/[username]/[appSlug]`
+  - Vanity App Stage: `getVanityAppUrl(username, appSlug)` $\rightarrow$ `/@username/[appSlug]`
+  - Pass Permalink: `getUserPassPermalink(username, appSlug, passId)` $\rightarrow$ `/u/[username]/[appSlug]/v/[passId]`
+  - Sub-routes: `/u/[username]/[appSlug]/[embed|diff|qr]`
+  - galx.ai Production Handles: `getGalxAppUrl(username, appSlug)` $\rightarrow$ `https://galx.ai/@username/[appSlug]`
 
 ### 2. Edge Middleware & Subdomain Routing (`middleware.ts`)
-- Intercepts incoming `/@username` and `/@username/[appSlug]` vanity handles, transparently rewriting them to `/u/[username]` paths while preserving the vanity URL in the client address bar.
+- Intercepts incoming `/[username]`, `/@username`, and `/@username/[appSlug]` vanity handles, transparently rewriting them to `/u/[username]` App Router paths while preserving the vanity URL in client address bars.
+- Intercepts wildcard host subdomains (`username.galx.ai`).
+- Bypasses reserved system keywords (`create`, `new`, `studio`, `explore`, `account`, `api`, `static`).
 - Inspects host headers for `username.galx.ai` subdomains and rewrites them directly to `/u/[username]` routes.
 
 ### 3. User Ownership & Data Service (`user-ownership.ts`)

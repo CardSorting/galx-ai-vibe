@@ -43,8 +43,26 @@ export default function UserAppPage() {
     );
   }
 
+  const webAppJsonLd = LumiUrlSchema.getWebApplicationJsonLd({
+    title: app.title,
+    description: app.description,
+    ownerUsername: app.ownerUsername,
+    appSlug: app.appSlug,
+  });
+  const breadcrumbJsonLd = LumiUrlSchema.getBreadcrumbJsonLd(app.ownerUsername, app.appSlug);
+
   return (
     <div className="min-h-screen bg-[#08090C] flex flex-col">
+      {/* SEO JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+
       {/* Dynamic Top Bar: User & App Ownership Controls */}
       <UserOwnershipHeader app={app} onAppUpdated={(updated) => setApp({ ...updated })} />
 

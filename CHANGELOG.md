@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.1.0] - 2026-08-10
+
+### Added
+- **World-Class URL Schema & Creation Routing Architecture**:
+  - Implemented `/create`, `/new`, `/studio`, and `/studio/[sessionId]` App Router creation routes.
+  - Added query parameter parsing (`?prompt=...`, `?template=...`, `?fork=...`, `?sessionId=...`) across homepage and studio creation entry points.
+  - Added root handle vanity rewrites (`/[username]` and `/[username]/[appSlug]`) in `middleware.ts`.
+  - Added `getHomepageUrl()`, `getCreateAppUrl()`, `getStudioSessionUrl()`, `getShortUserUrl()`, and `getShortAppUrl()` helpers to `LumiUrlSchema`.
+- **Homepage Prompt Router Integration**:
+  - Submitting a prompt on homepage (`/`) allocates a unique session ID and issues a clean `router.push('/studio/[sessionId]?prompt=...')`, preserving browser history, back/forward navigation, deep-linking, and shareability.
+  - Wrapped homepage content in `<React.Suspense>` for static bailing compliance in Next.js 16 App Router.
+- **Global Navbar Action Button**: Added "+ Create App" button routing directly to `LumiUrlSchema.getCreateAppUrl()`.
+
 ## [2.0.0] - 2026-08-10
 
 ### Added

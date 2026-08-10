@@ -3,7 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { DecisionOption, RecursiveBuildBrief } from '@/lib/lumi/auto-agency-engine';
 import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
-import { Sparkles, ArrowRight, HelpCircle, Target, Rocket, FileText, ChevronDown, ChevronUp, Layers, CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
+import { Sparkles, ArrowRight, HelpCircle, Target, Rocket, FileText, ChevronDown, ChevronUp, Layers, CheckCircle2, Home } from 'lucide-react';
 
 interface VoiceAbDecisionOverlayProps {
   question: string;

@@ -69,15 +69,20 @@ flowchart TD
 
 ```
 galx.ai Route Architecture:
+├── /                                        # Spoken Voice Orb Landing Page (?prompt=... & ?template=...)
+├── /create                                  # Dedicated App Creation Entry Route (?prompt=...)
+├── /new                                     # App Creation Alias Route
+├── /studio/[sessionId]                      # Stateful Vibecoding Studio Session
 ├── /explore                                 # Community Showcase & Trending App Explorer
 ├── /account                                 # User Dashboard & App Ownership Management Hub
-├── /u/[username]                            # Public User Profile Page
-├── /u/[username]/[appSlug]                  # Playable App Stage with UserOwnershipHeader
+├── /u/[username]                            # Canonical Public User Profile Page
+├── /u/[username]/[appSlug]                  # Canonical Playable App Stage with UserOwnershipHeader
 ├── /u/[username]/[appSlug]/v/[passId]       # Immutable Pass Snapshot Permalink
 ├── /u/[username]/[appSlug]/[embed|diff|qr]  # Sub-routes for Embed, Code Diff, and QR pairing
 │
-├── /@username/[appSlug]                     # Next.js middleware vanity URL rewrite
-├── https://username.galx.ai                 # Host header subdomain rewrite
+├── /@[username]/[appSlug]                   # Next.js middleware vanity URL rewrite
+├── /[username]/[appSlug]                    # Root handle vanity URL rewrite
+├── https://[username].galx.ai               # Host header subdomain rewrite
 │
 ├── GET /api/u/[username]/apps               # Public REST API JSON endpoint
 └── GET /api/og                              # Dynamic OpenGraph SVG Social Card Generator

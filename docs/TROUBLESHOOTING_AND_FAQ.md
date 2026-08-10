@@ -6,14 +6,20 @@ This guide resolves common questions, diagnostic scenarios, and edge-case behavi
 
 ## ❓ Frequently Asked Questions
 
-### Q1: How do `/@username` vanity handles work?
-**A**: `middleware.ts` intercepts incoming requests matching `/@username` or `/@username/appSlug`. It validates the handle against `LumiUrlSchema` rules and transparently rewrites the request internally to `/u/[username]` or `/u/[username]/[appSlug]` while keeping the vanity handle in the browser location bar.
+### Q1: How do `/@username` vanity handles and root handles (`/[username]`) work?
+**A**: `middleware.ts` intercepts incoming requests matching `/@username` or root single-segment paths like `/alex_dev` or `/alex_dev/synth-app`. It validates the handle against `LumiUrlSchema` reserved keywords (`api`, `studio`, `create`, `new`, `v`, `u`, `account`, `explore`) and transparently rewrites the request internally to `/u/[username]` or `/u/[username]/[appSlug]` while keeping the clean handle in the browser location bar.
 
 ### Q2: How are custom subdomains (`username.galx.ai`) handled?
-**A**: When a request reaches `middleware.ts` with a hostname like `alex.galx.ai`, the middleware extracts the subdomain (`alex`), normalizes it to `alex`, and rewrites the request to `/u/alex`.
+**A**: When a request reaches `middleware.ts` with a hostname like `alex.galx.ai`, the middleware extracts the subdomain (`alex`), normalizes it to `alex`, verifies it's not a reserved route keyword, and rewrites the request to `/u/alex`.
 
 ### Q3: What happens when accessing legacy `/v/[appId]` paths?
 **A**: To prevent broken links from earlier builds, single-segment `/v/[appId]` routes issue an automated HTTP 307 Temporary Redirect to `/u/alex_dev/[appId]`.
+
+### Q4: How do dedicated `/create` and `/new` routes function?
+**A**: Navigating to `/create` or `/new` accepts optional search parameters (e.g. `/create?prompt=Audio+Synth&template=voice`). The route generates or resolves a unique session ID (`s_...`) and redirects seamlessly to `/studio/[sessionId]?prompt=...`.
+
+### Q5: How do `/studio/[sessionId]` sessions preserve state and history?
+**A**: Submitting prompts on the homepage (`/`) or navigating to studio session links uses Next.js `useRouter` to push `/studio/[sessionId]?prompt=...`. This preserves browser history, allows deep-linking, supports page refreshes without state loss, and bails out of static rendering cleanly using `<React.Suspense>`.
 
 ---
 

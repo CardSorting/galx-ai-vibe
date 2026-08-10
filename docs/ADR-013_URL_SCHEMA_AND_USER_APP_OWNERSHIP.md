@@ -19,17 +19,20 @@ To establish **galx.ai** as an enterprise-grade platform, we required:
 ## Architectural Decision
 
 ### 1. Domain & URL Schema Normalization (`url-schema.ts`)
-- Implemented `LumiUrlSchema` enforcing 3-30 character username validation, handle normalization (`@Alex_Dev` $\rightarrow$ `alex_dev`), and reserved route keyword protection (`api`, `studio`, `v`, `u`, `account`, `explore`, etc.).
+- Implemented `LumiUrlSchema` enforcing 3-30 character username validation, handle normalization (`@Alex_Dev` $\rightarrow$ `alex_dev`), and reserved route keyword protection (`api`, `studio`, `create`, `new`, `build`, `v`, `u`, `account`, `explore`, etc.).
 - Defined canonical URL rules:
-  - User Profile: `/u/[username]`
-  - App Stage: `/u/[username]/[appSlug]`
+  - Homepage: `/` (with `?prompt=...`, `?template=...`, `?fork=...` search parameters)
+  - Dedicated App Creation: `/create` and `/new`
+  - Studio Sessions: `/studio` and `/studio/[sessionId]`
+  - User Profile: `/u/[username]` or vanity `/@username` or root handle `/[username]`
+  - App Stage: `/u/[username]/[appSlug]` or vanity `/@username/[appSlug]` or root handle `/[username]/[appSlug]`
   - Pass Permalink: `/u/[username]/[appSlug]/v/[passId]`
   - Sub-routes: `/u/[username]/[appSlug]/[embed|diff|qr]`
-  - Vanity Handles: `/@username/[appSlug]`
   - Production galx.ai URLs: `https://galx.ai/@username/[appSlug]`
 
 ### 2. Edge Middleware & Subdomain Rewrites (`middleware.ts`)
-- Implemented root Next.js `middleware.ts` to intercept `/@username` vanity handles and `username.galx.ai` host headers, transparently rewriting them internally to `/u/[username]` App Router paths while preserving clean URLs in client address bars.
+- Implemented root Next.js `middleware.ts` to intercept root handles (`/[username]`), `/@username` vanity handles, and `username.galx.ai` host headers, transparently rewriting them internally to `/u/[username]` App Router paths while preserving clean URLs in client address bars.
+- Bypasses reserved system keywords (`create`, `new`, `studio`, `explore`, `account`, `api`, `static`).
 - Automated 307 server redirects for legacy single-segment `/v/[appId]` routes to `/u/alex_dev/[appId]`.
 
 ### 3. User Ownership & Co-Creation Service (`user-ownership.ts`)

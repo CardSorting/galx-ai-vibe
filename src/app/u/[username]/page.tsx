@@ -52,8 +52,16 @@ export default function UserProfilePage() {
     return true;
   });
 
+  const breadcrumbJsonLd = LumiUrlSchema.getBreadcrumbJsonLd(profile.username);
+
   return (
     <div className="min-h-screen bg-[#08090C] text-slate-100 p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
+      {/* SEO JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+
       {/* Profile Summary Header */}
       <UserProfileHeader profile={profile} activeTab={activeTab} onTabChange={setActiveTab} />
 

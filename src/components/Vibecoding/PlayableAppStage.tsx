@@ -5,7 +5,8 @@ import { HeroAppCanvas } from './HeroAppCanvas';
 import { QrShareModal } from './QrShareModal';
 import { FloatingAgentBubbleWidget } from './FloatingAgentBubbleWidget';
 import { CardSelectionState } from '@/lib/lumi/card-sorting-engine';
-import { Sparkles, QrCode, RefreshCw } from 'lucide-react';
+import Link from 'next/link';
+import { Sparkles, QrCode, RefreshCw, Home } from 'lucide-react';
 
 interface PlayableAppStageProps {
   serverUrl: string;
@@ -29,10 +30,10 @@ export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
 
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans relative">
-      {/* Sleek Minimalist Top Header Navigation (No Input Clutter) */}
+      {/* Sleek Minimalist Top Header Navigation */}
       <header className="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 shrink-0 backdrop-blur-xl z-20">
         {/* Left App Identity */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-200 text-xs font-black shadow">
             <Sparkles className="w-3.5 h-3.5 text-sky-400 animate-pulse" />
             <span>{appTitle}</span>

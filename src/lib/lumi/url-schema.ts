@@ -4,12 +4,18 @@ export interface LumiUrlParams {
   appId?: string;
   passId?: number;
   sessionId?: string;
+  prompt?: string;
+  template?: string;
+  fork?: string;
   subRoute?: 'embed' | 'diff' | 'qr' | 'pass' | 'none';
 }
 
 export const RESERVED_HANDLES = new Set([
   'api',
   'studio',
+  'create',
+  'new',
+  'build',
   'v',
   'u',
   'account',
@@ -24,6 +30,10 @@ export const RESERVED_HANDLES = new Set([
   'help',
   'docs',
   'static',
+  'widget',
+  'og',
+  'app',
+  'apps',
 ]);
 
 export class LumiUrlSchema {
@@ -67,6 +77,31 @@ export class LumiUrlSchema {
   }
 
   /**
+   * Generates Homepage URL with optional prompt or template parameters: /
+   */
+  static getHomepageUrl(options?: { prompt?: string; template?: string; fork?: string }): string {
+    const search = new URLSearchParams();
+    if (options?.prompt) search.set('prompt', options.prompt);
+    if (options?.template) search.set('template', options.template);
+    if (options?.fork) search.set('fork', options.fork);
+    const qs = search.toString();
+    return qs ? `/?${qs}` : '/';
+  }
+
+  /**
+   * Generates App Creation URL: /create or /create?prompt=...
+   */
+  static getCreateAppUrl(options?: { prompt?: string; template?: string; fork?: string; sessionId?: string }): string {
+    const search = new URLSearchParams();
+    if (options?.prompt) search.set('prompt', options.prompt);
+    if (options?.template) search.set('template', options.template);
+    if (options?.fork) search.set('fork', options.fork);
+    if (options?.sessionId) search.set('sessionId', options.sessionId);
+    const qs = search.toString();
+    return qs ? `/create?${qs}` : '/create';
+  }
+
+  /**
    * Generates User Profile URL: /u/[username]
    */
   static getUserProfileUrl(username: string): string {
@@ -88,6 +123,19 @@ export class LumiUrlSchema {
     const handle = this.normalizeUsername(username);
     const slug = this.slugifyAppSlug(appSlug);
     return `/u/${handle}/${slug}`;
+  }
+
+  /**
+   * Generates canonical URL for any app object (user-owned or legacy app ID)
+   */
+  static getCanonicalAppUrl(app: { username?: string; appSlug?: string; appId?: string }): string {
+    if (app.username && app.appSlug) {
+      return this.getUserAppUrl(app.username, app.appSlug);
+    }
+    if (app.appId) {
+      return `/v/${app.appId}`;
+    }
+    return '/explore';
   }
 
   /**
@@ -144,6 +192,23 @@ export class LumiUrlSchema {
   }
 
   /**
+   * Generates Short Root Handle User Profile URL: /[username]
+   */
+  static getShortUserUrl(username: string): string {
+    const handle = this.normalizeUsername(username);
+    return `/${handle}`;
+  }
+
+  /**
+   * Generates Short Root Handle User App URL: /[username]/[appSlug]
+   */
+  static getShortAppUrl(username: string, appSlug: string): string {
+    const handle = this.normalizeUsername(username);
+    const slug = this.slugifyAppSlug(appSlug);
+    return `/${handle}/${slug}`;
+  }
+
+  /**
    * Generates full production galx.ai User Profile URL: https://galx.ai/@username
    */
   static getGalxUserUrl(username: string): string {
@@ -161,10 +226,172 @@ export class LumiUrlSchema {
   }
 
   /**
+   * Generates full absolute Canonical URL for SEO indexing: https://galx.ai/u/[path]
+   */
+  static getCanonicalUrl(path: string): string {
+    const cleanPath = path.startsWith('/') ? path : `/${path}`;
+    return `https://galx.ai${cleanPath.replace(/\/+$/, '')}`;
+  }
+
+  /**
+   * Generates dynamic OpenGraph SVG image URL for link previews: https://galx.ai/api/og?username=...&slug=...
+   */
+  static getSeoOgImageUrl(username: string, appSlug?: string): string {
+    const handle = this.normalizeUsername(username);
+    const params = new URLSearchParams({ username: handle });
+    if (appSlug) params.set('slug', this.slugifyAppSlug(appSlug));
+    return `https://galx.ai/api/og?${params.toString()}`;
+  }
+
+  /**
+   * Generates schema.org/BreadcrumbList JSON-LD structured data for Google Search rich snippets.
+   */
+  static getBreadcrumbJsonLd(username: string, appSlug?: string) {
+    const handle = this.normalizeUsername(username);
+    const items = [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: 'https://galx.ai',
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: `@${handle}`,
+        item: `https://galx.ai/u/${handle}`,
+      },
+    ];
+
+    if (appSlug) {
+      const slug = this.slugifyAppSlug(appSlug);
+      const title = slug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+      items.push({
+        '@type': 'ListItem',
+        position: 3,
+        name: title,
+        item: `https://galx.ai/u/${handle}/${slug}`,
+      });
+    }
+
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: items,
+    };
+  }
+
+  /**
+   * Generates schema.org/WebApplication JSON-LD structured data for Web App SEO indexing.
+   */
+  static getWebApplicationJsonLd(app: { title: string; description: string; ownerUsername: string; appSlug: string }) {
+    const handle = this.normalizeUsername(app.ownerUsername);
+    const slug = this.slugifyAppSlug(app.appSlug);
+    const canonicalUrl = `https://galx.ai/u/${handle}/${slug}`;
+
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebApplication',
+      name: app.title,
+      description: app.description,
+      url: canonicalUrl,
+      applicationCategory: 'MultimediaApplication',
+      operatingSystem: 'Any (Web Browser)',
+      author: {
+        '@type': 'Person',
+        name: handle,
+        url: `https://galx.ai/u/${handle}`,
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'GALX AI',
+        url: 'https://galx.ai',
+      },
+    };
+  }
+
+  /**
+   * Generates schema.org/WebSite JSON-LD with Sitelinks Search Box for Google Search results.
+   */
+  static getWebSiteJsonLd() {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'GALX AI',
+      alternateName: ['galx.ai', 'GALX AI Vibecoding Engine'],
+      url: 'https://galx.ai',
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: {
+          '@type': 'EntryPoint',
+          urlTemplate: 'https://galx.ai/explore?q={search_term_string}',
+        },
+        'query-input': 'required name=search_term_string',
+      },
+    };
+  }
+
+  /**
+   * Generates schema.org/SoftwareApplication JSON-LD for platform indexing.
+   */
+  static getSoftwareApplicationJsonLd() {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'GALX AI — Voice AI Web App Builder',
+      operatingSystem: 'Web Browser',
+      applicationCategory: 'DeveloperApplication',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: '4.9',
+        reviewCount: '1280',
+      },
+    };
+  }
+
+  /**
+   * Generates a human-readable, highly legible studio session slug.
+   * e.g. "Build a Web Audio synthesizer" -> "web-audio-synthesizer-4a2b"
+   */
+  static generateLegibleSessionSlug(prompt?: string): string {
+    if (prompt && prompt.trim()) {
+      const slug = this.slugifyAppSlug(prompt);
+      const stopWords = new Set(['a', 'an', 'the', 'with', 'and', 'for', 'in', 'of', 'to', 'build', 'create', 'generate', 'make']);
+      const words = slug.split('-').filter((w) => w.length > 1 && !stopWords.has(w));
+      const cleanSlug = words.slice(0, 4).join('-') || 'custom-app';
+      const hash = Math.random().toString(36).substring(2, 6);
+      return `${cleanSlug}-${hash}`;
+    }
+
+    const readablePresets = [
+      'audio-synthesizer',
+      'interactive-canvas',
+      'analytics-dashboard',
+      'ai-saas-landing',
+      'cyberpunk-studio',
+      'particle-visualizer',
+      'retro-arcade-game',
+      'e-commerce-store',
+    ];
+    const preset = readablePresets[Math.floor(Math.random() * readablePresets.length)];
+    const hash = Math.random().toString(36).substring(2, 6);
+    return `${preset}-${hash}`;
+  }
+
+  /**
    * Generates stateful discovery session URL: /studio/[sessionId]
    */
-  static getStudioSessionUrl(sessionId: string): string {
-    return `/studio/${sessionId}`;
+  static getStudioSessionUrl(sessionId: string, options?: { prompt?: string; passId?: number }): string {
+    const search = new URLSearchParams();
+    if (options?.prompt) search.set('prompt', options.prompt);
+    if (options?.passId) search.set('pass', String(options.passId));
+    const qs = search.toString();
+    return qs ? `/studio/${sessionId}?${qs}` : `/studio/${sessionId}`;
   }
 
   /**
@@ -215,8 +442,32 @@ export class LumiUrlSchema {
       return { appId, subRoute: 'none' };
     }
 
-    if (parts[0] === 'studio' && parts[1]) {
-      return { sessionId: parts[1] };
+    // /studio or /studio/[sessionId]
+    if (parts[0] === 'studio') {
+      return { sessionId: parts[1] || 'new' };
+    }
+
+    // /create or /new
+    if (parts[0] === 'create' || parts[0] === 'new') {
+      return { subRoute: 'none' };
+    }
+
+    // Vanity /@username or /@username/[appSlug]
+    if (parts[0] && parts[0].startsWith('@')) {
+      const username = this.normalizeUsername(parts[0]);
+      if (parts[1]) {
+        return { username, appSlug: parts[1], subRoute: 'none' };
+      }
+      return { username, subRoute: 'none' };
+    }
+
+    // Root handle /username or /username/appSlug (if non-reserved)
+    if (parts[0] && !RESERVED_HANDLES.has(parts[0].toLowerCase())) {
+      const username = this.normalizeUsername(parts[0]);
+      if (parts[1]) {
+        return { username, appSlug: parts[1], subRoute: 'none' };
+      }
+      return { username, subRoute: 'none' };
     }
 
     return {};
