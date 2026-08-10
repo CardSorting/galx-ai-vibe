@@ -17,9 +17,9 @@
 | **Core Navigation** | **Documentation & Specs** | **Subsystem Source Code** |
 |---|---|---|
 | 📌 [Executive Brief](#-executive-brief) | 🚀 [Architecture Spec](docs/ARCHITECTURE.md) | 🔮 [Voice Orb Engine](src/components/Vibecoding/VoiceOrbCanvas.tsx) |
-| 🌐 [URL Schema & Ownership](#-url-schema--user-app-ownership) | 🎓 [LUMI Strategy Sync](#-lumi-strategy-synchronization) | 🎴 [Dynamic A/B Overlay](src/components/Vibecoding/VoiceAbDecisionOverlay.tsx) |
-| 🏗️ [Subsystem Architecture](#%EF%B8%8F-subsystem-architecture--file-tree) | 📦 [Pass Progression Engine](#-pass-progression--infinite-loop) | 🎮 [Playable App Stage](src/components/Vibecoding/PlayableAppStage.tsx) |
-| 🚀 [Quick Start Guide](#-quick-start--installation) | 🧩 [Web Component Embed](#-web-component-embed-widget) | ⚡ [Monolithic VFS API](src/app/api/lumi/route.ts) |
+| 🌐 [URL Schema & Ownership](#-url-schema--user-app-ownership) | 📚 [12-File Documentation Suite](#-complete-12-file-documentation-suite) | 🎴 [Dynamic A/B Overlay](src/components/Vibecoding/VoiceAbDecisionOverlay.tsx) |
+| 🏗️ [Subsystem Architecture](#%EF%B8%8F-subsystem-architecture--file-tree) | 📜 [Architectural Decision (ADR-013)](docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md) | 🎮 [Playable App Stage](src/components/Vibecoding/PlayableAppStage.tsx) |
+| 🚀 [Quick Start Guide](#-quick-start--installation) | 🧩 [Web Component Embed](docs/EMBEDDING_AND_WEB_COMPONENTS.md) | ⚡ [Monolithic VFS API](src/app/api/lumi/route.ts) |
 
 ---
 
@@ -32,6 +32,25 @@
 When design decisions arise, galx.ai presents **two luminous choice cards** (`[ Option A ]` vs `[ Option B ]`). Once resolved, the application compiles in real time ($0.41\text{ ms}$ VFS speedup) into an **Infinite Pass Evolution Loop**.
 
 Each application is owned by a user account, published with canonical routing (`/u/[username]/[appSlug]`), accessible via vanity handles (`/@username/appSlug`) or subdomains (`username.galx.ai`), and embeddable anywhere using standalone Web Components (`<galx-app>`).
+
+---
+
+## 🏗️ System Flow & Edge Architecture
+
+```mermaid
+flowchart TD
+    UserRequest["Incoming Request: galx.ai /@alex_dev/retro-canvas-game"] --> Middleware["Next.js Edge Middleware (middleware.ts)"]
+    Middleware --> HandleParser["LumiUrlSchema (Handle Normalizer & Validator)"]
+    HandleParser --> RouterRewrite["Rewrite to internal /u/alex_dev/retro-canvas-game"]
+    
+    RouterRewrite --> AppStage["PlayableAppStage Component"]
+    AppStage --> OwnershipHeader["UserOwnershipHeader Component"]
+    
+    OwnershipHeader --> ForkTree["ForkLineageModal (Visual Provenance Graph)"]
+    OwnershipHeader --> RBAC["CollaboratorsModal (Editor / Viewer Roles)"]
+    OwnershipHeader --> EmbedSynthesizer["EmbedWidgetModal (<galx-app> Web Component)"]
+    OwnershipHeader --> ZipExporter["AppZipExporter (1-Click Source HTML Export)"]
+```
 
 ---
 
@@ -61,6 +80,25 @@ galx.ai Route Architecture:
 - **Co-Creation RBAC**: Manage co-creators (`collaborators`) with `'editor'` or `'viewer'` roles.
 - **Fork Provenance Tree**: Interactive visual lineage graph (`ForkLineageModal`) connecting root app creators to descendant remixes.
 - **1-Click Source Export**: Export standalone single-file HTML bundles of any project.
+
+---
+
+## 📚 Complete 12-File Documentation Suite
+
+Explore the comprehensive technical specifications and operational guides in `docs/`:
+
+1. 🚀 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — System sequence & flowchart diagrams, handle normalizer, edge middleware.
+2. 📜 **[docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md](docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md)** — Architectural Decision Record for URL schema & ownership.
+3. 📡 **[docs/DEVELOPER_API_AND_REST_REFERENCE.md](docs/DEVELOPER_API_AND_REST_REFERENCE.md)** — REST API payloads, OpenGraph image endpoints, and SDK usage.
+4. 🌐 **[docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md](docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md)** — Wildcard DNS (`*.galx.ai`), CNAME targets, SSL provisioning.
+5. 🧩 **[docs/EMBEDDING_AND_WEB_COMPONENTS.md](docs/EMBEDDING_AND_WEB_COMPONENTS.md)** — `<galx-app>` Web Component, React/Next.js, Notion, Webflow integration.
+6. ❓ **[docs/TROUBLESHOOTING_AND_FAQ.md](docs/TROUBLESHOOTING_AND_FAQ.md)** — FAQs, SSR hydration, Next.js 15 dynamic params resolution.
+7. ⚡ **[docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md](docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md)** — V8 TurboFan monomorphic shape preservation, zero-GC memory.
+8. 🛡️ **[docs/SECURITY_AND_RBAC_SPECIFICATION.md](docs/SECURITY_AND_RBAC_SPECIFICATION.md)** — Reserved handle protection, Shadow DOM encapsulation, RBAC.
+9. 🎤 **[docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md](docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md)** — Speech recognition, luminous word karaoke, 3D waveform visualizer.
+10. 📦 **[docs/INFINITE_PASS_PROGRESSION_ENGINE.md](docs/INFINITE_PASS_PROGRESSION_ENGINE.md)** — Pass mechanics, XP formulas, AST mutations, snapshot permalinks.
+11. 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Open-source contributor guidelines & git workflows.
+12. 📜 **[CHANGELOG.md](CHANGELOG.md)** — Complete release history for version `[2.0.0]`.
 
 ---
 
@@ -135,8 +173,8 @@ src/
 
 ```bash
 # Clone the repository
-git clone git@github.com:CardSorting/dreambeesai-vibe.git
-cd dreambeesai-vibe
+git clone git@github.com:CardSorting/galx-ai-vibe.git
+cd galx-ai-vibe
 
 # Install dependencies
 npm install
