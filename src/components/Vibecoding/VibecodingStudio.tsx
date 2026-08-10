@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { VoiceOrbCanvas } from './VoiceOrbCanvas';
 import { VoiceAbDecisionOverlay } from './VoiceAbDecisionOverlay';
 import { PlayableAppStage } from './PlayableAppStage';
-import { DecisionOption } from '@/lib/lumi/auto-agency-engine';
+import { DecisionOption, synthesizeRecursiveBuildBrief, GuidedSpecState } from '@/lib/lumi/auto-agency-engine';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { ThemePreset } from './ThemePresetBar';
 
@@ -15,89 +15,61 @@ export interface ChatTurn {
   timestamp: number;
 }
 
-export interface PendingAbQuestion {
-  question: string;
-  optionA: DecisionOption;
-  optionB: DecisionOption;
-}
-
 export const VibecodingStudio: React.FC = () => {
   const [phase, setPhase] = useState<'voice' | 'ab_overlay' | 'app_stage'>('voice');
   const [isBuilding, setIsBuilding] = useState(false);
   const [serverUrl, setServerUrl] = useState<string>('/api/lumi?file=/index.html');
   const [activeThemeId, setActiveThemeId] = useState<string>('cyberpunk');
   const [currentPrompt, setCurrentPrompt] = useState<string>('');
-  const [abQuestion, setAbQuestion] = useState<PendingAbQuestion | null>(null);
+  const [collectedSpecs, setCollectedSpecs] = useState<DecisionOption[]>([]);
+  const [guidedState, setGuidedState] = useState<GuidedSpecState | null>(null);
   const [passNumber, setPassNumber] = useState<number>(1);
 
   const handleVoiceTranscript = async (spokenText: string) => {
     if (!spokenText.trim()) return;
     setIsBuilding(true);
     setCurrentPrompt(spokenText);
+    setCollectedSpecs([]);
 
     try {
-      const res = await fetch('/api/lumi', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'build', prompt: spokenText }),
-      });
-      const data = await res.json();
-      AudioFeedbackEngine.playBuildCompleteChime();
-
-      if (data.guidedSpec && data.guidedSpec.activeProbingCard) {
-        const probingCard = data.guidedSpec.activeProbingCard;
-        const [optA, optB] = probingCard.options;
-        setAbQuestion({
-          question: probingCard.question,
-          optionA: optA,
-          optionB: optB,
-        });
-      } else {
-        const fallbackTopic = spokenText.charAt(0).toUpperCase() + spokenText.slice(1);
-        setAbQuestion({
-          question: `How would you like to format your ${fallbackTopic}?`,
-          optionA: {
-            id: 'opt_a',
-            label: `Option A: Interactive ${fallbackTopic} Stage`,
-            description: `Enhance ${spokenText} with dynamic animations and sound effects.`,
-            isDefault: true,
-            payload: {},
-          },
-          optionB: {
-            id: 'opt_b',
-            label: `Option B: Minimalist ${fallbackTopic} Dashboard`,
-            description: `Format ${spokenText} with clean data cards and search filters.`,
-            isDefault: false,
-            payload: {},
-          },
-        });
-      }
-
+      const state = synthesizeRecursiveBuildBrief(spokenText, []);
+      setGuidedState(state);
       setPhase('ab_overlay');
     } catch (err) {
-      console.error('Voice build error:', err);
+      console.error('Voice transcript error:', err);
       setPhase('app_stage');
     } finally {
       setIsBuilding(false);
     }
   };
 
-  const handleSelectAbOption = async (option: DecisionOption) => {
+  const handleSelectAbOption = (option: DecisionOption) => {
     AudioFeedbackEngine.playMilestoneChime();
-    setIsBuilding(true);
-    setAbQuestion(null);
+    const nextHistory = [...collectedSpecs, option];
+    setCollectedSpecs(nextHistory);
 
-    const followUpPrompt = `${currentPrompt}. Choice selected: ${option.label} - ${option.description}`;
+    // If turn history reaches 4 passes, launch live app! Otherwise synthesize next pass brief!
+    if (nextHistory.length >= 4) {
+      executeFinalBuild(nextHistory);
+    } else {
+      const updatedState = synthesizeRecursiveBuildBrief(currentPrompt, nextHistory);
+      setGuidedState(updatedState);
+    }
+  };
+
+  const executeFinalBuild = async (history: DecisionOption[]) => {
+    setIsBuilding(true);
+    const compiledBrief = `${currentPrompt}. Specs: ${history.map((h) => h.label).join(' | ')}`;
 
     try {
       await fetch('/api/lumi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'build', prompt: followUpPrompt }),
+        body: JSON.stringify({ action: 'build', prompt: compiledBrief }),
       });
       AudioFeedbackEngine.playBuildCompleteChime();
     } catch (err) {
-      console.error('A/B decision build error:', err);
+      console.error('Build error:', err);
     } finally {
       setIsBuilding(false);
       setPhase('app_stage');
@@ -108,7 +80,8 @@ export const VibecodingStudio: React.FC = () => {
   const handleResetToVoice = () => {
     setPhase('voice');
     setCurrentPrompt('');
-    setAbQuestion(null);
+    setCollectedSpecs([]);
+    setGuidedState(null);
     setPassNumber(1);
   };
 
@@ -142,14 +115,16 @@ export const VibecodingStudio: React.FC = () => {
     );
   }
 
-  if (phase === 'ab_overlay' && abQuestion) {
+  if (phase === 'ab_overlay' && guidedState) {
     return (
       <VoiceAbDecisionOverlay
-        question={abQuestion.question}
-        optionA={abQuestion.optionA}
-        optionB={abQuestion.optionB}
+        question={guidedState.activeProbingCard.question}
+        options={guidedState.activeProbingCard.options}
         onSelectOption={handleSelectAbOption}
+        onLaunchNow={() => executeFinalBuild(collectedSpecs)}
         userPrompt={currentPrompt}
+        recursiveBrief={guidedState.recursiveBrief}
+        turnNumber={collectedSpecs.length + 1}
       />
     );
   }

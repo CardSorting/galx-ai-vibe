@@ -1,5 +1,5 @@
 import { IncrementalCodeModifier } from './incremental_modifier';
-import { parseGuidedSpecOutput, GuidedSpecState } from './auto-agency-engine';
+import { synthesizeRecursiveBuildBrief, GuidedSpecState } from './auto-agency-engine';
 
 export interface VfsEntry {
   path: string;
@@ -322,7 +322,7 @@ canvas {
       },
     ];
 
-    const guidedSpec = parseGuidedSpecOutput(prompt);
+    const guidedSpec = synthesizeRecursiveBuildBrief(prompt, []);
 
     return {
       entries: this.getVfsEntries(),

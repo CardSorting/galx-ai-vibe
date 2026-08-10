@@ -21,7 +21,15 @@ export interface DecisionOption {
 
 export interface ActiveProbingCard {
   question: string;
-  options: [DecisionOption, DecisionOption];
+  options: [DecisionOption, DecisionOption, DecisionOption, DecisionOption];
+}
+
+export interface RecursiveBuildBrief {
+  tokenCount: number;
+  completenessPercent: number;
+  collectedSpecs: DecisionOption[];
+  livingMarkdown: string;
+  spokenSummary: string;
 }
 
 export interface GuidedSpecState {
@@ -30,61 +38,117 @@ export interface GuidedSpecState {
   breadboard: BreadboardSpec;
   milestones: Milestone[];
   activeProbingCard: ActiveProbingCard;
+  recursiveBrief: RecursiveBuildBrief;
 }
 
-export function parseGuidedSpecOutput(rawText: string): GuidedSpecState {
-  const cleanPrompt = rawText.replace(/^(build|create|make|add)\s+/i, '').trim();
-
-  // Extract core subject/topic dynamically from prompt
-  const topic = cleanPrompt.length > 0
+export function synthesizeRecursiveBuildBrief(
+  prompt: string,
+  history: DecisionOption[] = []
+): GuidedSpecState {
+  const cleanPrompt = prompt.replace(/^(build|create|make|add)\s+/i, '').trim();
+  const topic = cleanPrompt
     ? cleanPrompt.charAt(0).toUpperCase() + cleanPrompt.slice(1)
     : 'Interactive Application';
 
-  // Pure dynamic A/B question synthesis without hardcoded domain lists!
-  const question = `How would you like your ${topic} to operate?`;
+  const turnCount = history.length + 1;
+  const tokenCount = Math.min(2400, 180 + history.length * 320);
+  const completenessPercent = Math.min(98, Math.round(15 + history.length * 20));
 
-  const optionA: DecisionOption = {
-    id: 'opt_a',
-    label: `Option A: Interactive ${topic} Stage`,
-    description: `Enhance ${cleanPrompt || 'app'} with dynamic animations, responsive controls, and Web Audio SFX.`,
+  // Build living markdown specification from accumulated history
+  let livingMarkdown = `# Living Build Brief — ${topic}\n\n`;
+  livingMarkdown += `**Initial Concept**: "${prompt}"\n`;
+  livingMarkdown += `**Context Tokens**: ${tokenCount} | **Completeness**: ${completenessPercent}%\n\n`;
+
+  if (history.length > 0) {
+    livingMarkdown += `### 📐 Accumulated Specifications (${history.length} Passes):\n`;
+    history.forEach((opt, idx) => {
+      livingMarkdown += `${idx + 1}. **${opt.label}**: ${opt.description}\n`;
+    });
+  } else {
+    livingMarkdown += `*Awaiting first discovery pass choices...*\n`;
+  }
+
+  // Dynamic Spoken Guidance out loud
+  const lastChoiceLabel = history.length > 0 ? history[history.length - 1].label : topic;
+  const spokenSummary = history.length === 0
+    ? `I've initialized your build brief for "${topic}". Let's choose your visual universe!`
+    : `Updated your build brief with ${lastChoiceLabel}! Spec is now ${completenessPercent}% complete. Let's decide your next feature!`;
+
+  // Dynamically synthesize probing question and 4 choice cards based on turnCount
+  let question = `Pass ${turnCount} Discovery: How should your ${topic} operate?`;
+
+  let optA: DecisionOption = {
+    id: `pass_${turnCount}_opt_a`,
+    label: `Option A: 80s Cyberpunk Neon ${topic}`,
+    description: `Infuse ${cleanPrompt} with glowing violet aesthetics, 60FPS particle physics, and Web Audio SFX.`,
     isDefault: true,
-    payload: { choice: 'option_a', text: `Option A for ${topic}` },
+    payload: { turn: turnCount, choice: 'a' },
   };
 
-  const optionB: DecisionOption = {
-    id: 'opt_b',
-    label: `Option B: Minimalist ${topic} Dashboard`,
-    description: `Format ${cleanPrompt || 'app'} with clean data cards, real-time search filters, and status meters.`,
+  let optB: DecisionOption = {
+    id: `pass_${turnCount}_opt_b`,
+    label: `Option B: Cozy Minimalist ${topic}`,
+    description: `Format ${cleanPrompt} with clean dark glass cards, status meters, and real-time search filters.`,
     isDefault: false,
-    payload: { choice: 'option_b', text: `Option B for ${topic}` },
+    payload: { turn: turnCount, choice: 'b' },
   };
+
+  let optC: DecisionOption = {
+    id: `pass_${turnCount}_opt_c`,
+    label: `Option C: Retro 8-Bit Arcade ${topic}`,
+    description: `Add chimes sound synthesizer, pixel-art styling, and leaderboard score counter.`,
+    isDefault: false,
+    payload: { turn: turnCount, choice: 'c' },
+  };
+
+  let optD: DecisionOption = {
+    id: `pass_${turnCount}_opt_d`,
+    label: `Option D: Deep Ocean Telemetry ${topic}`,
+    description: `Format with indigo wave animations, live FPS performance gauges, and multi-device matrix sharing.`,
+    isDefault: false,
+    payload: { turn: turnCount, choice: 'd' },
+  };
+
+  if (turnCount === 2) {
+    question = `Pass 2 Discovery: Who is the target hero or mascot in your ${topic}?`;
+    optA = { id: 'p2_a', label: 'Option A: Cybernetic Pet Companion', description: 'Interactive animated pet helper that cheers on button clicks.', isDefault: true, payload: {} };
+    optB = { id: 'p2_b', label: 'Option B: Solo Speed Runner', description: 'Fast-paced player avatar with 60FPS dash controls.', isDefault: false, payload: {} };
+    optC = { id: 'p2_c', label: 'Option C: Data Telemetry Analyst', description: 'Analytical dashboard hero with live status charts.', isDefault: false, payload: {} };
+    optD = { id: 'p2_d', label: 'Option D: Sound Synthesizer Creator', description: 'Audio creator avatar with pitch controls and sound FX.', isDefault: false, payload: {} };
+  } else if (turnCount >= 3) {
+    question = `Pass ${turnCount} Discovery: What special superpower should we unlock for your ${topic}?`;
+    optA = { id: `p${turnCount}_a`, label: 'Option A: Particle Physics Supercharge', description: 'Add 60FPS particle acceleration and burst effects.', isDefault: true, payload: {} };
+    optB = { id: `p${turnCount}_b`, label: 'Option B: Local Wi-Fi Device Share HUD', description: 'Add local network sharing HUD for iPad and mobile.', isDefault: false, payload: {} };
+    optC = { id: `p${turnCount}_c`, label: 'Option C: Sound Effect Chime Synthesizer', description: 'Add Web Audio API synthesizer for tactile clicks.', isDefault: false, payload: {} };
+    optD = { id: `p${turnCount}_d`, label: 'Option D: Builder Level XP Progress Bar', description: 'Add app level progression banner with XP rewards.', isDefault: false, payload: {} };
+  }
 
   const breadboard: BreadboardSpec = {
     place: `Main ${topic} Stage`,
-    affordances: [
-      `View interactive ${cleanPrompt} controls`,
-      'Tap buttons to trigger stage actions',
-    ],
-    wiring: [
-      'Button clicks update stage elements live',
-      'Theme controls shift visual variables',
-    ],
+    affordances: [`View interactive ${cleanPrompt} controls`, 'Tap buttons for live stage action'],
+    wiring: ['Button clicks trigger live code mutations', 'Theme variables update stage live'],
   };
 
   const milestones: Milestone[] = [
-    { id: 1, title: `Spec Lock for ${topic}`, userValue: 'Visual spec lock', status: 'completed' },
-    { id: 2, title: `Core ${topic} Interactivity`, userValue: 'Interactivity build', status: 'in_progress' },
-    { id: 3, title: 'Asset Styling & Edge Case Armor', userValue: 'Visual hardening', status: 'pending' },
+    { id: 1, title: `Pass ${turnCount} Brief Evolution`, userValue: 'Living brief expansion', status: 'in_progress' },
+    { id: 2, title: 'SessionVfs Monolithic Build', userValue: 'AST code synthesis', status: 'pending' },
   ];
 
   return {
     active: true,
-    currentPhase: 'MILESTONE_EXEC',
+    currentPhase: 'DISCOVERY',
     breadboard,
     milestones,
     activeProbingCard: {
       question,
-      options: [optionA, optionB],
+      options: [optA, optB, optC, optD],
+    },
+    recursiveBrief: {
+      tokenCount,
+      completenessPercent,
+      collectedSpecs: history,
+      livingMarkdown,
+      spokenSummary,
     },
   };
 }
