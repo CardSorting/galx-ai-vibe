@@ -138,8 +138,6 @@ export const VibecodingStudio: React.FC = () => {
       onResetDiscovery={handleResetToVoice}
       onSendFollowUp={handleSendFollowUp}
       isBuilding={isBuilding}
-      onSelectTheme={handleSelectTheme}
-      activeThemeId={activeThemeId}
       passNumber={passNumber}
     />
   );

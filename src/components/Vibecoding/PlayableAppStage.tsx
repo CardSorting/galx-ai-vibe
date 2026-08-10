@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
 import { HeroAppCanvas } from './HeroAppCanvas';
 import { QrShareModal } from './QrShareModal';
-import { PreviewSnapshotExporter } from './PreviewSnapshotExporter';
 import { CardSelectionState } from '@/lib/lumi/card-sorting-engine';
-import { Sparkles, QrCode, RefreshCw, Send, Loader2, Camera } from 'lucide-react';
-import { ThemePreset } from './ThemePresetBar';
+import { Sparkles, QrCode, RefreshCw, Send, Loader2 } from 'lucide-react';
 
 interface PlayableAppStageProps {
   serverUrl: string;
@@ -12,8 +10,6 @@ interface PlayableAppStageProps {
   onResetDiscovery: () => void;
   onSendFollowUp: (prompt: string) => Promise<void>;
   isBuilding: boolean;
-  onSelectTheme: (theme: ThemePreset) => void;
-  activeThemeId?: string;
   passNumber: number;
 }
 
@@ -39,9 +35,9 @@ export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
 
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans">
-      {/* Ultra-Sleek Single Top Header Bar */}
+      {/* Sleek Minimalist Top Header Navigation */}
       <header className="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 shrink-0 backdrop-blur-xl z-20">
-        {/* Left App Badge */}
+        {/* Left App Identity */}
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-200 text-xs font-black shadow">
             <Sparkles className="w-3.5 h-3.5 text-sky-400 animate-pulse" />
@@ -49,7 +45,7 @@ export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
           </div>
 
           <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" /> Pass {passNumber}
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" /> Live Pass {passNumber}
           </span>
         </div>
 
@@ -72,30 +68,24 @@ export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
           </button>
         </form>
 
-        {/* Right Action Icons */}
+        {/* Right Actions */}
         <div className="flex items-center gap-2">
           <button
-            onClick={() => PreviewSnapshotExporter.capturePreviewFrame()}
-            className="p-2 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 text-purple-300 transition"
-            title="Take Photo of App"
-          >
-            <Camera className="w-4 h-4 text-purple-400" />
-          </button>
-
-          <button
             onClick={() => setIsQrOpen(true)}
-            className="p-2 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 text-purple-300 transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 text-xs font-bold text-sky-300 transition shadow"
             title="Play on Mobile Phone"
           >
             <QrCode className="w-4 h-4 text-sky-400" />
+            <span className="hidden sm:inline">Play on Phone</span>
           </button>
 
           <button
             onClick={onResetDiscovery}
-            className="p-2 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 text-slate-300 transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 hover:bg-slate-800 text-xs font-bold text-slate-300 transition"
             title="Start Fresh App"
           >
-            <RefreshCw className="w-4 h-4" />
+            <RefreshCw className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Start Fresh</span>
           </button>
         </div>
       </header>
