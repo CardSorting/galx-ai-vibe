@@ -5,14 +5,19 @@ import { HeroAppCanvas } from './HeroAppCanvas';
 import { QrShareModal } from './QrShareModal';
 import { FloatingAgentBubbleWidget } from './FloatingAgentBubbleWidget';
 import { CardSelectionState } from '@/lib/lumi/card-sorting-engine';
+import { DynamicBuildSpec } from '@/lib/buildspec';
 import Link from 'next/link';
 import { Sparkles, QrCode, RefreshCw, Home } from 'lucide-react';
 
 interface PlayableAppStageProps {
   serverUrl: string;
   selections: CardSelectionState['selections'];
+  buildSpec?: DynamicBuildSpec;
+  sessionMessages?: any[];
+  onBuildSpecChange?: (spec: DynamicBuildSpec) => void;
+  onMessagesChange?: (messages: any[]) => void;
   onResetDiscovery: () => void;
-  onSendFollowUp: (prompt: string) => Promise<void>;
+  onSendFollowUp: (prompt: string, updatedSpec?: DynamicBuildSpec, updatedMessages?: any[]) => Promise<void>;
   isBuilding: boolean;
   passNumber: number;
 }
@@ -20,6 +25,10 @@ interface PlayableAppStageProps {
 export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
   serverUrl,
   selections,
+  buildSpec,
+  sessionMessages,
+  onBuildSpecChange,
+  onMessagesChange,
   onResetDiscovery,
   onSendFollowUp,
   isBuilding,
@@ -73,6 +82,10 @@ export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
 
       {/* Bottom-Right Floating AI Agent Bubble Chat Widget */}
       <FloatingAgentBubbleWidget
+        buildSpec={buildSpec}
+        sessionMessages={sessionMessages}
+        onBuildSpecChange={onBuildSpecChange}
+        onMessagesChange={onMessagesChange}
         onSendFollowUp={onSendFollowUp}
         isBuilding={isBuilding}
         passNumber={passNumber}

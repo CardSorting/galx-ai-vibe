@@ -17,6 +17,11 @@ export function Navbar() {
     setAllUsers(userOwnershipService.getAllUsers());
   }, [pathname]);
 
+  // Hide navigation header completely on studio/chat layout pages
+  if (pathname?.startsWith('/studio')) {
+    return null;
+  }
+
   const handleUserSwitch = (username: string) => {
     userOwnershipService.setActiveUser(username);
     setActiveUser(userOwnershipService.getActiveUser());

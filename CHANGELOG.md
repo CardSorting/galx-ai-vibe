@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.8.0] - 2026-08-10
+
+### Added
+- **Agent Session Store & Living BuildSpec Persistence (`session-store.ts`)**:
+  - Implemented `AgentSessionStoreService` PubSub session manager and `useAgentSession` custom React hook.
+  - Added automatic local storage auto-save and state hydration under `galx_session_v2_${sessionId}` key.
+  - Carried forward living `DynamicBuildSpec` (scope ledger, open brief gaps, active extensions, risks, readiness %) and dialogue turn transcript from pre-build voice discovery into live app stage (`PlayableAppStage` / `FloatingAgentBubbleWidget`).
+  - Added turn-by-turn `DynamicBuildSpecInferrer.inferFromUserTurn` execution on post-build app stage turns.
+- **Page-Refresh Immunity**: Reloading `/studio/[sessionId]` recovers 100% of session messages, buildspec readiness %, open brief gaps, active extensions, and pass state.
+- **Pass Version Snapshots & Audit Trails**: Every compilation pass records a `PassSnapshot` with pass rollbacks in `VersionHistoryDrawer`.
+- **Built-in Spec Export / Import**: Added JSON export and import for `DynamicBuildSpec`.
+- **Documentation Suite Updates**: Added `docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md` and updated `docs/ARCHITECTURE.md` & `README.md`.
+
 ## [2.1.0] - 2026-08-10
 
 ### Added

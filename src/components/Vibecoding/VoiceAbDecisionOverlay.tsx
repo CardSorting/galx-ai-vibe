@@ -11,6 +11,7 @@ interface VoiceAbDecisionOverlayProps {
   options: [DecisionOption, DecisionOption, DecisionOption, DecisionOption];
   onSelectOption: (option: DecisionOption) => void;
   onLaunchNow: () => void;
+  onBackToConversation?: () => void;
   userPrompt?: string;
   recursiveBrief?: RecursiveBuildBrief;
   turnNumber: number;
@@ -21,6 +22,7 @@ export const VoiceAbDecisionOverlay: React.FC<VoiceAbDecisionOverlayProps> = ({
   options,
   onSelectOption,
   onLaunchNow,
+  onBackToConversation,
   userPrompt,
   recursiveBrief,
   turnNumber,
@@ -71,6 +73,16 @@ export const VoiceAbDecisionOverlay: React.FC<VoiceAbDecisionOverlayProps> = ({
               <span className="text-[11px] font-mono font-bold text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-full border border-sky-500/20">
                 📜 {tokenCount} Context Tokens
               </span>
+
+              {onBackToConversation && (
+                <button
+                  type="button"
+                  onClick={onBackToConversation}
+                  className="px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition border border-slate-700"
+                >
+                  💬 Back to Agent
+                </button>
+              )}
 
               <button
                 type="button"

@@ -20,9 +20,26 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
   const [confirmedSpeech, setConfirmedSpeech] = useState('');
-  const [isEditing, setIsEditing] = useState(false);
   const [editableText, setEditableText] = useState('');
   const recognitionRef = useRef<any>(null);
+  const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const clearSilenceTimer = () => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+  };
+
+  const submitTranscript = (text: string) => {
+    clearSilenceTimer();
+    if (recognitionRef.current) {
+      try { recognitionRef.current.stop(); } catch {}
+    }
+    setIsListening(false);
+    AudioFeedbackEngine.playBuildCompleteChime();
+    onTranscript(text.trim());
+  };
 
   useEffect(() => {
     AgencyVoiceAssistant.setEnabled(true);
@@ -32,21 +49,24 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
       const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (SpeechRecognition) {
         const reco = new SpeechRecognition();
-        reco.continuous = false;
+        reco.continuous = true;
         reco.interimResults = true;
         reco.lang = 'en-US';
 
         reco.onresult = (event: any) => {
           let current = '';
-          for (let i = event.resultIndex; i < event.results.length; i++) {
+          for (let i = 0; i < event.results.length; i++) {
             current += event.results[i][0].transcript;
           }
           setTranscript(current);
           setEditableText(current);
-          if (event.results[0].isFinal && current.trim()) {
-            setIsListening(false);
-            AudioFeedbackEngine.playBuildCompleteChime();
-            onTranscript(current);
+
+          clearSilenceTimer();
+          if (current.trim()) {
+            // Wait 2.5s of continuous silence before auto-submitting
+            silenceTimerRef.current = setTimeout(() => {
+              submitTranscript(current);
+            }, 2500);
           }
         };
 
@@ -55,6 +75,8 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
         recognitionRef.current = reco;
       }
     }
+
+    return () => clearSilenceTimer();
   }, [onTranscript]);
 
   // Spacebar Keyboard Listener for hands-free voice orb triggers!
@@ -69,7 +91,7 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isListening, isProcessing]);
+  }, [isListening, isProcessing, transcript]);
 
   const toggleListening = () => {
     if (isProcessing) return;
@@ -83,14 +105,17 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
     }
 
     if (isListening) {
+      clearSilenceTimer();
       recognitionRef.current.stop();
       setIsListening(false);
+      if (transcript.trim()) {
+        submitTranscript(transcript);
+      }
     } else {
       AudioFeedbackEngine.playMilestoneChime();
       setTranscript('');
       setConfirmedSpeech('');
       setEditableText('');
-      setIsEditing(false);
       try {
         recognitionRef.current.start();
         setIsListening(true);
@@ -102,24 +127,17 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
 
   const handleConfirm = () => {
     const textToSubmit = editableText || confirmedSpeech || transcript;
-    if (textToSubmit) {
-      onTranscript(textToSubmit);
+    if (textToSubmit.trim()) {
+      submitTranscript(textToSubmit);
     }
   };
 
   const handleRetry = () => {
+    clearSilenceTimer();
     setTranscript('');
     setConfirmedSpeech('');
     setEditableText('');
-    setIsEditing(false);
     toggleListening();
-  };
-
-  const handleReadBack = () => {
-    const text = editableText || confirmedSpeech || transcript;
-    if (text) {
-      AgencyVoiceAssistant.speak(`You said: "${text}"`);
-    }
   };
 
   const displayText = editableText || confirmedSpeech || transcript;
@@ -197,10 +215,21 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
 
         {/* Real-Time Streaming Speech Karaoke Feedback Box */}
         {transcript && (
-          <div className="w-full p-5 rounded-3xl bg-gradient-to-r from-purple-950/90 via-slate-900 to-sky-950/90 border-2 border-purple-500/50 text-left space-y-2 shadow-2xl backdrop-blur-2xl animate-fade-slide-up">
-            <span className="text-xs font-black text-sky-300 uppercase tracking-wider block">
-              Hearing Your Voice...
-            </span>
+          <div className="w-full p-5 rounded-3xl bg-gradient-to-r from-purple-950/90 via-slate-900 to-sky-950/90 border-2 border-purple-500/50 text-left space-y-3 shadow-2xl backdrop-blur-2xl animate-fade-slide-up">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-black text-sky-300 uppercase tracking-wider block flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                Listening (Pause freely while thinking)...
+              </span>
+              <button
+                type="button"
+                onClick={handleConfirm}
+                className="px-3.5 py-1.5 rounded-full bg-purple-600 hover:bg-purple-500 text-white text-xs font-black transition flex items-center gap-1 shadow-lg"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>Done Speaking</span>
+              </button>
+            </div>
             <VoiceKaraokeStream text={transcript} />
           </div>
         )}

@@ -1,10 +1,35 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User, Zap, ThumbsUp, ThumbsDown, Volume2, VolumeX, Trophy, Code2 } from 'lucide-react';
+import { 
+  Mic, 
+  Send, 
+  Loader2, 
+  Sparkles, 
+  X, 
+  MessageSquare, 
+  Bot, 
+  User, 
+  Zap, 
+  ThumbsUp, 
+  ThumbsDown, 
+  Volume2, 
+  VolumeX, 
+  Trophy, 
+  Code2,
+  Sliders,
+  ChevronDown,
+  ChevronUp,
+  AlertCircle
+} from 'lucide-react';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
 import { AstCodeDiffInspectorModal } from './AstCodeDiffInspectorModal';
+import { 
+  DynamicBuildSpec, 
+  DynamicBuildSpecInferrer, 
+  BuildSpecPromptCompiler 
+} from '@/lib/buildspec';
 
 interface EvolutionAttachment {
   passNumber: number;
@@ -23,12 +48,20 @@ interface ChatMessage {
 }
 
 interface FloatingAgentBubbleWidgetProps {
-  onSendFollowUp: (prompt: string) => Promise<void>;
+  buildSpec?: DynamicBuildSpec;
+  sessionMessages?: any[];
+  onBuildSpecChange?: (spec: DynamicBuildSpec) => void;
+  onMessagesChange?: (messages: any[]) => void;
+  onSendFollowUp: (prompt: string, updatedSpec?: DynamicBuildSpec, updatedMessages?: any[]) => Promise<void>;
   isBuilding: boolean;
   passNumber: number;
 }
 
 export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps> = ({
+  buildSpec,
+  sessionMessages,
+  onBuildSpecChange,
+  onMessagesChange,
   onSendFollowUp,
   isBuilding,
   passNumber,
@@ -38,6 +71,20 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
   const [isVoiceMuted, setIsVoiceMuted] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
+  const [isSpecDrawerOpen, setIsSpecDrawerOpen] = useState(false);
+
+  // Active DynamicBuildSpec State — Carried over from initial agent session
+  const [currentBuildSpec, setCurrentBuildSpec] = useState<DynamicBuildSpec>(() => {
+    return buildSpec || DynamicBuildSpecInferrer.createInitialSpec('Live Application');
+  });
+  const buildSpecRef = useRef<DynamicBuildSpec>(currentBuildSpec);
+
+  useEffect(() => {
+    if (buildSpec) {
+      setCurrentBuildSpec(buildSpec);
+      buildSpecRef.current = buildSpec;
+    }
+  }, [buildSpec]);
 
   const [activeDiffModal, setActiveDiffModal] = useState<{
     isOpen: boolean;
@@ -49,14 +96,27 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
     promptSummary: '',
   });
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: 'msg_1',
-      sender: 'ai',
-      text: `Hi there! I'm LUMI, your AI PM agent. Your app is live on Pass ${passNumber}! How can I help evolve your app next?`,
-      timestamp: 'Just now',
-    },
-  ]);
+  // Carried-over Conversational Session Messages
+  const [messages, setMessages] = useState<ChatMessage[]>(() => {
+    if (sessionMessages && sessionMessages.length > 0) {
+      return sessionMessages.map((m: any, idx: number) => ({
+        id: m.id || `session_msg_${idx}`,
+        sender: (m.sender === 'assistant' || m.sender === 'ai') ? 'ai' : 'user',
+        text: m.text || '',
+        timestamp: typeof m.timestamp === 'number'
+          ? new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+          : (m.timestamp || 'Just now'),
+      }));
+    }
+    return [
+      {
+        id: 'msg_1',
+        sender: 'ai',
+        text: `Hi there! I'm LUMI, your AI PM agent. Your app is live on Pass ${passNumber}! How can I help evolve your app next?`,
+        timestamp: 'Just now',
+      },
+    ];
+  });
 
   const recognitionRef = useRef<any>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -164,24 +224,39 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
     if (!textToSend.trim() || isBuilding) return;
     AudioFeedbackEngine.playBuildCompleteChime();
 
+    const timestampStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const userMsg: ChatMessage = {
       id: `msg_${Date.now()}`,
       sender: 'user',
       text: textToSend,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: timestampStr,
     };
 
-    setMessages((prev) => [...prev, userMsg]);
+    const nextMessages = [...messages, userMsg];
+    setMessages(nextMessages);
+    onMessagesChange?.(nextMessages);
     handleInputChange('');
     setTranscript('');
     if (typeof window !== 'undefined') {
       localStorage.removeItem('lumi_chat_draft');
     }
 
+    // Dynamic BuildSpec turn-by-turn inference
+    const nextSpec = DynamicBuildSpecInferrer.inferFromUserTurn(buildSpecRef.current, textToSend);
+    buildSpecRef.current = nextSpec;
+    setCurrentBuildSpec(nextSpec);
+    onBuildSpecChange?.(nextSpec);
+
+    const compiledPrompt = BuildSpecPromptCompiler.compileToPrompt(nextSpec);
+
     try {
-      await onSendFollowUp(textToSend);
+      await onSendFollowUp(compiledPrompt, nextSpec, nextMessages);
       const nextPass = passNumber + 1;
-      const responseText = `Evolved your app to Pass ${nextPass} with "${textToSend}".`;
+      const coveragePct = nextSpec.readiness.coveragePercent;
+      const openGapsCount = nextSpec.readiness.openGapCount;
+      const concept = nextSpec.inferredContext.primaryConcept || 'app';
+
+      const responseText = `Evolved your ${concept} app to Pass ${nextPass} (${coveragePct}% brief coverage, ${openGapsCount} open assumption${openGapsCount === 1 ? '' : 's'}).`;
 
       if (!isVoiceMuted) {
         AgencyVoiceAssistant.speak(responseText);
@@ -195,11 +270,14 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
         evolution: {
           passNumber: nextPass,
           xpReward: 250,
-          summary: `AST Code Evolution: Synthesized "${textToSend}" in SessionVfs.`,
+          summary: `AST Code Evolution: Synthesized "${textToSend}" with BuildSpec coverage ${coveragePct}%.`,
           promptSummary: textToSend,
         },
       };
-      setMessages((prev) => [...prev, aiMsg]);
+
+      const finalMessages = [...nextMessages, aiMsg];
+      setMessages(finalMessages);
+      onMessagesChange?.(finalMessages);
     } catch (err) {
       console.error('Follow-up error:', err);
     }
@@ -253,7 +331,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                   <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">AI</span>
                 </h4>
                 <p className="text-[10px] font-semibold text-white/80">
-                  Active now • Answers in seconds
+                  Active now • Session carried on
                 </p>
               </div>
             </div>
@@ -281,8 +359,70 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
             </div>
           </div>
 
+          {/* Carried-over BuildSpec Live Status Drawer Bar */}
+          <div className="bg-slate-950 border-b border-slate-800 px-3.5 py-2 flex items-center justify-between text-[11px] shrink-0">
+            <div className="flex items-center gap-2">
+              <Sliders className="w-3.5 h-3.5 text-purple-400" />
+              <span className="font-bold text-slate-300">
+                BuildSpec: <span className="text-sky-300 font-extrabold">{currentBuildSpec.readiness.coveragePercent}% Mapped</span>
+              </span>
+              <span className="text-[10px] text-slate-400 hidden sm:inline">
+                • {Object.keys(currentBuildSpec.scopeLedger).length} Items
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsSpecDrawerOpen(!isSpecDrawerOpen)}
+              className="text-[10px] font-bold text-purple-300 hover:text-purple-200 flex items-center gap-1 bg-purple-500/10 hover:bg-purple-500/20 px-2 py-0.5 rounded border border-purple-500/20 transition"
+            >
+              <span>{isSpecDrawerOpen ? 'Hide Spec' : 'Inspect Spec'}</span>
+              {isSpecDrawerOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
+            </button>
+          </div>
+
+          {/* Expandable BuildSpec Detail Panel */}
+          {isSpecDrawerOpen && (
+            <div className="bg-slate-900/95 border-b border-slate-800 p-3 text-[11px] space-y-2 max-h-48 overflow-y-auto font-sans animate-fade-in shrink-0">
+              <div className="flex items-center justify-between font-bold text-slate-200 text-[10px] uppercase tracking-wider">
+                <span>Living Brief Context</span>
+                <span className="text-emerald-400 capitalize">{currentBuildSpec.readiness.status.replaceAll('_', ' ')}</span>
+              </div>
+              
+              <p className="text-[10px] text-slate-400 italic leading-tight">
+                {currentBuildSpec.readiness.summary}
+              </p>
+
+              {/* Scope Ledger Highlights */}
+              <div className="space-y-1">
+                <span className="text-[10px] font-bold text-slate-300">Confirmed Facets:</span>
+                <div className="flex flex-wrap gap-1">
+                  {Object.values(currentBuildSpec.scopeLedger).slice(0, 6).map((item) => (
+                    <span key={item.id} className="text-[9px] px-1.5 py-0.5 rounded bg-slate-800 text-sky-300 border border-slate-700 font-medium truncate max-w-[140px]">
+                      {item.facet}: {item.label}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              {/* Open Brief Gaps */}
+              {Object.values(currentBuildSpec.gapRegistry).filter((g) => g.status === 'open').length > 0 && (
+                <div className="space-y-1 pt-1 border-t border-slate-800/80">
+                  <span className="text-[10px] font-bold text-amber-400 flex items-center gap-1">
+                    <AlertCircle className="w-3 h-3" /> Open Agency Assumptions:
+                  </span>
+                  {Object.values(currentBuildSpec.gapRegistry).filter((g) => g.status === 'open').slice(0, 2).map((gap) => (
+                    <div key={gap.id} className="text-[9px] bg-amber-500/10 text-amber-200 p-1.5 rounded border border-amber-500/20 leading-tight">
+                      <strong>{gap.label}:</strong> {gap.suggestedDefault}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
           {/* Intercom Conversational Chat Stream */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-950 text-xs">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-950 text-xs scrollbar-thin">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -380,121 +520,100 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                     </div>
                   )}
                 </div>
-
-                {msg.sender === 'user' && (
-                  <div className="w-6 h-6 rounded-full bg-purple-600/30 border border-purple-500/40 flex items-center justify-center shrink-0 mt-0.5">
-                    <User className="w-3.5 h-3.5 text-purple-300" />
-                  </div>
-                )}
               </div>
             ))}
 
-            {/* Intercom Animated Typing Wave */}
             {isBuilding && (
-              <div className="flex items-center gap-2 text-sky-300 text-xs font-semibold italic p-3 rounded-2xl bg-slate-900 border border-slate-800 w-fit animate-pulse">
-                <Loader2 className="w-4 h-4 animate-spin text-sky-400" />
-                <span>LUMI is evolving your app code...</span>
+              <div className="flex gap-2 justify-start items-center text-slate-400 italic text-xs animate-pulse p-2">
+                <Bot className="w-4 h-4 text-sky-400 animate-spin" />
+                <span>LUMI is synthesizing AST code modifications...</span>
               </div>
             )}
 
             <div ref={chatEndRef} />
           </div>
 
-          {/* 1-Tap Quick Action Chips Bar */}
-          <div className="px-3 py-1.5 bg-slate-950 border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+          {/* Quick Idea Chips */}
+          <div className="px-3 py-2 bg-slate-900 border-t border-slate-800 flex gap-1.5 overflow-x-auto shrink-0 scrollbar-none">
             {quickActionChips.map((chip, idx) => (
               <button
                 key={idx}
-                onClick={() => handleSend(chip.prompt)}
                 disabled={isBuilding}
-                className="px-2.5 py-1 rounded-full bg-slate-900 hover:bg-purple-950/60 border border-slate-800 hover:border-purple-500/50 text-[10px] font-extrabold text-purple-200 whitespace-nowrap transition shrink-0 disabled:opacity-50"
+                onClick={() => handleSend(chip.prompt)}
+                className="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-medium text-slate-300 whitespace-nowrap transition shrink-0 disabled:opacity-50"
               >
                 {chip.label}
               </button>
             ))}
           </div>
 
-          {/* Intercom Input Capsule & Mini Voice Frequency Wave */}
-          <div className="p-3 bg-slate-900 border-t border-slate-800 shrink-0 space-y-1.5">
-            <form onSubmit={handleSubmit} className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-950 border border-slate-800 focus-within:border-[#0057FF] transition shadow-inner relative">
-              <button
-                type="button"
-                onClick={toggleListening}
-                disabled={isBuilding}
-                className={`p-1.5 rounded-full transition ${
-                  isListening
-                    ? 'bg-sky-500 text-white animate-pulse'
-                    : 'text-purple-400 hover:text-purple-200 hover:bg-purple-950/60'
-                }`}
-                title="Speak voice input"
-              >
-                <Mic className="w-4 h-4" />
-              </button>
+          {/* Message Input Box */}
+          <form
+            onSubmit={handleSubmit}
+            className="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2 shrink-0"
+          >
+            <button
+              type="button"
+              onClick={toggleListening}
+              disabled={isBuilding}
+              className={`p-2 rounded-xl transition ${
+                isListening
+                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40 animate-pulse'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-slate-200 border border-slate-700'
+              }`}
+              title={isListening ? 'Stop listening' : 'Voice prompt'}
+            >
+              <Mic className="w-4 h-4" />
+            </button>
 
-              {/* Mini Audio Wave Animation during voice recording */}
-              {isListening && (
-                <div className="flex items-center gap-1 px-1">
-                  <span className="w-1 h-3 bg-sky-400 rounded-full animate-bounce" />
-                  <span className="w-1 h-4 bg-purple-400 rounded-full animate-bounce [animation-delay:150ms]" />
-                  <span className="w-1 h-2 bg-indigo-400 rounded-full animate-bounce [animation-delay:300ms]" />
-                </div>
+            <input
+              type="text"
+              value={input}
+              onChange={(e) => handleInputChange(e.target.value)}
+              placeholder={isListening ? 'Listening...' : 'Ask LUMI to tweak UI, add sound FX, dark mode...'}
+              disabled={isBuilding}
+              className="flex-1 bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-500 transition"
+            />
+
+            <button
+              type="submit"
+              disabled={!input.trim() || isBuilding}
+              className="p-2 rounded-xl bg-[#0057FF] hover:bg-blue-600 disabled:opacity-40 text-white font-semibold transition shadow-md flex items-center justify-center"
+            >
+              {isBuilding ? (
+                <Loader2 className="w-4 h-4 animate-spin text-white" />
+              ) : (
+                <Send className="w-4 h-4" />
               )}
-
-              <input
-                type="text"
-                value={input}
-                onChange={(e) => handleInputChange(e.target.value)}
-                placeholder={isListening ? 'Listening to voice...' : 'Write a message...'}
-                disabled={isBuilding}
-                className="flex-1 bg-transparent text-slate-100 text-xs font-medium focus:outline-none placeholder-slate-500 disabled:opacity-50"
-              />
-
-              <button
-                type="submit"
-                disabled={!input.trim() || isBuilding}
-                className="p-1.5 rounded-full bg-[#0057FF] hover:bg-blue-600 disabled:opacity-40 text-white transition shadow"
-              >
-                {isBuilding ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
-              </button>
-            </form>
-
-            {/* Intercom Footer Badge */}
-            <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium pt-0.5 px-1">
-              <span className="flex items-center gap-1">
-                <Zap className="w-3 h-3 text-sky-400" /> LUMI AI Agent
-              </span>
-              <span className="font-mono text-[9px] text-slate-500">Press ⌘K anytime</span>
-            </div>
-          </div>
+            </button>
+          </form>
         </div>
       )}
 
-      {/* 60px Intercom Circular Floating Launcher */}
-      <div className="fixed bottom-5 right-5 z-50">
-        <span className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] opacity-75 blur-md animate-pulse" />
-        <button
-          type="button"
-          onClick={toggleOpen}
-          className="relative w-[60px] h-[60px] rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] p-0.5 shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center focus:outline-none"
-          title="Chat with LUMI AI Agent (⌘K)"
-        >
-          <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center group-hover:bg-slate-900 transition">
-            {isOpen ? (
-              <X className="w-6 h-6 text-white" />
-            ) : (
-              <MessageSquare className="w-6 h-6 text-sky-300 group-hover:scale-110 transition-transform" />
-            )}
-          </div>
+      {/* Floating Trigger Button in Bottom-Right Corner */}
+      <button
+        onClick={toggleOpen}
+        className={`fixed bottom-6 right-6 p-3.5 rounded-full shadow-2xl transition-all duration-300 z-50 flex items-center justify-center border ${
+          isOpen
+            ? 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 scale-95'
+            : 'bg-gradient-to-r from-[#5C24FF] to-[#0057FF] border-white/20 text-white hover:scale-105 shadow-indigo-500/20'
+        }`}
+        title="Chat with LUMI AI PM"
+      >
+        <div className="relative">
+          {isOpen ? (
+            <X className="w-6 h-6" />
+          ) : (
+            <Sparkles className="w-6 h-6 animate-pulse" />
+          )}
 
           {!isOpen && (
-            <span className="absolute top-0 right-0 w-4 h-4 rounded-full bg-emerald-400 border-2 border-slate-900 flex items-center justify-center text-[9px] font-extrabold text-slate-950 shadow">
-              1
-            </span>
+            <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-indigo-900" />
           )}
-        </button>
-      </div>
+        </div>
+      </button>
 
-      {/* AST Code Diff Inspector Modal */}
+      {/* Code Changes Modal */}
       <AstCodeDiffInspectorModal
         isOpen={activeDiffModal.isOpen}
         onClose={() => setActiveDiffModal((prev) => ({ ...prev, isOpen: false }))}

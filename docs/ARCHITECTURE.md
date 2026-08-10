@@ -131,10 +131,16 @@ flowchart TD
 - **`GET /api/u/[username]/apps`**: Serves structured JSON payload of user profile details and public app catalogs.
 - **`GET /api/og?username=...&slug=...`**: Generates dynamic SVG social preview cards for link sharing on X/Twitter, Slack, and Discord.
 
+### 7. Agent Session Store & Living BuildSpec Persistence (`session-store.ts`)
+- **`AgentSessionStoreService`**: Reactive PubSub session manager that bridges pre-build voice dialogue (`VoiceConversationAgent`) and post-build live stage (`PlayableAppStage` / `FloatingAgentBubbleWidget`).
+- **Storage Hydration Key**: `galx_session_v2_${sessionId}` in `localStorage`. Automatically hydrates living `DynamicBuildSpec`, dialogue transcript (`AgentSessionMessage[]`), current pass number, and studio phase upon page reload or navigation.
+- **Turn-by-Turn Inference**: Spoken or typed user inputs trigger `DynamicBuildSpecInferrer.inferFromUserTurn` to calculate updated brief readiness %, scope ledger evidence, open assumptions, and active capability extensions.
+- **Pass Versioning & Audit Diffs**: Stores immutable snapshots (`PassSnapshot`) at every compilation pass for pass rollbacks and AST diff auditing.
+
 ---
 
 ## 🛡️ Mechanical Sympathy & Zero-GC Principles
 
-1. **Monomorphic TurboFan Shapes**: Key objects (`AppOwnership`, `UserProfile`, `Collaborator`, `TransferRecord`) retain consistent property layouts to guarantee V8 inline cache optimizations.
-2. **Local Storage Synchronization**: User ownership states and app maps persist seamlessly in `localStorage` with fallback in-memory state.
+1. **Monomorphic TurboFan Shapes**: Key objects (`AppOwnership`, `UserProfile`, `Collaborator`, `TransferRecord`, `AgentSessionRecord`, `DynamicBuildSpec`) retain consistent property layouts to guarantee V8 inline cache optimizations.
+2. **Local Storage Synchronization**: User ownership states and agent session records persist seamlessly in `localStorage` with fallback in-memory state.
 3. **Sub-Millisecond VFS Snapshot Compilation**: Virtual File System mutations execute in under $0.41\text{ ms}$ with $O(1)$ snapshot rewind latency ($0.04\text{ ms}$).

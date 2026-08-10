@@ -384,6 +384,36 @@ export class LumiUrlSchema {
   }
 
   /**
+   * Normalizes raw session ID strings (including ugly timestamp patterns like "s_1786387694661_9pmdm")
+   * into clean, human-readable session slugs (e.g. "web-audio-synthesizer-9pmdm" or "app-studio-9pmdm").
+   */
+  static normalizeSessionSlug(rawSessionId: string, prompt?: string): string {
+    if (!rawSessionId || rawSessionId === 'new') {
+      return this.generateLegibleSessionSlug(prompt);
+    }
+
+    // Check for ugly timestamp IDs like "s_1786387694661_9pmdm" or raw numerical IDs
+    const isUglyId = /^s_\d+_[a-z0-9]+$/i.test(rawSessionId) || /^s_\d+$/i.test(rawSessionId) || /^\d+$/.test(rawSessionId);
+
+    if (!isUglyId) {
+      return rawSessionId;
+    }
+
+    // Extract tail hash (e.g. "9pmdm" from "s_1786387694661_9pmdm")
+    const hash = rawSessionId.split('_').pop() || Math.random().toString(36).substring(2, 6);
+
+    if (prompt && prompt.trim()) {
+      const slug = this.slugifyAppSlug(prompt);
+      const stopWords = new Set(['a', 'an', 'the', 'with', 'and', 'for', 'in', 'of', 'to', 'build', 'create', 'generate', 'make']);
+      const words = slug.split('-').filter((w) => w.length > 1 && !stopWords.has(w));
+      const cleanSlug = words.slice(0, 4).join('-') || 'custom-app';
+      return `${cleanSlug}-${hash}`;
+    }
+
+    return `app-studio-${hash}`;
+  }
+
+  /**
    * Generates stateful discovery session URL: /studio/[sessionId]
    */
   static getStudioSessionUrl(sessionId: string, options?: { prompt?: string; passId?: number }): string {

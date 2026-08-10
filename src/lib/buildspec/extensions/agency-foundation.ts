@@ -1,0 +1,163 @@
+import { BuildSpecExtensionDefinition } from './types';
+
+/** Cross-cutting agency disciplines applied to every non-empty build brief. */
+export const AGENCY_FOUNDATION_EXTENSIONS: BuildSpecExtensionDefinition[] = [
+  {
+    id: 'agency_delivery_foundation',
+    version: '1.0.0',
+    label: 'Agency Delivery Foundation',
+    description: 'Adds outcome-focused acceptance criteria, delivery risks, and lifecycle validation without creating more discovery gates.',
+    category: 'delivery_and_quality',
+    activation: {
+      always: true,
+      confidence: 1,
+      priority: 1,
+      reason: 'Every build needs a minimum delivery, resilience, accessibility, and validation contract.',
+    },
+    contributions: {
+      risks: [
+        {
+          id: 'assumption_drift',
+          title: 'Unverified assumptions may harden into product behavior',
+          description: 'Agency defaults are necessary for forward motion but can become expensive if they are scattered or treated as confirmed requirements.',
+          severity: 'medium',
+          likelihood: 'possible',
+          mitigation: 'Keep inferred and delegated decisions visibly attributed, centralized, and easy to replace after stakeholder review.',
+        },
+        {
+          id: 'scope_diffusion',
+          title: 'Secondary features may weaken the primary journey',
+          description: 'A growing conversational brief can accumulate capabilities without preserving a coherent first-use path.',
+          severity: 'medium',
+          likelihood: 'possible',
+          mitigation: 'Protect one primary journey, place secondary capabilities behind clear boundaries, and defer ornamental breadth.',
+        },
+        {
+          id: 'integration_realism',
+          title: 'Prototype integrations may be mistaken for production behavior',
+          description: 'Mock data, simulated checkout, local sessions, and deterministic AI responses can look deceptively complete.',
+          severity: 'high',
+          likelihood: 'possible',
+          mitigation: 'Label simulated boundaries in the UI and code, avoid false success claims, and document the production adapter still required.',
+          when: (context) => context.evidence.some((item) =>
+            ['integrations', 'data'].includes(item.facet)),
+        },
+      ],
+      acceptanceCriteria: [
+        {
+          id: 'primary_journey',
+          category: 'functionality',
+          statement: 'A first-time user can complete the primary journey from a clear starting point to an unambiguous result.',
+          verification: 'Exercise the primary path from a fresh session without developer explanation and verify every action produces visible feedback.',
+          priority: 'must',
+        },
+        {
+          id: 'responsive_layout',
+          category: 'usability',
+          statement: 'The experience remains usable without clipped critical controls at narrow mobile, tablet, and desktop widths.',
+          verification: 'Test representative widths, zoom to 200%, long content, and dynamic viewport changes.',
+          priority: 'must',
+        },
+        {
+          id: 'keyboard_semantics',
+          category: 'accessibility',
+          statement: 'Interactive controls have semantic names, visible focus, logical keyboard order, and no keyboard trap.',
+          verification: 'Complete every non-pointer interaction using keyboard navigation and inspect accessible names.',
+          priority: 'must',
+        },
+        {
+          id: 'state_feedback',
+          category: 'resilience',
+          statement: 'Loading, empty, success, recoverable error, and disabled states explain what is happening and what the user can do next.',
+          verification: 'Force each state and confirm the interface never becomes silent, misleading, or irrecoverably blocked.',
+          priority: 'must',
+        },
+        {
+          id: 'truthful_boundaries',
+          category: 'security',
+          statement: 'Simulated integrations, local-only persistence, and non-production security boundaries are not represented as live production services.',
+          verification: 'Review visible success messages and compiled implementation notes against actual configured providers and persistence.',
+          priority: 'must',
+        },
+        {
+          id: 'lifecycle_cleanup',
+          category: 'performance',
+          statement: 'Timers, observers, media, animation loops, object URLs, and subscriptions are released when their owning experience ends.',
+          verification: 'Mount, use, restart, navigate away, and remount while checking for duplicate work or retained resources.',
+          priority: 'should',
+        },
+        {
+          id: 'build_handoff',
+          category: 'delivery',
+          statement: 'Confirmed decisions, assumptions, open production integrations, and replacement seams are understandable from the build output.',
+          verification: 'Have a developer unfamiliar with discovery identify the primary journey and every mocked external boundary.',
+          priority: 'should',
+        },
+      ],
+      testScenarios: [
+        {
+          id: 'fresh_primary_path',
+          name: 'Fresh-session primary journey',
+          kind: 'happy_path',
+          setup: 'Start with clean local state and no cached session.',
+          action: 'Follow the most prominent path through the core experience.',
+          expectedOutcome: 'The user reaches a clear result with feedback at every state transition.',
+        },
+        {
+          id: 'empty_data',
+          name: 'Empty and first-use state',
+          kind: 'edge_case',
+          setup: 'Provide no records, history, uploaded content, or optional configuration.',
+          action: 'Open each primary surface.',
+          expectedOutcome: 'Every empty surface explains its purpose and offers a relevant next action.',
+        },
+        {
+          id: 'recoverable_failure',
+          name: 'Recoverable dependency failure',
+          kind: 'failure',
+          setup: 'Force the primary data or integration boundary to fail or time out.',
+          action: 'Attempt the primary action and then retry or cancel.',
+          expectedOutcome: 'The error is truthful, prior user input is preserved where safe, and retry does not duplicate work.',
+        },
+        {
+          id: 'reload_restore',
+          name: 'Reload and state restoration',
+          kind: 'recovery',
+          setup: 'Reach a meaningful intermediate or completed state.',
+          action: 'Reload the page or reopen the route.',
+          expectedOutcome: 'Durable state restores according to the brief and transient state resets without corruption.',
+        },
+        {
+          id: 'keyboard_only',
+          name: 'Keyboard-only completion',
+          kind: 'edge_case',
+          setup: 'Use no pointing device.',
+          action: 'Navigate and complete every supported primary interaction.',
+          expectedOutcome: 'Focus remains visible and ordered, controls are operable, and overlays can be exited.',
+        },
+        {
+          id: 'resize_and_resume',
+          name: 'Resize, background, and resume lifecycle',
+          kind: 'lifecycle',
+          setup: 'Begin the primary experience with active state or media.',
+          action: 'Resize repeatedly, background the tab, return, and navigate away.',
+          expectedOutcome: 'Layout remains usable, work does not duplicate, and active resources pause, resume, or clean up safely.',
+        },
+      ],
+      guidance: [
+        {
+          id: 'foundation_primary_path',
+          instruction: 'Implement and verify the primary journey before expanding secondary feature breadth.',
+          priority: 'must',
+          phase: 'implementation',
+        },
+        {
+          id: 'foundation_failure_states',
+          instruction: 'Treat loading, empty, error, retry, and teardown behavior as acceptance work rather than polish.',
+          priority: 'must',
+          phase: 'validation',
+        },
+      ],
+    },
+  },
+];

@@ -2,11 +2,10 @@
 
 import React, { useState, useEffect } from 'react';
 import { VoiceOrbCanvas } from './VoiceOrbCanvas';
-import { VoiceAbDecisionOverlay } from './VoiceAbDecisionOverlay';
+import { VoiceConversationAgent } from './VoiceConversationAgent';
 import { PlayableAppStage } from './PlayableAppStage';
-import { DecisionOption, synthesizeRecursiveBuildBrief, GuidedSpecState } from '@/lib/lumi/auto-agency-engine';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
-import { ThemePreset } from './ThemePresetBar';
+import { DynamicBuildSpec, useAgentSession } from '@/lib/buildspec';
 
 export interface ChatTurn {
   id: string;
@@ -26,63 +25,51 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
   initialPrompt,
   initialTemplate,
 }) => {
-  const [phase, setPhase] = useState<'voice' | 'ab_overlay' | 'app_stage'>('voice');
+  const fallbackPrompt = initialPrompt || initialTemplate || 'App';
+  const {
+    session,
+    buildSpec,
+    messages: sessionMessages,
+    phase,
+    passNumber,
+    addTurn,
+    setPhase,
+    recordPassCompilation,
+    incrementPass,
+    resetSession,
+  } = useAgentSession(sessionId, fallbackPrompt);
+
   const [isBuilding, setIsBuilding] = useState(false);
-  const [serverUrl, setServerUrl] = useState<string>('/api/lumi?file=/index.html');
-  const [activeThemeId, setActiveThemeId] = useState<string>('cyberpunk');
-  const [currentPrompt, setCurrentPrompt] = useState<string>(initialPrompt || initialTemplate || '');
-  const [collectedSpecs, setCollectedSpecs] = useState<DecisionOption[]>([]);
-  const [guidedState, setGuidedState] = useState<GuidedSpecState | null>(null);
-  const [passNumber, setPassNumber] = useState<number>(1);
+  const [serverUrl] = useState<string>('/api/lumi?file=/index.html');
+  const [currentPrompt, setCurrentPrompt] = useState<string>(fallbackPrompt);
 
   useEffect(() => {
     const activeText = initialPrompt || initialTemplate;
-    if (activeText && activeText.trim()) {
+    if (activeText && activeText.trim() && phase === 'voice') {
       handleVoiceTranscript(activeText);
     }
   }, [initialPrompt, initialTemplate]);
 
-  const handleVoiceTranscript = async (spokenText: string) => {
+  const handleVoiceTranscript = (spokenText: string) => {
     if (!spokenText.trim()) return;
-    setIsBuilding(true);
     setCurrentPrompt(spokenText);
-    setCollectedSpecs([]);
-
-    try {
-      const state = synthesizeRecursiveBuildBrief(spokenText, []);
-      setGuidedState(state);
-      setPhase('ab_overlay');
-    } catch (err) {
-      console.error('Voice transcript error:', err);
-      setPhase('app_stage');
-    } finally {
-      setIsBuilding(false);
-    }
+    addTurn(spokenText, 'user');
+    setPhase('conversation');
   };
 
-  const handleSelectAbOption = (option: DecisionOption) => {
-    AudioFeedbackEngine.playMilestoneChime();
-    const nextHistory = [...collectedSpecs, option];
-    setCollectedSpecs(nextHistory);
-
-    // If turn history reaches 4 passes, launch live app! Otherwise synthesize next pass brief!
-    if (nextHistory.length >= 4) {
-      executeFinalBuild(nextHistory);
-    } else {
-      const updatedState = synthesizeRecursiveBuildBrief(currentPrompt, nextHistory);
-      setGuidedState(updatedState);
-    }
-  };
-
-  const executeFinalBuild = async (history: DecisionOption[]) => {
+  const handleBuildAppFromConversation = async (
+    finalDeliberatedPrompt: string,
+    spec?: DynamicBuildSpec
+  ) => {
+    setCurrentPrompt(finalDeliberatedPrompt);
     setIsBuilding(true);
-    const compiledBrief = `${currentPrompt}. Specs: ${history.map((h) => h.label).join(' | ')}`;
 
     try {
+      recordPassCompilation(finalDeliberatedPrompt);
       await fetch('/api/lumi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'build', prompt: compiledBrief }),
+        body: JSON.stringify({ action: 'build', prompt: finalDeliberatedPrompt }),
       });
       AudioFeedbackEngine.playBuildCompleteChime();
     } catch (err) {
@@ -90,37 +77,32 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
     } finally {
       setIsBuilding(false);
       setPhase('app_stage');
-      setPassNumber(1);
     }
   };
 
   const handleResetToVoice = () => {
-    setPhase('voice');
+    resetSession();
     setCurrentPrompt('');
-    setCollectedSpecs([]);
-    setGuidedState(null);
-    setPassNumber(1);
   };
 
-  const handleSendFollowUp = async (prompt: string) => {
+  const handleSendFollowUp = async (
+    prompt: string
+  ) => {
     setIsBuilding(true);
     try {
+      recordPassCompilation(prompt);
       await fetch('/api/lumi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'build', prompt }),
       });
       AudioFeedbackEngine.playBuildCompleteChime();
-      setPassNumber((prev) => prev + 1);
+      incrementPass();
     } catch (err) {
       console.error('Follow-up error:', err);
     } finally {
       setIsBuilding(false);
     }
-  };
-
-  const handleSelectTheme = (theme: ThemePreset) => {
-    setActiveThemeId(theme.id);
   };
 
   if (phase === 'voice') {
@@ -132,16 +114,14 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
     );
   }
 
-  if (phase === 'ab_overlay' && guidedState) {
+  if (phase === 'conversation') {
     return (
-      <VoiceAbDecisionOverlay
-        question={guidedState.activeProbingCard.question}
-        options={guidedState.activeProbingCard.options}
-        onSelectOption={handleSelectAbOption}
-        onLaunchNow={() => executeFinalBuild(collectedSpecs)}
-        userPrompt={currentPrompt}
-        recursiveBrief={guidedState.recursiveBrief}
-        turnNumber={collectedSpecs.length + 1}
+      <VoiceConversationAgent
+        initialPrompt={currentPrompt}
+        initialBuildSpec={buildSpec || undefined}
+        initialMessages={sessionMessages}
+        onBuildApp={handleBuildAppFromConversation}
+        isBuilding={isBuilding}
       />
     );
   }
@@ -152,6 +132,8 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
       selections={{
         concept: { id: 'voice_app', title: currentPrompt, desc: currentPrompt, iconName: 'game', promptFragment: currentPrompt },
       }}
+      buildSpec={buildSpec || undefined}
+      sessionMessages={sessionMessages}
       onResetDiscovery={handleResetToVoice}
       onSendFollowUp={handleSendFollowUp}
       isBuilding={isBuilding}
