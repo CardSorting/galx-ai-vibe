@@ -20,5 +20,8 @@ This wiki serves as the authoritative architectural repository for our academic 
 ### 🏛️ Architectural Decision Records (ADRs)
 - 🛡️ [ADR-012: Non-Destructive Extension Strategy](adr/ADR-012-NON-DESTRUCTIVE-EXTENSION-STRATEGY.md) — *Base Class Immutability & Single-Responsibility Subdirectory Isolation*.
 
+### 📊 Benchmark Field Notes
+- 🧪 [Empirical Benchmark Performance Field Note](field-notes/BENCHMARK-PERFORMANCE-FIELD-NOTE.md) — *Microsecond Compilation & Memory Allocation Evaluation*.
+
 ### 📦 Component & Package Mappings
 - 📊 [1-to-1 Package & Component Mapping Matrix](package-mappings/PACKAGE-MAPPING-MATRIX.md) — *System Component Mapping & Subsystem Dependency Topology*.

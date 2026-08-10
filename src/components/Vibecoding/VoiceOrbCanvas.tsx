@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Wand2, Sparkles } from 'lucide-react';
+import { Mic, Wand2, CheckCircle2, RotateCcw, Edit2, Volume2, Sparkles } from 'lucide-react';
 import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { AudioWaveformVisualizer } from './AudioWaveformVisualizer';
@@ -18,6 +18,9 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
 }) => {
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState('');
+  const [confirmedSpeech, setConfirmedSpeech] = useState('');
+  const [isEditing, setIsEditing] = useState(false);
+  const [editableText, setEditableText] = useState('');
   const recognitionRef = useRef<any>(null);
 
   useEffect(() => {
@@ -38,10 +41,10 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
             current += event.results[i][0].transcript;
           }
           setTranscript(current);
+          setEditableText(current);
           if (event.results[0].isFinal && current.trim()) {
             setIsListening(false);
             AudioFeedbackEngine.playBuildCompleteChime();
-            // Instantly submit transcript without manual confirmation!
             onTranscript(current);
           }
         };
@@ -53,7 +56,23 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
     }
   }, [onTranscript]);
 
+  // Spacebar Keyboard Listener for hands-free voice orb triggers!
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        toggleListening();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isListening, isProcessing]);
+
   const toggleListening = () => {
+    if (isProcessing) return;
+
     if (!recognitionRef.current) {
       const idea = prompt('Speak or type your app idea:');
       if (idea && idea.trim()) {
@@ -68,6 +87,9 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
     } else {
       AudioFeedbackEngine.playMilestoneChime();
       setTranscript('');
+      setConfirmedSpeech('');
+      setEditableText('');
+      setIsEditing(false);
       try {
         recognitionRef.current.start();
         setIsListening(true);
@@ -76,6 +98,30 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
       }
     }
   };
+
+  const handleConfirm = () => {
+    const textToSubmit = editableText || confirmedSpeech || transcript;
+    if (textToSubmit) {
+      onTranscript(textToSubmit);
+    }
+  };
+
+  const handleRetry = () => {
+    setTranscript('');
+    setConfirmedSpeech('');
+    setEditableText('');
+    setIsEditing(false);
+    toggleListening();
+  };
+
+  const handleReadBack = () => {
+    const text = editableText || confirmedSpeech || transcript;
+    if (text) {
+      AgencyVoiceAssistant.speak(`You said: "${text}"`);
+    }
+  };
+
+  const displayText = editableText || confirmedSpeech || transcript;
 
   return (
     <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 px-4 font-sans select-none overflow-hidden relative">
@@ -135,11 +181,16 @@ export const VoiceOrbCanvas: React.FC<VoiceOrbCanvasProps> = ({
         {/* Real-Time Audio Frequency Waveform */}
         <AudioWaveformVisualizer isListening={isListening} />
 
-        {/* Clean Subtitle */}
+        {/* Clean Subtitle with Spacebar Shortcut Hint */}
         {!transcript && (
-          <span className="px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-purple-300 text-xs font-bold shadow">
-            {isListening ? 'Listening...' : isProcessing ? 'Building...' : 'Tap Orb to Speak'}
-          </span>
+          <div className="flex flex-col items-center space-y-1.5">
+            <span className="px-4 py-1.5 rounded-full bg-slate-900/90 border border-slate-800 text-purple-300 text-xs font-bold shadow">
+              {isListening ? 'Listening...' : isProcessing ? 'Building...' : 'Tap Orb to Speak'}
+            </span>
+            <span className="text-[10px] text-slate-500 font-mono font-medium">
+              or press [Spacebar] on keyboard
+            </span>
+          </div>
         )}
 
         {/* Real-Time Streaming Speech Karaoke Feedback Box */}
