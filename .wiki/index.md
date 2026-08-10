@@ -19,6 +19,7 @@ This wiki serves as the authoritative architectural repository for our academic 
 
 ### 🏛️ Architectural Decision Records (ADRs)
 - 🛡️ [ADR-012: Non-Destructive Extension Strategy](adr/ADR-012-NON-DESTRUCTIVE-EXTENSION-STRATEGY.md) — *Base Class Immutability & Single-Responsibility Subdirectory Isolation*.
+- 🤖 [ADR-013: Intercom Fin AI Floating Messenger Architecture](adr/ADR-013-INTERCOM-FIN-AI-MESSENGER-ARCHITECTURE.md) — *Floating Fin AI Messenger, AST Code Diff Modal, and Cmd+K Integration*.
 
 ### 📊 Benchmark Field Notes
 - 🧪 [Empirical Benchmark Performance Field Note](field-notes/BENCHMARK-PERFORMANCE-FIELD-NOTE.md) — *Microsecond Compilation & Memory Allocation Evaluation*.
