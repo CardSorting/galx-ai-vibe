@@ -1,9 +1,15 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User, Zap, ThumbsUp, ThumbsDown, Volume2 } from 'lucide-react';
+import { Mic, Send, Loader2, Sparkles, X, MessageSquare, Bot, User, Zap, ThumbsUp, ThumbsDown, Volume2, Trophy, Code2, ArrowUpRight } from 'lucide-react';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
+
+interface EvolutionAttachment {
+  passNumber: number;
+  xpReward: number;
+  summary: string;
+}
 
 interface ChatMessage {
   id: string;
@@ -11,6 +17,7 @@ interface ChatMessage {
   text: string;
   timestamp: string;
   reaction?: 'up' | 'down';
+  evolution?: EvolutionAttachment;
 }
 
 interface FloatingAgentBubbleWidgetProps {
@@ -45,6 +52,21 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
       chatEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     }
   }, [messages, isBuilding, isOpen]);
+
+  // Cmd+K / Ctrl+K & Esc Global Hotkey Listeners!
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        toggleOpen();
+      } else if (e.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -126,7 +148,8 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
     try {
       await onSendFollowUp(textToSend);
-      const responseText = `Evolved your app to Pass ${passNumber + 1} with "${textToSend}".`;
+      const nextPass = passNumber + 1;
+      const responseText = `Evolved your app to Pass ${nextPass} with "${textToSend}".`;
       AgencyVoiceAssistant.speak(responseText);
 
       const aiMsg: ChatMessage = {
@@ -134,6 +157,11 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
         sender: 'ai',
         text: responseText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        evolution: {
+          passNumber: nextPass,
+          xpReward: 250,
+          summary: `AST Code Evolution: Synthesized "${textToSend}" in SessionVfs.`,
+        },
       };
       setMessages((prev) => [...prev, aiMsg]);
     } catch (err) {
@@ -166,9 +194,9 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
   return (
     <>
-      {/* World-Class Intercom Fin AI Messenger Panel */}
+      {/* Benchmark Intercom Fin AI Messenger Panel */}
       {isOpen && (
-        <div className="fixed bottom-24 right-5 w-80 sm:w-96 h-[520px] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl z-50 animate-fade-slide-up">
+        <div className="fixed bottom-24 right-5 w-80 sm:w-96 h-[530px] bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl overflow-hidden flex flex-col backdrop-blur-2xl z-50 animate-fade-slide-up">
           {/* Intercom Signature #5C24FF -> #0057FF Gradient Header */}
           <div className="p-4 bg-gradient-to-r from-[#5C24FF] via-[#3B28F6] to-[#0057FF] text-white border-b border-white/10 flex items-center justify-between shrink-0 shadow-md">
             <div className="flex items-center gap-3">
@@ -192,16 +220,21 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
               </div>
             </div>
 
-            <button
-              onClick={toggleOpen}
-              className="p-1.5 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition"
-            >
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[9px] font-mono font-bold text-white/70 bg-white/10 px-2 py-0.5 rounded">
+                ⌘K
+              </span>
+              <button
+                onClick={toggleOpen}
+                className="p-1.5 rounded-full hover:bg-white/20 text-white/90 hover:text-white transition"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           {/* Intercom Conversational Chat Stream */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-950 text-xs">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-slate-950 text-xs">
             {messages.map((msg) => (
               <div
                 key={msg.id}
@@ -213,7 +246,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                   </div>
                 )}
 
-                <div className="space-y-1 max-w-[82%]">
+                <div className="space-y-1.5 max-w-[85%]">
                   <div
                     className={`p-3 leading-relaxed shadow ${
                       msg.sender === 'user'
@@ -222,6 +255,24 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                     }`}
                   >
                     <p>{msg.text}</p>
+
+                    {/* Fin Pass Evolution Card Attachment */}
+                    {msg.evolution && (
+                      <div className="mt-2.5 p-2.5 rounded-xl bg-slate-950/90 border border-purple-500/30 space-y-1.5 text-[11px] font-sans">
+                        <div className="flex items-center justify-between">
+                          <span className="font-extrabold text-purple-200 flex items-center gap-1">
+                            <Trophy className="w-3.5 h-3.5 text-yellow-400" /> Pass {msg.evolution.passNumber} Compiled
+                          </span>
+                          <span className="text-[9px] font-black text-emerald-400 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">
+                            +{msg.evolution.xpReward} XP
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-slate-400 font-mono leading-tight">
+                          {msg.evolution.summary}
+                        </p>
+                      </div>
+                    )}
+
                     <div className="flex items-center justify-between mt-1 text-[9px] opacity-60 font-mono">
                       {msg.sender === 'ai' && (
                         <button
@@ -239,7 +290,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
 
                   {/* Reaction Buttons for AI Responses */}
                   {msg.sender === 'ai' && (
-                    <div className="flex items-center gap-1.5 pl-1 pt-0.5">
+                    <div className="flex items-center gap-1.5 pl-1">
                       <button
                         onClick={() => handleReaction(msg.id, 'up')}
                         className={`p-1 rounded-md transition ${
@@ -299,9 +350,9 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
             ))}
           </div>
 
-          {/* Intercom Input Capsule & Footer */}
+          {/* Intercom Input Capsule & Mini Voice Frequency Wave */}
           <div className="p-3 bg-slate-900 border-t border-slate-800 shrink-0 space-y-1.5">
-            <form onSubmit={handleSubmit} className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-950 border border-slate-800 focus-within:border-[#0057FF] transition shadow-inner">
+            <form onSubmit={handleSubmit} className="flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-950 border border-slate-800 focus-within:border-[#0057FF] transition shadow-inner relative">
               <button
                 type="button"
                 onClick={toggleListening}
@@ -316,11 +367,20 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                 <Mic className="w-4 h-4" />
               </button>
 
+              {/* Mini Audio Wave Animation during voice recording */}
+              {isListening && (
+                <div className="flex items-center gap-1 px-1">
+                  <span className="w-1 h-3 bg-sky-400 rounded-full animate-bounce" />
+                  <span className="w-1 h-4 bg-purple-400 rounded-full animate-bounce [animation-delay:150ms]" />
+                  <span className="w-1 h-2 bg-indigo-400 rounded-full animate-bounce [animation-delay:300ms]" />
+                </div>
+              )}
+
               <input
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder={isListening ? 'Listening...' : 'Write a message...'}
+                placeholder={isListening ? 'Listening to voice...' : 'Write a message...'}
                 disabled={isBuilding}
                 className="flex-1 bg-transparent text-slate-100 text-xs font-medium focus:outline-none placeholder-slate-500 disabled:opacity-50"
               />
@@ -335,22 +395,24 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
             </form>
 
             {/* Intercom Footer Badge */}
-            <div className="flex items-center justify-center gap-1 text-[10px] text-slate-400 font-medium pt-0.5">
-              <Zap className="w-3 h-3 text-sky-400" />
-              <span>LUMI AI Agent • Powered by DreamBees</span>
+            <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium pt-0.5 px-1">
+              <span className="flex items-center gap-1">
+                <Zap className="w-3 h-3 text-sky-400" /> LUMI AI Agent
+              </span>
+              <span className="font-mono text-[9px] text-slate-500">Press ⌘K anytime</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* 60px Intercom Circular Floating Launcher with Ambient Glow Ring */}
+      {/* 60px Intercom Circular Floating Launcher */}
       <div className="fixed bottom-5 right-5 z-50">
         <span className="absolute -inset-1 rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] opacity-75 blur-md animate-pulse" />
         <button
           type="button"
           onClick={toggleOpen}
           className="relative w-[60px] h-[60px] rounded-full bg-gradient-to-tr from-[#5C24FF] to-[#0057FF] p-0.5 shadow-2xl hover:scale-110 active:scale-95 transition-all duration-300 flex items-center justify-center focus:outline-none"
-          title="Chat with LUMI AI Agent"
+          title="Chat with LUMI AI Agent (⌘K)"
         >
           <div className="w-full h-full bg-slate-950 rounded-full flex items-center justify-center group-hover:bg-slate-900 transition">
             {isOpen ? (
