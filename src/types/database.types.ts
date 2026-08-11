@@ -1,0 +1,1039 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          operationName?: string
+          query?: string
+          variables?: Json
+          extensions?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+  public: {
+    Tables: {
+      agent_sessions: {
+        Row: {
+          app_id: string | null
+          buildspec: Json
+          created_at: string
+          id: string
+          messages: Json | null
+          pass_number: number
+          pass_snapshots: Json | null
+          phase: string
+          session_id: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          app_id?: string | null
+          buildspec: Json
+          created_at?: string
+          id?: string
+          messages?: Json | null
+          pass_number?: number
+          pass_snapshots?: Json | null
+          phase?: string
+          session_id: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          app_id?: string | null
+          buildspec?: Json
+          created_at?: string
+          id?: string
+          messages?: Json | null
+          pass_number?: number
+          pass_snapshots?: Json | null
+          phase?: string
+          session_id?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_sessions_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_sessions_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      app_collaborators: {
+        Row: {
+          added_at: string
+          app_id: string
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          app_id: string
+          id?: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          app_id?: string
+          id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_collaborators_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_collaborators_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_collaborators_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_collaborators_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      app_comments: {
+        Row: {
+          app_id: string
+          comment_text: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+          user_username: string
+        }
+        Insert: {
+          app_id: string
+          comment_text: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+          user_username: string
+        }
+        Update: {
+          app_id?: string
+          comment_text?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+          user_username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_comments_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_comments_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_comments_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      app_deployments: {
+        Row: {
+          app_id: string
+          build_logs: string | null
+          deployed_at: string
+          deployment_url: string
+          id: string
+          owner_id: string
+          status: string
+        }
+        Insert: {
+          app_id: string
+          build_logs?: string | null
+          deployed_at?: string
+          deployment_url: string
+          id?: string
+          owner_id: string
+          status?: string
+        }
+        Update: {
+          app_id?: string
+          build_logs?: string | null
+          deployed_at?: string
+          deployment_url?: string
+          id?: string
+          owner_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_deployments_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_deployments_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_deployments_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_deployments_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      app_domains: {
+        Row: {
+          app_id: string | null
+          created_at: string
+          hostname: string
+          id: string
+          is_verified: boolean
+          target_app_slug: string | null
+          target_username: string
+        }
+        Insert: {
+          app_id?: string | null
+          created_at?: string
+          hostname: string
+          id?: string
+          is_verified?: boolean
+          target_app_slug?: string | null
+          target_username: string
+        }
+        Update: {
+          app_id?: string | null
+          created_at?: string
+          hostname?: string
+          id?: string
+          is_verified?: boolean
+          target_app_slug?: string | null
+          target_username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_domains_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_domains_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      app_passes: {
+        Row: {
+          app_id: string
+          buildspec: Json
+          created_at: string
+          id: string
+          pass_number: number
+          pass_title: string
+          source_files: Json | null
+        }
+        Insert: {
+          app_id: string
+          buildspec: Json
+          created_at?: string
+          id?: string
+          pass_number: number
+          pass_title: string
+          source_files?: Json | null
+        }
+        Update: {
+          app_id?: string
+          buildspec?: Json
+          created_at?: string
+          id?: string
+          pass_number?: number
+          pass_title?: string
+          source_files?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_passes_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_passes_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      app_stars: {
+        Row: {
+          app_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          app_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_stars_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_stars_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_stars_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_stars_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      app_transfers: {
+        Row: {
+          app_id: string
+          from_user_id: string
+          from_username: string
+          id: string
+          to_user_id: string
+          to_username: string
+          transferred_at: string
+        }
+        Insert: {
+          app_id: string
+          from_user_id: string
+          from_username: string
+          id?: string
+          to_user_id: string
+          to_username: string
+          transferred_at?: string
+        }
+        Update: {
+          app_id?: string
+          from_user_id?: string
+          from_username?: string
+          id?: string
+          to_user_id?: string
+          to_username?: string
+          transferred_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_transfers_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_transfers_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_transfers_from_user_id_fkey"
+            columns: ["from_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_transfers_from_user_id_fkey"
+            columns: ["from_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "app_transfers_to_user_id_fkey"
+            columns: ["to_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_transfers_to_user_id_fkey"
+            columns: ["to_user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      apps: {
+        Row: {
+          app_slug: string
+          created_at: string
+          current_pass_id: number
+          description: string | null
+          forked_from: Json | null
+          forks_count: number
+          id: string
+          owner_id: string
+          owner_username: string
+          passes_count: number
+          root_app_origin: Json | null
+          stars_count: number
+          tags: string[] | null
+          theme_config: Json | null
+          title: string
+          updated_at: string
+          views_count: number
+          visibility: string
+        }
+        Insert: {
+          app_slug: string
+          created_at?: string
+          current_pass_id?: number
+          description?: string | null
+          forked_from?: Json | null
+          forks_count?: number
+          id?: string
+          owner_id: string
+          owner_username: string
+          passes_count?: number
+          root_app_origin?: Json | null
+          stars_count?: number
+          tags?: string[] | null
+          theme_config?: Json | null
+          title: string
+          updated_at?: string
+          views_count?: number
+          visibility?: string
+        }
+        Update: {
+          app_slug?: string
+          created_at?: string
+          current_pass_id?: number
+          description?: string | null
+          forked_from?: Json | null
+          forks_count?: number
+          id?: string
+          owner_id?: string
+          owner_username?: string
+          passes_count?: number
+          root_app_origin?: Json | null
+          stars_count?: number
+          tags?: string[] | null
+          theme_config?: Json | null
+          title?: string
+          updated_at?: string
+          views_count?: number
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apps_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apps_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      guided_spec_history: {
+        Row: {
+          breadboard_spec: Json | null
+          collected_specs: Json | null
+          completeness_percent: number
+          created_at: string
+          id: string
+          living_markdown: string
+          session_id: string
+          user_id: string | null
+        }
+        Insert: {
+          breadboard_spec?: Json | null
+          collected_specs?: Json | null
+          completeness_percent?: number
+          created_at?: string
+          id?: string
+          living_markdown?: string
+          session_id: string
+          user_id?: string | null
+        }
+        Update: {
+          breadboard_spec?: Json | null
+          collected_specs?: Json | null
+          completeness_percent?: number
+          created_at?: string
+          id?: string
+          living_markdown?: string
+          session_id?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "guided_spec_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "guided_spec_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          badges: string[] | null
+          bio: string | null
+          created_at: string
+          display_name: string
+          github: string | null
+          id: string
+          updated_at: string
+          username: string
+          website: string | null
+        }
+        Insert: {
+          avatar_url?: string | null
+          badges?: string[] | null
+          bio?: string | null
+          created_at?: string
+          display_name: string
+          github?: string | null
+          id: string
+          updated_at?: string
+          username: string
+          website?: string | null
+        }
+        Update: {
+          avatar_url?: string | null
+          badges?: string[] | null
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          github?: string | null
+          id?: string
+          updated_at?: string
+          username?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      user_activity_logs: {
+        Row: {
+          app_id: string | null
+          app_slug: string | null
+          created_at: string
+          detail: string | null
+          event_type: string
+          id: string
+          title: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          app_id?: string | null
+          app_slug?: string | null
+          created_at?: string
+          detail?: string | null
+          event_type: string
+          id?: string
+          title: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          app_id?: string | null
+          app_slug?: string | null
+          created_at?: string
+          detail?: string | null
+          event_type?: string
+          id?: string
+          title?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_activity_logs_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_activity_logs_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_activity_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_activity_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      user_discovery_selections: {
+        Row: {
+          action_option: Json | null
+          compiled_prompt: string
+          concept_option: Json | null
+          created_at: string
+          id: string
+          session_id: string
+          superpower_option: Json | null
+          theme_option: Json | null
+          user_id: string | null
+        }
+        Insert: {
+          action_option?: Json | null
+          compiled_prompt: string
+          concept_option?: Json | null
+          created_at?: string
+          id?: string
+          session_id: string
+          superpower_option?: Json | null
+          theme_option?: Json | null
+          user_id?: string | null
+        }
+        Update: {
+          action_option?: Json | null
+          compiled_prompt?: string
+          concept_option?: Json | null
+          created_at?: string
+          id?: string
+          session_id?: string
+          superpower_option?: Json | null
+          theme_option?: Json | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_discovery_selections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_discovery_selections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+    }
+    Views: {
+      trending_apps_view: {
+        Row: {
+          app_slug: string | null
+          created_at: string | null
+          current_pass_id: number | null
+          description: string | null
+          forked_from: Json | null
+          forks_count: number | null
+          id: string | null
+          owner_id: string | null
+          owner_username: string | null
+          passes_count: number | null
+          root_app_origin: Json | null
+          stars_count: number | null
+          tags: string[] | null
+          theme_config: Json | null
+          title: string | null
+          trending_score: number | null
+          updated_at: string | null
+          views_count: number | null
+          visibility: string | null
+        }
+        Insert: {
+          app_slug?: string | null
+          created_at?: string | null
+          current_pass_id?: number | null
+          description?: string | null
+          forked_from?: Json | null
+          forks_count?: number | null
+          id?: string | null
+          owner_id?: string | null
+          owner_username?: string | null
+          passes_count?: number | null
+          root_app_origin?: Json | null
+          stars_count?: number | null
+          tags?: string[] | null
+          theme_config?: Json | null
+          title?: string | null
+          trending_score?: never
+          updated_at?: string | null
+          views_count?: number | null
+          visibility?: string | null
+        }
+        Update: {
+          app_slug?: string | null
+          created_at?: string | null
+          current_pass_id?: number | null
+          description?: string | null
+          forked_from?: Json | null
+          forks_count?: number | null
+          id?: string | null
+          owner_id?: string | null
+          owner_username?: string | null
+          passes_count?: number | null
+          root_app_origin?: Json | null
+          stars_count?: number | null
+          tags?: string[] | null
+          theme_config?: Json | null
+          title?: string | null
+          trending_score?: never
+          updated_at?: string | null
+          views_count?: number | null
+          visibility?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apps_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "apps_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      user_stats_view: {
+        Row: {
+          total_apps: number | null
+          total_forks: number | null
+          total_stars: number | null
+          total_views: number | null
+          user_id: string | null
+          username: string | null
+        }
+        Relationships: []
+      }
+    }
+    Functions: {
+      gtrgm_compress: {
+        Args: {
+          "": unknown
+        }
+        Returns: unknown
+      }
+      gtrgm_decompress: {
+        Args: {
+          "": unknown
+        }
+        Returns: unknown
+      }
+      gtrgm_in: {
+        Args: {
+          "": unknown
+        }
+        Returns: unknown
+      }
+      gtrgm_options: {
+        Args: {
+          "": unknown
+        }
+        Returns: undefined
+      }
+      gtrgm_out: {
+        Args: {
+          "": unknown
+        }
+        Returns: unknown
+      }
+      increment_app_views: {
+        Args: {
+          p_app_id: string
+        }
+        Returns: undefined
+      }
+      set_limit: {
+        Args: {
+          "": number
+        }
+        Returns: number
+      }
+      show_limit: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      show_trgm: {
+        Args: {
+          "": string
+        }
+        Returns: string[]
+      }
+      star_app: {
+        Args: {
+          p_app_id: string
+        }
+        Returns: undefined
+      }
+      unstar_app: {
+        Args: {
+          p_app_id: string
+        }
+        Returns: undefined
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type PublicSchema = Database[Extract<keyof Database, "public">]
+
+export type Tables<
+  PublicTableNameOrOptions extends
+    | keyof (PublicSchema["Tables"] & PublicSchema["Views"])
+    | { schema: keyof Database },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
+    ? keyof (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
+        Database[PublicTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = PublicTableNameOrOptions extends { schema: keyof Database }
+  ? (Database[PublicTableNameOrOptions["schema"]]["Tables"] &
+      Database[PublicTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : PublicTableNameOrOptions extends keyof (PublicSchema["Tables"] &
+        PublicSchema["Views"])
+    ? (PublicSchema["Tables"] &
+        PublicSchema["Views"])[PublicTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  PublicTableNameOrOptions extends
+    | keyof PublicSchema["Tables"]
+    | { schema: keyof Database },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
+    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = PublicTableNameOrOptions extends { schema: keyof Database }
+  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
+    ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  PublicTableNameOrOptions extends
+    | keyof PublicSchema["Tables"]
+    | { schema: keyof Database },
+  TableName extends PublicTableNameOrOptions extends { schema: keyof Database }
+    ? keyof Database[PublicTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = PublicTableNameOrOptions extends { schema: keyof Database }
+  ? Database[PublicTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : PublicTableNameOrOptions extends keyof PublicSchema["Tables"]
+    ? PublicSchema["Tables"][PublicTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  PublicEnumNameOrOptions extends
+    | keyof PublicSchema["Enums"]
+    | { schema: keyof Database },
+  EnumName extends PublicEnumNameOrOptions extends { schema: keyof Database }
+    ? keyof Database[PublicEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = PublicEnumNameOrOptions extends { schema: keyof Database }
+  ? Database[PublicEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : PublicEnumNameOrOptions extends keyof PublicSchema["Enums"]
+    ? PublicSchema["Enums"][PublicEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof PublicSchema["CompositeTypes"]
+    | { schema: keyof Database },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof Database
+  }
+    ? keyof Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof Database }
+  ? Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof PublicSchema["CompositeTypes"]
+    ? PublicSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
