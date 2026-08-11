@@ -102,11 +102,12 @@ CLOUDFLARE_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-v2
 
 ---
 
-## ⚡ Cloudflare R2 Sandbox & Persistent Workspace Sync
+## 🔮 Multi-Turn Context Model Generation & LLM Transcript Compaction
 
-When Lumi Agent executes code synthesis with `@cf/zai-org/glm-4.7-flash`, it automatically integrates with the **Cloudflare R2 CAS Sandbox Engine**:
+Cloudflare Workers AI integration supports stateful multi-turn context generation and automated transcript compaction loops:
 
-1. **Auto-Hydration (`loadProjectSandbox`)**: Before prompt evolution, Lumi checks if `sandboxes/{username}/{appSlug}/manifest.json` exists in R2 and hydrates the active workspace VFS in milliseconds.
-2. **Incremental CAS Delta Sync (`autoSyncSandboxDelta`)**: Once code is evolved by Workers AI, modified files are hashed via SHA-256 and uploaded to R2 CAS blob storage (`sandboxes/_cas/blobs/{sha256}`).
-3. **Speculative Branching & Checkpoints**: Complex prompt passes create zero-copy checkpoints (`checkpoints/{label}.json`) or speculative branches (`branches/{branchName}.json`) so experimental passes can be rolled back instantly if model outputs fail validation.
+1. **`generateAppCodeMultiTurn(messages, summary, existingCode)`**: Constructs cacheable system prompt prefixes and sends multi-turn message history (`messages`) to `@cf/zai-org/glm-4.7-flash` with a 131,072 token context window.
+2. **`summarizeTranscript(windowMessages)`**: Uses a low-temperature ($T = 0.1$) completion pass on Workers AI to condense older dialogue turns into structured episodic trajectory logs and confirmed requirement lists.
+3. **AST Fallback Integration**: If Cloudflare Workers AI credentials are missing or model requests encounter rate limits, `MultiTurnAgentHarness` seamlessly falls back to incremental AST patching without interrupting session continuity.
+
 

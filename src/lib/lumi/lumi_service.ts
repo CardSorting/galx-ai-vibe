@@ -2,6 +2,8 @@ import { IncrementalCodeModifier } from './incremental_modifier';
 import { synthesizeRecursiveBuildBrief, GuidedSpecState } from './auto-agency-engine';
 import { CloudflareHandler, cloudflareHandler, CLOUDFLARE_DEFAULT_MODEL_ID } from './cloudflare_handler';
 import { r2StorageService, R2StorageService, r2SandboxManager } from '../storage/r2_storage';
+import { multiTurnAgentHarness, TurnExecutionResult } from './multi-turn-harness';
+
 
 
 export interface VfsEntry {
@@ -432,6 +434,138 @@ canvas {
       guidedSpec,
     };
   }
+
+  public async executeMultiTurnPrompt(
+    sessionId: string,
+    prompt: string,
+    context?: { username?: string; appSlug?: string; passNumber?: number; userId?: string }
+  ): Promise<{
+    entries: VfsEntry[];
+    steps: SwarmThoughtStep[];
+    turnResult: TurnExecutionResult;
+    sandboxSynced?: boolean;
+  }> {
+    if (context?.username && context?.appSlug && this.vfsMap.size === 0) {
+      await this.loadProjectSandbox(context.username, context.appSlug);
+    }
+
+    const existingHtml = this.getFile('/index.html') || '';
+    const existingJs = this.getFile('/app.js') || '';
+    const existingCss = this.getFile('/style.css') || '';
+
+    const turnResult = await multiTurnAgentHarness.executeTurn(
+      sessionId,
+      prompt,
+      existingHtml || existingJs || existingCss
+        ? { html: existingHtml, js: existingJs, css: existingCss }
+        : undefined,
+      { userId: context?.userId }
+    );
+
+    this.setFile('/index.html', turnResult.code.html);
+    this.setFile('/app.js', turnResult.code.js);
+    this.setFile('/style.css', turnResult.code.css);
+    this.saveSnapshot();
+
+    let sandboxSynced = false;
+    if (context?.username && context?.appSlug) {
+      try {
+        await this.autoSyncSandboxDelta(context.username, context.appSlug, context.passNumber || turnResult.turnIndex);
+        sandboxSynced = true;
+      } catch (err) {
+        console.warn('[LumiService] Background sandbox delta sync notice:', err);
+      }
+    }
+
+    const modelInfo = this.cfHandler.getModel();
+    const steps: SwarmThoughtStep[] = [
+      {
+        id: `step_t1_${Date.now()}`,
+        role: 'Architect',
+        title: `Multi-Turn Session (Turn ${turnResult.turnIndex})`,
+        detail: `Context window sliding turns: ${turnResult.contextSummary.decisions.length} turns accumulated. Token budget used: ${turnResult.tokenBudget.percentBudgetUsed}% (${turnResult.tokenBudget.usedPromptTokens} tokens)`,
+        timestamp: Date.now(),
+        status: 'completed',
+      },
+      {
+        id: `step_t2_${Date.now()}`,
+        role: 'Builder',
+        title: 'Multi-Turn Code Synthesis',
+        detail: `Explanation: ${turnResult.explanation}`,
+        timestamp: Date.now(),
+        status: 'completed',
+      },
+    ];
+
+    return {
+      entries: this.getVfsEntries(),
+      steps,
+      turnResult,
+      sandboxSynced,
+    };
+  }
+
+  public async getMultiTurnHistory(sessionId: string) {
+    return await multiTurnAgentHarness.getContextHistory(sessionId);
+  }
+
+  public async rewindMultiTurnSnapshot(sessionId: string, turnIndex: number) {
+    const rewoundState = await multiTurnAgentHarness.rewindToTurn(sessionId, turnIndex);
+    if (rewoundState && rewoundState.turnSnapshots[turnIndex]) {
+      const snap = rewoundState.turnSnapshots[turnIndex];
+      this.setFile('/index.html', snap.code.html);
+      this.setFile('/app.js', snap.code.js);
+      this.setFile('/style.css', snap.code.css);
+      this.saveSnapshot();
+      return true;
+    }
+    return false;
+  }
+
+  public async forkMultiTurnBranch(parentSessionId: string, parentTurnIndex: number, branchName: string, userId?: string) {
+    const childSession = await multiTurnAgentHarness.forkBranch(parentSessionId, parentTurnIndex, branchName, userId);
+    if (childSession.turnSnapshots[childSession.activeTurnIndex]) {
+      const snap = childSession.turnSnapshots[childSession.activeTurnIndex];
+      this.setFile('/index.html', snap.code.html);
+      this.setFile('/app.js', snap.code.js);
+      this.setFile('/style.css', snap.code.css);
+      this.saveSnapshot();
+    }
+    return childSession;
+  }
+
+  public async mergeMultiTurnBranch(targetSessionId: string, sourceBranchSessionId: string) {
+    const mergedSession = await multiTurnAgentHarness.mergeBranch(targetSessionId, sourceBranchSessionId);
+    if (mergedSession && mergedSession.turnSnapshots[mergedSession.activeTurnIndex]) {
+      const snap = mergedSession.turnSnapshots[mergedSession.activeTurnIndex];
+      this.setFile('/index.html', snap.code.html);
+      this.setFile('/app.js', snap.code.js);
+      this.setFile('/style.css', snap.code.css);
+      this.saveSnapshot();
+      return true;
+    }
+    return false;
+  }
+
+  public async exportMultiTurnSession(sessionId: string): Promise<string> {
+    return await multiTurnAgentHarness.exportSessionContext(sessionId);
+  }
+
+  public async importMultiTurnSession(sessionId: string, jsonString: string): Promise<boolean> {
+    return await multiTurnAgentHarness.importSessionContext(sessionId, jsonString);
+  }
+
+  public async setMultiTurnDslPolicy(sessionId: string, dslPolicy: string) {
+    return await multiTurnAgentHarness.setSessionDslPolicy(sessionId, dslPolicy);
+  }
+
+  public async getMultiTurnDslPlan(sessionId: string) {
+    return await multiTurnAgentHarness.compileTokenDslPlan(sessionId);
+  }
 }
 
 export const lumiService = new LumiService();
+
+
+
+

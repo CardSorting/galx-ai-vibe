@@ -109,15 +109,16 @@ Host: galx.ai
 
 ---
 
-### 4. LUMI Agent AI & Session VFS Service (`/api/lumi`)
+### 4. LUMI Agent AI & Multi-Turn Context Session Engine (`/api/lumi`)
 
-Provides VFS file streaming, code evolution via Cloudflare Workers AI model `@cf/zai-org/glm-4.7-flash`, snapshot rewinds, and provider status diagnostics.
+Provides VFS file streaming, multi-turn context sessions, Context Token DSL policies, AST code context compaction, context session DAG branching (`forkBranch`/`mergeBranch`), snapshot rewinds, thread export/import, and provider status diagnostics.
 
-#### 4.1 Execute Code Evolution (`POST /api/lumi`)
+#### 4.1 Execute Multi-Turn Context Interaction (`POST /api/lumi` - action: `turn`)
 ```json
 {
-  "action": "build",
-  "prompt": "Add Web Audio API synthesizer for retro sound effects"
+  "action": "turn",
+  "sessionId": "studio_session_123",
+  "prompt": "Add a dark mode toggle button and Web Audio sound synthesizer"
 }
 ```
 
@@ -131,13 +132,74 @@ Provides VFS file streaming, code evolution via Cloudflare Workers AI model `@cf
   ],
   "steps": [
     {
-      "id": "step_1",
+      "id": "step_t1_1786361600000",
       "role": "Architect",
-      "title": "Architecting Project Structure",
-      "detail": "Executed Cloudflare Workers AI endpoint [@cf/zai-org/glm-4.7-flash] (131,072 context tokens)",
+      "title": "Multi-Turn Session (Turn 2)",
+      "detail": "Context window sliding turns: 2 turns accumulated. Token budget used: 12% (1,450 tokens)",
       "timestamp": 1786361600000,
       "status": "completed"
     }
+  ],
+  "turnResult": {
+    "sessionId": "studio_session_123",
+    "branchId": "main",
+    "turnIndex": 2,
+    "explanation": "Added dark mode toggle listener in app.js and body.light-theme rules in style.css.",
+    "tokenBudget": {
+      "maxContextTokens": 131072,
+      "usedPromptTokens": 1450,
+      "percentBudgetUsed": 1
+    },
+    "telemetry": {
+      "compressionRatio": 1.4,
+      "cacheablePrefixTokens": 280,
+      "estimatedCacheHitRatio": 0.85,
+      "turnLatencyMs": 140
+    },
+    "dslMetrics": {
+      "policyString": "SYSTEM(20%), MEMORY(25%), CODE(35%, ast_outline_fallback), TRANSCRIPT(20%)",
+      "tokensSavedByDsl": 320,
+      "appliedCodeStrategy": "verbatim"
+    }
+  }
+}
+```
+
+#### 4.2 Fork Context Session Branch (`POST /api/lumi` - action: `forkBranch`)
+```json
+{
+  "action": "forkBranch",
+  "sessionId": "studio_session_123",
+  "turnIndex": 1,
+  "branchName": "explore/cyberpunk-theme"
+}
+```
+
+#### 4.3 Merge Context Session Branch (`POST /api/lumi` - action: `mergeBranch`)
+```json
+{
+  "action": "mergeBranch",
+  "sessionId": "studio_session_123",
+  "sourceBranchSessionId": "studio_session_123_branch_cyberpunk"
+}
+```
+
+#### 4.4 Set Context Token DSL Policy (`POST /api/lumi` - action: `setDslPolicy`)
+```json
+{
+  "action": "setDslPolicy",
+  "sessionId": "studio_session_123",
+  "dslPolicy": "SYSTEM(15%), MEMORY(25%), CODE(40%, ast_outline_fallback), TRANSCRIPT(20%)"
+}
+```
+
+#### 4.5 Export / Import Session State (`POST /api/lumi`)
+```json
+{
+  "action": "exportSession",
+  "sessionId": "studio_session_123"
+}
+```
   ]
 }
 ```

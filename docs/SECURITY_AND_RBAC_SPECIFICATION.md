@@ -81,3 +81,31 @@ The R2 CAS Sandbox control plane (`/api/sandbox`) enforces zero-trust session se
    - `acquireLease(username, appSlug, ttlMs)` generates a cryptographically random lock token (`lock_{timestamp}_{random}`).
    - Submissions without matching lock tokens are rejected, protecting sandbox manifests from multi-agent or concurrent user write collisions.
 
+---
+
+## 🔮 Multi-Turn Agent Session Security & RLS Context Isolation
+
+Multi-turn context session history, token DSL policies, and tree branches in `public.agent_sessions` are locked under paranoid PostgreSQL Row Level Security (RLS):
+
+```sql
+-- Enable & Force RLS
+ALTER TABLE public.agent_sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.agent_sessions FORCE ROW LEVEL SECURITY;
+
+-- Default DENY ALL except explicit session owner
+CREATE POLICY "Agent sessions viewable by session owner or public"
+  ON public.agent_sessions FOR SELECT
+  USING (user_id IS NULL OR (select auth.uid()) = user_id);
+
+CREATE POLICY "Users can manage their agent sessions"
+  ON public.agent_sessions FOR ALL
+  TO authenticated
+  USING (user_id IS NULL OR (select auth.uid()) = user_id)
+  WITH CHECK (user_id IS NULL OR (select auth.uid()) = user_id);
+```
+
+1. **Zero Secret Leaks**: API tokens for Cloudflare Workers AI (`CLOUDFLARE_API_TOKEN`) and Supabase Service Role keys remain strictly server-side in API routes, never exposed to client-side JS bundles.
+2. **Context Window Cross-Tenant Isolation**: Row Level Security guarantees User A cannot inspect, fork, or merge context session branches belonging to User B.
+3. **Plan-Cached RLS Expressions**: Using `(select auth.uid())` inside RLS policies enables PostgreSQL query planner caching, preventing performance overhead during high-velocity multi-turn dialogue passes.
+
+

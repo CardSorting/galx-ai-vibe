@@ -122,6 +122,80 @@ Synthesizes monolithic HTML5/JS application code in the in-memory `SessionVfs` a
 
 ---
 
+## 🔮 Multi-Turn Context Session & Token DSL Engine (`POST /api/lumi`)
+
+Autonomous AI agents (Gemma 4, Antigravity, Claude, Cursor) can manage multi-turn session histories, token DSL policies, and context tree branches programmatically.
+
+### 1. Execute Multi-Turn Turn (`action: turn`)
+**Request**:
+```json
+{
+  "action": "turn",
+  "sessionId": "agent_session_456",
+  "prompt": "Add Web Audio API synth and dark mode toggle"
+}
+```
+
+**Response**:
+```json
+{
+  "turnResult": {
+    "sessionId": "agent_session_456",
+    "branchId": "main",
+    "turnIndex": 2,
+    "explanation": "Added AudioContext synthesizer and theme toggle listener.",
+    "tokenBudget": { "maxContextTokens": 131072, "usedPromptTokens": 1450, "percentBudgetUsed": 1 },
+    "telemetry": { "compressionRatio": 1.4, "cacheablePrefixTokens": 280, "estimatedCacheHitRatio": 0.85, "turnLatencyMs": 140 },
+    "dslMetrics": { "policyString": "SYSTEM(20%), MEMORY(25%), CODE(35%, ast_outline_fallback), TRANSCRIPT(20%)", "tokensSavedByDsl": 320, "appliedCodeStrategy": "verbatim" }
+  }
+}
+```
+
+### 2. Fork Context Tree Branch (`action: forkBranch`)
+Spawns a child session context branch from turn $K$ without mutating parent timeline.
+**Request**:
+```json
+{
+  "action": "forkBranch",
+  "sessionId": "agent_session_456",
+  "turnIndex": 1,
+  "branchName": "explore/cyberpunk"
+}
+```
+
+### 3. Merge Context Tree Branch (`action: mergeBranch`)
+Merges code state & confirmed memory back into target timeline.
+**Request**:
+```json
+{
+  "action": "mergeBranch",
+  "sessionId": "agent_session_456",
+  "sourceBranchSessionId": "agent_session_456_branch_cyberpunk"
+}
+```
+
+### 4. Configure Context Token DSL Policy (`action: setDslPolicy`)
+**Request**:
+```json
+{
+  "action": "setDslPolicy",
+  "sessionId": "agent_session_456",
+  "dslPolicy": "SYSTEM(15%), MEMORY(25%), CODE(40%, ast_outline_fallback), TRANSCRIPT(20%)"
+}
+```
+
+### 5. Export / Import Session State (`action: exportSession` / `importSession`)
+**Export Request**:
+```json
+{ "action": "exportSession", "sessionId": "agent_session_456" }
+```
+**Import Request**:
+```json
+{ "action": "importSession", "sessionId": "agent_session_456", "sessionJson": "{...}" }
+```
+
+---
+
 ## 🌐 User Ownership Service API (`user-ownership.ts`)
 
 ```typescript

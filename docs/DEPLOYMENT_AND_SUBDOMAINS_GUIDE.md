@@ -21,12 +21,19 @@ flowchart LR
 
 ## 🗄️ Supabase Production Database Setup
 
-### 1. Execute SQL Migration Script
-Apply the DDL migration in [`supabase/schema.sql`](../supabase/schema.sql) using the Supabase SQL Editor:
-- Creates all 13 PostgreSQL tables (`profiles`, `apps`, `app_stars`, `app_collaborators`, `app_transfers`, `app_domains`, `app_passes`, `agent_sessions`, `user_discovery_selections`, `guided_spec_history`, `app_comments`, `app_deployments`, `user_activity_logs`).
-- Creates `user_stats_view` and `trending_apps_view` analytical SQL Views.
-- Applies Row Level Security (RLS) policies on every table.
-- Registers PL/pgSQL triggers (`handle_new_user`, `set_updated_at`) and atomic RPC functions (`increment_app_views`, `star_app`, `unstar_app`).
+### 1. Execute Database Migrations (`npm run db:deploy`)
+Apply production schema migrations `20260811000000` through `20260811000013` via the Supabase CLI:
+
+```bash
+npm run db:deploy
+```
+
+This single command automatically applies:
+- Core 13-Table Enterprise Schema (`profiles`, `apps`, `app_stars`, `app_collaborators`, `app_transfers`, `app_domains`, `app_passes`, `agent_sessions`, `user_discovery_selections`, `guided_spec_history`, `app_comments`, `app_deployments`, `user_activity_logs`).
+- R2 CAS Sandbox & OverlayFS Ledgers (Migrations `000002` through `000008`).
+- Multi-Turn Agent Sessions, 3-Tiered Memory, Context Telemetry & Context Token DSL (Migrations `000009` through `000012`).
+- Zero-Egress SHA-256 CAS Code Pointers & VFS Diff Ledgers (Migration `000013`).
+- All analytical SQL Views (`user_stats_view`, `trending_apps_view`), Row Level Security (RLS) policies, B-Tree composite indexes, PL/pgSQL triggers, and RPC functions.
 
 ### 2. Configure Production Environment Variables (`.env.local` / `.env.production`):
 ```env

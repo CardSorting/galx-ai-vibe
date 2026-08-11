@@ -28,6 +28,12 @@ This guide resolves common questions, diagnostic scenarios, and edge-case behavi
 **A**: The agent uses the **Speculative Branching Engine** (`create_branch`). Passes run on an isolated branch manifest (`branches/{branchName}.json`). If tests pass, `merge_branch` promotes the branch to main; if linting or compilation fails, `abort_branch` discards the speculative branch with zero side-effects on main code.
 
 
+### Q8: How does the Context Token DSL prevent LLM token budget exhaustion?
+**A**: When context window token usage approaches the model maximum (131,072 tokens), the `ContextTokenDslCompiler` applies declarative section rules (e.g. `CODE(35%, ast_outline_fallback)`). Under high context pressure, the AST Code Compactor extracts HTML element IDs, CSS selector rules, and JS function signatures—reducing code context token overhead by up to 70% while preserving essential structural context for the model.
+
+### Q9: How do Context Session DAG Tree Branches (`forkBranch` / `mergeBranch`) work?
+**A**: `forkBranch` creates a new child session context node at turn $K$ with inherited message history and VFS snapshots. The user can speculatively test alternative prompts (e.g., "explore cyberpunk theme") on the child branch without mutating the main session context timeline. When confirmed, `mergeBranch` merges confirmed requirements and VFS state back into the primary timeline.
+
 ---
 
 ## 🛠️ Common Diagnostic Scenarios

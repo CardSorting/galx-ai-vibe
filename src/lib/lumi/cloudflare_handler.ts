@@ -168,6 +168,72 @@ ${existingCode.css}`
       throw new Error(`Failed to parse JSON response from Cloudflare AI: ${rawResponse.slice(0, 200)}...`);
     }
   }
+
+  public async generateAppCodeMultiTurn(
+    messages: ChatMessage[],
+    temperature = 0.4
+  ): Promise<{ html: string; js: string; css: string; explanation?: string }> {
+    const rawResponse = await this.generateChatCompletion(messages, temperature);
+
+    try {
+      const cleaned = rawResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      return {
+        html: parsed.html || '',
+        js: parsed.js || '',
+        css: parsed.css || '',
+        explanation: parsed.explanation || 'Multi-turn code generation completed',
+      };
+    } catch {
+      throw new Error(`Failed to parse JSON response from Cloudflare AI: ${rawResponse.slice(0, 200)}...`);
+    }
+  }
+
+  public async summarizeTranscript(
+    messages: ChatMessage[]
+  ): Promise<{ concept: string; confirmedRequirements: string[]; nonGoals: string[]; summary: string }> {
+    const prompt = `Synthesize the following conversation history into a compact JSON memory object:
+${messages.map((m) => `${m.role.toUpperCase()}: ${m.content}`).join('\n')}
+
+Output MUST be valid JSON strictly matching:
+{
+  "concept": "Primary app concept",
+  "confirmedRequirements": ["list", "of", "confirmed", "features"],
+  "nonGoals": ["list", "of", "constraints"],
+  "summary": "dense 2-sentence summary of overall progress"
+}`;
+
+    const rawResponse = await this.generateChatCompletion(
+      [
+        {
+          role: 'system',
+          content: 'You are an AI context compaction engine. Output valid JSON only without markdown code blocks.',
+        },
+        { role: 'user', content: prompt },
+      ],
+      0.2
+    );
+
+    try {
+      const cleaned = rawResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+      const parsed = JSON.parse(cleaned);
+      return {
+        concept: parsed.concept || 'Web App',
+        confirmedRequirements: parsed.confirmedRequirements || [],
+        nonGoals: parsed.nonGoals || [],
+        summary: parsed.summary || 'Condensed multi-turn dialogue session memory.',
+      };
+    } catch {
+      return {
+        concept: 'Web App',
+        confirmedRequirements: [],
+        nonGoals: [],
+        summary: rawResponse.slice(0, 200),
+      };
+    }
+  }
 }
 
 export const cloudflareHandler = new CloudflareHandler();
+
+

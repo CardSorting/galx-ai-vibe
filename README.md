@@ -57,7 +57,7 @@ The database migration DDL in [`supabase/schema.sql`](supabase/schema.sql) inclu
 5. **`public.app_transfers`**: Audit log for app ownership transfers.
 6. **`public.app_domains`**: Subdomain and custom domain mapping registry.
 7. **`public.app_passes`**: Pass progressions and buildspec snapshots.
-8. **`public.agent_sessions`**: LUMI AI Agent chat session state, messages, and pass snapshots.
+8. **`public.agent_sessions`**: LUMI AI Agent chat session state, context window history, hierarchical memory (Short/Medium/Long-Term), Context Token DSL policies (`context_dsl_policy`), AST code compaction metrics (`dsl_execution_metrics`), context telemetry (`context_telemetry`), DAG tree branches (`branch_id`, `parent_session_id`), and turn snapshots.
 9. **`public.user_discovery_selections`**: Persistence table for Card Sorting Engine choices.
 10. **`public.guided_spec_history`**: Persistence table for Auto Agency Engine build briefs.
 11. **`public.app_comments`**: Social community discussion table for published apps.
@@ -66,26 +66,27 @@ The database migration DDL in [`supabase/schema.sql`](supabase/schema.sql) inclu
 
 ---
 
-## 📚 Complete 17-File Documentation Suite
+## 📚 Complete 19-File Documentation Suite
 
 0. 🗺️ **[docs/INDEX.md](docs/INDEX.md)** — Master Architecture & Documentation Index Table of Contents.
 1. 🚀 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — System sequence & flowchart diagrams, handle normalizer, edge middleware, Supabase & R2 CAS sandbox architecture.
-2. ⚡ **[docs/ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md](docs/ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md)** — Architectural Decision Record for Cloudflare R2 CAS Sandbox Engine, Speculative Branching & Agent Ergonomics.
-
-3. 📜 **[docs/ADR-017_CLOUDFLARE_R2_USER_CONTENT_STORAGE_STRATEGY.md](docs/ADR-017_CLOUDFLARE_R2_USER_CONTENT_STORAGE_STRATEGY.md)** — Architectural Decision Record for Cloudflare R2 Object Storage pipeline.
-4. 📜 **[docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md](docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md)** — Architectural Decision Record for Supabase database migration & Auth.
-5. 📜 **[docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md](docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md)** — Architectural Decision Record for URL schema & ownership.
-6. 🧠 **[docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md](docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md)** — Architectural Decision Record for Agent Session Store & living BuildSpec state hydration.
-7. 📡 **[docs/DEVELOPER_API_AND_REST_REFERENCE.md](docs/DEVELOPER_API_AND_REST_REFERENCE.md)** — REST API payloads, `/api/sandbox` CAS endpoints, Supabase client SDK usage.
-8. 🤖 **[docs/AGENT_TOOL_REFERENCE.md](docs/AGENT_TOOL_REFERENCE.md)** — Tool & REST API surface for autonomous AI coding agents (Gemma 4, Antigravity, Claude, Cursor).
-9. 🌐 **[docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md](docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md)** — Wildcard DNS (`*.galx.ai`), CNAME targets, Supabase production deployment.
-10. 🧩 **[docs/EMBEDDING_AND_WEB_COMPONENTS.md](docs/EMBEDDING_AND_WEB_COMPONENTS.md)** — `<galx-app>` Web Component, React/Next.js, Notion, Webflow integration.
-11. ❓ **[docs/TROUBLESHOOTING_AND_FAQ.md](docs/TROUBLESHOOTING_AND_FAQ.md)** — FAQs, Supabase RLS diagnostics, R2 CAS sandbox hydration, Next.js dynamic params.
-12. ⚡ **[docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md](docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md)** — V8 TurboFan monomorphic shape preservation, zero-GC memory.
-13. 🛡️ **[docs/SECURITY_AND_RBAC_SPECIFICATION.md](docs/SECURITY_AND_RBAC_SPECIFICATION.md)** — PostgreSQL RLS policies, reserved handle protection, Shadow DOM encapsulation.
-14. 🎤 **[docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md](docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md)** — Speech recognition, luminous word karaoke, 3D waveform visualizer.
-15. 📦 **[docs/INFINITE_PASS_PROGRESSION_ENGINE.md](docs/INFINITE_PASS_PROGRESSION_ENGINE.md)** — Pass mechanics, XP formulas, AST mutations, snapshot permalinks.
-16. 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Open-source contributor guidelines & git workflows.
+2. ⚡ **[docs/ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md](docs/ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md)** — Architectural Decision Record for Multi-Turn Context Session Engine, Context Token DSL & DAG Branching.
+3. 📖 **[docs/MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md](docs/MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md)** — Multi-turn context sessions, 3-tiered memory model, Context Token DSL, AST code compaction, and DAG branching developer guide.
+4. ⚡ **[docs/ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md](docs/ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md)** — Architectural Decision Record for Cloudflare R2 CAS Sandbox Engine, Speculative Branching & Agent Ergonomics.
+5. 📜 **[docs/ADR-017_CLOUDFLARE_R2_USER_CONTENT_STORAGE_STRATEGY.md](docs/ADR-017_CLOUDFLARE_R2_USER_CONTENT_STORAGE_STRATEGY.md)** — Architectural Decision Record for Cloudflare R2 Object Storage pipeline.
+6. 📜 **[docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md](docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md)** — Architectural Decision Record for Supabase database migration & Auth.
+7. 📜 **[docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md](docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md)** — Architectural Decision Record for URL schema & ownership.
+8. 🧠 **[docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md](docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md)** — Architectural Decision Record for Agent Session Store & living BuildSpec state hydration.
+9. 📡 **[docs/DEVELOPER_API_AND_REST_REFERENCE.md](docs/DEVELOPER_API_AND_REST_REFERENCE.md)** — REST API payloads, `/api/sandbox` CAS endpoints, Supabase client SDK usage.
+10. 🤖 **[docs/AGENT_TOOL_REFERENCE.md](docs/AGENT_TOOL_REFERENCE.md)** — Tool & REST API surface for autonomous AI coding agents (Gemma 4, Antigravity, Claude, Cursor).
+11. 🌐 **[docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md](docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md)** — Wildcard DNS (`*.galx.ai`), CNAME targets, Supabase production deployment.
+12. 🧩 **[docs/EMBEDDING_AND_WEB_COMPONENTS.md](docs/EMBEDDING_AND_WEB_COMPONENTS.md)** — `<galx-app>` Web Component, React/Next.js, Notion, Webflow integration.
+13. ❓ **[docs/TROUBLESHOOTING_AND_FAQ.md](docs/TROUBLESHOOTING_AND_FAQ.md)** — FAQs, Supabase RLS diagnostics, R2 CAS sandbox hydration, Next.js dynamic params.
+14. ⚡ **[docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md](docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md)** — V8 TurboFan monomorphic shape preservation, zero-GC memory.
+15. 🛡️ **[docs/SECURITY_AND_RBAC_SPECIFICATION.md](docs/SECURITY_AND_RBAC_SPECIFICATION.md)** — PostgreSQL RLS policies, reserved handle protection, Shadow DOM encapsulation.
+16. 🎤 **[docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md](docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md)** — Speech recognition, luminous word karaoke, 3D waveform visualizer.
+17. 📦 **[docs/INFINITE_PASS_PROGRESSION_ENGINE.md](docs/INFINITE_PASS_PROGRESSION_ENGINE.md)** — Pass mechanics, XP formulas, AST mutations, snapshot permalinks.
+18. 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Open-source contributor guidelines & git workflows.
 
 
 ---

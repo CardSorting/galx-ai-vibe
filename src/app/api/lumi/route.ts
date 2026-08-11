@@ -5,6 +5,7 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const file = searchParams.get('file') || '/index.html';
   const action = searchParams.get('action');
+  const sessionId = searchParams.get('sessionId');
 
   if (action === 'tree') {
     return NextResponse.json(lumiService.getVfsEntries());
@@ -12,6 +13,11 @@ export async function GET(req: NextRequest) {
 
   if (action === 'config') {
     return NextResponse.json(lumiService.getCloudflareInfo());
+  }
+
+  if (action === 'history' && sessionId) {
+    const history = await lumiService.getMultiTurnHistory(sessionId);
+    return NextResponse.json(history);
   }
 
   const content = lumiService.getFile(file);
@@ -38,16 +44,77 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { action, prompt, index, path } = body;
+    const { action, prompt, index, path, sessionId, turnIndex, username, appSlug, passNumber, userId } = body;
+
+    if (action === 'turn') {
+      const activeSessionId = sessionId || 'default_studio_session';
+      const result = await lumiService.executeMultiTurnPrompt(activeSessionId, prompt || '', {
+        username,
+        appSlug,
+        passNumber,
+        userId,
+      });
+      return NextResponse.json(result);
+    }
 
     if (action === 'build') {
       const result = await lumiService.buildAppPrompt(prompt || '');
       return NextResponse.json(result);
     }
 
+    if (action === 'rewindTurn') {
+      const activeSessionId = sessionId || 'default_studio_session';
+      const success = await lumiService.rewindMultiTurnSnapshot(activeSessionId, turnIndex ?? 0);
+      return NextResponse.json({ success, entries: lumiService.getVfsEntries() });
+    }
+
     if (action === 'rewind') {
       const success = lumiService.rewindSnapshot(index ?? 0);
       return NextResponse.json({ success, entries: lumiService.getVfsEntries() });
+    }
+
+    if (action === 'getHistory') {
+      const activeSessionId = sessionId || 'default_studio_session';
+      const history = await lumiService.getMultiTurnHistory(activeSessionId);
+      return NextResponse.json(history);
+    }
+
+    if (action === 'forkBranch') {
+      const activeSessionId = sessionId || 'default_studio_session';
+      const branchName = body.branchName || 'explore/new-branch';
+      const childSession = await lumiService.forkMultiTurnBranch(activeSessionId, turnIndex ?? 0, branchName, userId);
+      return NextResponse.json({ success: true, session: childSession, entries: lumiService.getVfsEntries() });
+    }
+
+    if (action === 'mergeBranch') {
+      const targetSessionId = sessionId || 'default_studio_session';
+      const sourceBranchSessionId = body.sourceBranchSessionId;
+      const success = await lumiService.mergeMultiTurnBranch(targetSessionId, sourceBranchSessionId);
+      return NextResponse.json({ success, entries: lumiService.getVfsEntries() });
+    }
+
+    if (action === 'exportSession') {
+      const activeSessionId = sessionId || 'default_studio_session';
+      const serialized = await lumiService.exportMultiTurnSession(activeSessionId);
+      return NextResponse.json({ success: true, sessionJson: serialized });
+    }
+
+    if (action === 'importSession') {
+      const activeSessionId = sessionId || 'default_studio_session';
+      const success = await lumiService.importMultiTurnSession(activeSessionId, body.sessionJson || '');
+      return NextResponse.json({ success, entries: lumiService.getVfsEntries() });
+    }
+
+    if (action === 'setDslPolicy') {
+      const activeSessionId = sessionId || 'default_studio_session';
+      const session = await lumiService.setMultiTurnDslPolicy(activeSessionId, body.dslPolicy || '');
+      return NextResponse.json({ success: true, session });
+    }
+
+    if (action === 'dslPlan') {
+      const activeSessionId = sessionId || 'default_studio_session';
+      const dslPlan = await lumiService.getMultiTurnDslPlan(activeSessionId);
+      return NextResponse.json(dslPlan);
     }
 
     if (action === 'getFile') {

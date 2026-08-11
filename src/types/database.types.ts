@@ -39,73 +39,121 @@ export type Database = {
           active_sandbox_pass: number
           active_speculative_branches: Json
           active_swarm_locks: Json
+          active_turn_index: number
           agent_checkpoints: Json
           agent_last_lint_score: number
           agent_reference_diagnostics: Json
           agent_symbol_map: Json
           agent_trajectory_count: number
           app_id: string | null
+          branch_id: string
+          branch_name: string
           buildspec: Json
+          cas_code_pointers: Json
+          context_dsl_policy: string
+          context_summary: string | null
+          context_telemetry: Json
+          context_tree_nodes: Json
+          context_window: Json
           created_at: string
+          dsl_execution_metrics: Json
+          hierarchical_memory: Json
           id: string
           last_agent_checkpoint: string | null
           last_branch_merged_at: string | null
           messages: Json | null
+          parent_session_id: string | null
           pass_number: number
           pass_snapshots: Json | null
           phase: string
+          prompt_cache_metadata: Json
           sandbox_sync_status: string
           session_id: string
+          token_budget_usage: Json
+          turn_snapshots: Json
           updated_at: string
           user_id: string | null
+          vfs_diff_ledger: Json
         }
         Insert: {
           active_sandbox_pass?: number
           active_speculative_branches?: Json
           active_swarm_locks?: Json
+          active_turn_index?: number
           agent_checkpoints?: Json
           agent_last_lint_score?: number
           agent_reference_diagnostics?: Json
           agent_symbol_map?: Json
           agent_trajectory_count?: number
           app_id?: string | null
+          branch_id?: string
+          branch_name?: string
           buildspec: Json
+          cas_code_pointers?: Json
+          context_dsl_policy?: string
+          context_summary?: string | null
+          context_telemetry?: Json
+          context_tree_nodes?: Json
+          context_window?: Json
           created_at?: string
+          dsl_execution_metrics?: Json
+          hierarchical_memory?: Json
           id?: string
           last_agent_checkpoint?: string | null
           last_branch_merged_at?: string | null
           messages?: Json | null
+          parent_session_id?: string | null
           pass_number?: number
           pass_snapshots?: Json | null
           phase?: string
+          prompt_cache_metadata?: Json
           sandbox_sync_status?: string
           session_id: string
+          token_budget_usage?: Json
+          turn_snapshots?: Json
           updated_at?: string
           user_id?: string | null
+          vfs_diff_ledger?: Json
         }
         Update: {
           active_sandbox_pass?: number
           active_speculative_branches?: Json
           active_swarm_locks?: Json
+          active_turn_index?: number
           agent_checkpoints?: Json
           agent_last_lint_score?: number
           agent_reference_diagnostics?: Json
           agent_symbol_map?: Json
           agent_trajectory_count?: number
           app_id?: string | null
+          branch_id?: string
+          branch_name?: string
           buildspec?: Json
+          cas_code_pointers?: Json
+          context_dsl_policy?: string
+          context_summary?: string | null
+          context_telemetry?: Json
+          context_tree_nodes?: Json
+          context_window?: Json
           created_at?: string
+          dsl_execution_metrics?: Json
+          hierarchical_memory?: Json
           id?: string
           last_agent_checkpoint?: string | null
           last_branch_merged_at?: string | null
           messages?: Json | null
+          parent_session_id?: string | null
           pass_number?: number
           pass_snapshots?: Json | null
           phase?: string
+          prompt_cache_metadata?: Json
           sandbox_sync_status?: string
           session_id?: string
+          token_budget_usage?: Json
+          turn_snapshots?: Json
           updated_at?: string
           user_id?: string | null
+          vfs_diff_ledger?: Json
         }
         Relationships: [
           {
@@ -524,18 +572,24 @@ export type Database = {
       }
       apps: {
         Row: {
+          active_branch_id: string
           active_speculative_branches: Json
           active_swarm_locks: Json
+          active_turn_index: number
           agent_last_lint_score: number
           agent_symbol_map: Json
           app_slug: string
           blob_count: number
           cas_root_hash: string | null
+          context_dsl_policy: string
+          context_telemetry: Json
+          context_window: Json
           created_at: string
           current_pass_id: number
           description: string | null
           forked_from: Json | null
           forks_count: number
+          hierarchical_memory: Json
           id: string
           integrity_status: string
           last_agent_checkpoint: string | null
@@ -564,18 +618,24 @@ export type Database = {
           visibility: string
         }
         Insert: {
+          active_branch_id?: string
           active_speculative_branches?: Json
           active_swarm_locks?: Json
+          active_turn_index?: number
           agent_last_lint_score?: number
           agent_symbol_map?: Json
           app_slug: string
           blob_count?: number
           cas_root_hash?: string | null
+          context_dsl_policy?: string
+          context_telemetry?: Json
+          context_window?: Json
           created_at?: string
           current_pass_id?: number
           description?: string | null
           forked_from?: Json | null
           forks_count?: number
+          hierarchical_memory?: Json
           id?: string
           integrity_status?: string
           last_agent_checkpoint?: string | null
@@ -604,18 +664,24 @@ export type Database = {
           visibility?: string
         }
         Update: {
+          active_branch_id?: string
           active_speculative_branches?: Json
           active_swarm_locks?: Json
+          active_turn_index?: number
           agent_last_lint_score?: number
           agent_symbol_map?: Json
           app_slug?: string
           blob_count?: number
           cas_root_hash?: string | null
+          context_dsl_policy?: string
+          context_telemetry?: Json
+          context_window?: Json
           created_at?: string
           current_pass_id?: number
           description?: string | null
           forked_from?: Json | null
           forks_count?: number
+          hierarchical_memory?: Json
           id?: string
           integrity_status?: string
           last_agent_checkpoint?: string | null

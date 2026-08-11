@@ -62,6 +62,7 @@ flowchart TD
 | **[ADR-016](ADR-016_CLOUDFLARE_WORKERS_AI_LUMI_STRATEGY.md)** | Cloudflare Workers AI Endpoint & LUMI Integration | Workers AI (`@cf/zai-org/...`) | Accepted |
 | **[ADR-017](ADR-017_CLOUDFLARE_R2_USER_CONTENT_STORAGE_STRATEGY.md)** | Cloudflare R2 Object Storage Strategy | R2 Bucket Manager | Accepted |
 | **[ADR-018](ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md)** | Cloudflare R2 CAS Sandbox Engine & Agent Ergonomics | CAS Sandboxing & AST Symbols | Accepted |
+| **[ADR-019](ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md)** | Multi-Turn Context Sessions, Token DSL & Zero-Egress CAS Pointers | Lumi Agent Harness (`src/lib/lumi/`) | Accepted |
 
 ---
 
@@ -71,6 +72,7 @@ flowchart TD
 | :--- | :--- | :--- |
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | System flowchart, edge middleware, 13-table schema, and R2 CAS sandbox engine. | Architects & Engineers |
 | **[DEVELOPER_API_AND_REST_REFERENCE.md](DEVELOPER_API_AND_REST_REFERENCE.md)** | Public REST APIs, `/api/sandbox`, Supabase SDK client usage. | Full-Stack Developers |
+| **[MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md](MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md)** | Multi-turn context sessions, 3-tiered memory, Token DSL, AST code compaction, and DAG branching. | Agent Developers & Architects |
 | **[AGENT_TOOL_REFERENCE.md](AGENT_TOOL_REFERENCE.md)** | AI Agent tool surface (Gemma 4, Antigravity, Claude, Cursor) & CAS sandbox briefs. | AI Agent Developers |
 | **[DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md](DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md)** | DNS setup (`*.galx.ai`), custom domain CNAMEs, R2 CORS, and Supabase deployment. | DevOps & Platform Engineers |
 | **[EMBEDDING_AND_WEB_COMPONENTS.md](EMBEDDING_AND_WEB_COMPONENTS.md)** | `<galx-app>` Web Component, `<iframe>` embeds, and R2 CDN asset delivery. | Third-Party Integrators |
@@ -88,7 +90,7 @@ flowchart TD
 | Route Endpoint | Supported Actions | Description |
 | :--- | :--- | :--- |
 | `/api/sandbox` | `hydrate`, `get_manifest`, `get_agent_brief`, `get_agent_symbol_map`, `sync_cas_delta`, `batch_check_blobs`, `create_branch`, `merge_branch`, `abort_branch`, `create_checkpoint`, `rollback_checkpoint`, `acquire_lease`, `release_lease`, `audit_references` | Cloudflare R2 Content-Addressable Storage (CAS) Sandbox & Agent Ergonomics Control Plane. |
-| `/api/lumi` | `build`, `synthesize`, `patch`, `config` | Cloudflare Workers AI Model `@cf/zai-org/glm-4.7-flash` code evolution engine. |
+| `/api/lumi` | `build`, `turn`, `getHistory`, `rewindTurn`, `forkBranch`, `mergeBranch`, `exportSession`, `importSession`, `setDslPolicy`, `dslPlan`, `config` | Cloudflare Workers AI Model `@cf/zai-org/glm-4.7-flash` code evolution engine & Context Session DAG control plane. |
 | `/api/r2` | `upload_webapp`, `upload_file`, `getFile`, `delete_file`, `config` | Direct Cloudflare R2 object storage operations with presigned S3 URL support. |
 | `/api/u/[username]/apps` | Standard `GET` | Queries user public app catalog, stars, forks, and badges directly from Supabase DB. |
 | `/api/og` | `username`, `slug` | Dynamically renders SVG social preview cards for social link sharing. |

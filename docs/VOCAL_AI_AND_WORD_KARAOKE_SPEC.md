@@ -33,3 +33,11 @@ flowchart TD
 
 ### 4. Voice Co-Pilot Assistant (`AgencyVoiceAssistant.ts`)
 - Operates native `SpeechSynthesis` to speak guided question prompts ("How would you like your app to operate?") out loud.
+
+---
+
+## 🔮 Spoken Dialogue & Multi-Turn Context Harness Integration
+
+1. **Voice-to-Turn Ingestion**: Spoken user transcripts captured by `webkitSpeechRecognition` stream directly into `MultiTurnAgentHarness.executeTurn`, maintaining multi-turn context continuity without requiring keyboard input.
+2. **Spoken Requirement Extraction**: The automated low-temperature LLM transcript compaction loop (`summarizeTranscript`) extracts key spoken user directives (e.g., "make the background dark blue with glowing particles") into Systemic Memory (`systemic.confirmedRequirements`), ensuring spoken preferences are preserved across infinite build passes.
+

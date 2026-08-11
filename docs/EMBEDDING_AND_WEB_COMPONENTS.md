@@ -39,6 +39,7 @@ The `<galx-app>` Web Component isolates styles inside a Shadow DOM, auto-resizes
 | :--- | :--- | :--- | :--- |
 | `username` | `string` | `"alex_dev"` | Author's handle username |
 | `slug` | `string` | `"retro-canvas-game"` | Application slug identifier |
+| `pass` | `string` | `"latest"` | Specific pass version (`"1"`, `"2"`, `"latest"`) |
 | `width` | `string` | `"100%"` | Container width CSS unit |
 | `height` | `string` | `"600px"` | Container height CSS unit |
 

@@ -101,7 +101,7 @@ flowchart TD
 5. `app_transfers`: Audit log for app ownership transfers.
 6. `app_domains`: Subdomain and custom domain mapping registry.
 7. `app_passes`: Pass progressions and buildspec snapshots.
-8. `agent_sessions`: LUMI AI Agent chat session state, messages, and pass snapshots.
+8. `agent_sessions`: LUMI AI Agent chat session state, context window history, hierarchical memory (Short/Medium/Long-Term), Context Token DSL policies (`context_dsl_policy`), AST code compaction metrics (`dsl_execution_metrics`), Zero-Egress SHA-256 CAS code pointers (`cas_code_pointers`), VFS diff logs (`vfs_diff_ledger`), context telemetry (`context_telemetry`), DAG tree branches (`branch_id`, `parent_session_id`), and turn snapshots.
 9. `user_discovery_selections`: Persistence table for Card Sorting Engine choice state and compiled prompts.
 10. `guided_spec_history`: Persistence table for Auto Agency Engine breadboard specs and living build briefs.
 11. `app_comments`: Social community discussion table for published apps.
