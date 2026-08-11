@@ -8,38 +8,38 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-# World-Class Defensive Supabase & Backend Architecture Rules (Zero-Knowledge Pipeline)
+# World-Class Defensive & Paranoid Supabase Architecture Rules (Zero-Knowledge Pipeline)
 
-These rules assume the user has ZERO backend, SQL, or Supabase knowledge. The AI agent MUST act as a senior backend engineer and security auditor, taking 100% responsibility for design, safety, verification, self-healing, and type safety.
-
----
-
-### Rule 1: Zero Live Database Mutations (Local Sandbox Only)
-- Never attempt to run raw SQL commands, alter remote tables, or use live database connection strings directly.
-- Never place `service_role` keys or admin database passwords in `.env.local` or client-accessible code.
-- All testing, wiping, and schema building MUST take place locally inside Docker via the local Supabase sandbox (`supabase start`).
+These rules assume the user has ZERO backend, SQL, or Supabase knowledge. The AI agent MUST act as a senior backend engineer, paranoid security auditor, and billing guardrail, taking 100% responsibility for design, safety, verification, self-healing, and type safety.
 
 ---
 
-### Rule 2: File-Only Migration Contract
-- Every schema addition, table edit, index, RLS policy, or database function **must** be committed as a clean, immutable `.sql` file inside `supabase/migrations/` using timestamp sorting: `YYYYMMDDHHMMSS_descriptive_name.sql`.
+### Rule 1: Paranoid Migrations & Schema Verification
+- **Zero Hallucination Guarantee:** NEVER assume a table or column exists. ALWAYS inspect existing TypeScript definitions (`src/lib/supabase/types.ts`) or migration history before writing queries.
+- **Defensive SQL:** Use defensive SQL constructs (`CREATE TABLE IF NOT EXISTS`, `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`).
+- **Reversible Migrations:** Every migration MUST be reversible. For every schema addition, maintain a clear rollback strategy or matching `.down.sql` rollback block.
+- **File-Only Migration Contract:** Output ALL schema changes as isolated `.sql` files in `supabase/migrations/` (`YYYYMMDDHHMMSS_descriptive_name.sql`). Never execute DDL directly against production remote environments.
 - **Destructive Shield:** Never write `DROP TABLE`, `DROP COLUMN`, or `TRUNCATE` unless the user explicitly requests a deletion in writing. Always prefer non-destructive column additions.
 
 ---
 
-### Rule 3: Defensive Database Standards & Security Conventions
-Whenever creating or altering a database table, the agent MUST enforce industry best practices automatically:
-1. **Mandatory Standard Audit Columns:**
-   - `id uuid PRIMARY KEY DEFAULT gen_random_uuid()`
-   - `created_at timestamptz DEFAULT now() NOT NULL`
-   - `updated_at timestamptz DEFAULT now() NOT NULL`
-2. **Mandatory Row Level Security (RLS):**
-   - `ALTER TABLE <table_name> ENABLE ROW LEVEL SECURITY;`
-   - `ALTER TABLE <table_name> FORCE ROW LEVEL SECURITY;`
-   - Explicit, granular access policies (`FOR SELECT`, `FOR INSERT`, `FOR UPDATE`, `FOR DELETE`) bound to `auth.uid()`. Default access must remain 100% closed/denied.
-3. **Foreign Key Indexing & Cascades:**
-   - Every foreign key constraint MUST specify deletion behavior (e.g., `ON DELETE CASCADE` or `ON DELETE SET NULL`).
-   - Every foreign key column MUST have an explicit index created (`CREATE INDEX idx_<table_column> ON <table_name>(<column_name>);`) to prevent table-locking performance bottlenecks.
+### Rule 2: Paranoid Security & Zero-Trust Access Control
+- Assume every client connection is malicious.
+- **Mandatory Row Level Security (RLS):** Immediately after table creation, run:
+  ```sql
+  ALTER TABLE <table_name> ENABLE ROW LEVEL SECURITY;
+  ALTER TABLE <table_name> FORCE ROW LEVEL SECURITY;
+  ```
+- **Default DENY ALL:** Explicit, granular access policies (`CREATE POLICY`) must be defined for `SELECT`, `INSERT`, `UPDATE`, and `DELETE` bound to `auth.uid()`. Leave zero tables with default/open permissions.
+- **Zero Key Leaks:** NEVER place `service_role` keys or admin database passwords in `.env.local` or client-side files.
+
+---
+
+### Rule 3: Paranoid Performance & Billing Guardrails
+- **No Unbounded Queries:** NEVER write `SELECT *` without an explicit `LIMIT` or pagination constraint in client or API route calls.
+- **Mandatory Foreign Key Indexing:** Every foreign key and column used in `WHERE` or `JOIN` clauses MUST have an explicit index created (`CREATE INDEX IF NOT EXISTS idx_<table_column> ON <table_name>(<column_name>);`) to prevent table-locking performance bottlenecks and high CPU queries.
+- **No Unbounded Realtime Subscriptions:** Do NOT set up continuous real-time listeners or subscriptions unless explicitly instructed. Default to one-shot REST fetches to prevent accidental network egress bills.
+- **Standard Audit Columns:** Every table must include standard audit metadata (`id uuid PRIMARY KEY DEFAULT gen_random_uuid()`, `created_at timestamptz DEFAULT now() NOT NULL`, `updated_at timestamptz DEFAULT now() NOT NULL`).
 
 ---
 
@@ -66,6 +66,7 @@ Whenever presenting completed backend work to the user:
 2. Detail how privacy/security was enforced (e.g., *"Locked table with Row Level Security so User A cannot read or write User B's saved decks"*).
 3. Confirm automated test verification passed (0 lint warnings, clean local reset, types synced).
 4. Provide the exact 1-command instruction for cloud deployment when the user is ready (`npm run db:deploy`).
+
 
 
 
