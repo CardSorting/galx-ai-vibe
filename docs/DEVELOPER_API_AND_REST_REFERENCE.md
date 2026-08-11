@@ -330,3 +330,38 @@ Returns extracted exported functions, React components, types, and API routes.
 - `action: "merge_branch"` with `branchName`: Atomically promotes branch to latest.
 - `action: "abort_branch"` with `branchName`: Discards branch.
 
+---
+
+## 🌐 Custom Domain & Subdomain Mapping SDK (`domain-mapping.ts`)
+
+```typescript
+import { domainMappingService } from '@/lib/lumi/domain-mapping';
+
+// Fetch domain mapping from Supabase app_domains table
+const mapping = await domainMappingService.fetchMappingFromSupabase('app.alexchen.dev');
+
+// Sync new custom domain mapping to Supabase
+await domainMappingService.syncMappingToSupabase({
+  hostname: 'app.alexchen.dev',
+  targetUsername: 'alex_dev',
+  targetAppSlug: 'retro-canvas-game',
+  isVerified: true,
+  createdAt: Date.now()
+});
+
+// Remove domain mapping from Supabase
+await domainMappingService.removeMappingFromSupabase('app.alexchen.dev');
+```
+
+---
+
+## ⚙️ Automated Cloudflare DNS Provisioning CLI
+
+To programmatically create or update DNS records (`@`, `www`, `*`, `pub-r2`, `cname`) via Cloudflare REST API:
+
+```bash
+CLOUDFLARE_API_TOKEN="your_cf_api_token" npm run dns:setup
+```
+
+Script reference: [`scripts/setup-cloudflare-dns.mjs`](file:///Users/bozoegg/Desktop/GALX-AI/scripts/setup-cloudflare-dns.mjs).
+

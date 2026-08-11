@@ -25,6 +25,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Added atomic transaction wrappers (`BEGIN; ... COMMIT;`), B-Tree composite indexes on `(session_id, active_turn_index)` and `(parent_session_id, branch_id)`, and plan-cached `(select auth.uid())` Row Level Security (RLS) policies.
 - **LUMI Control Plane REST API Upgrade (`/api/lumi`)**:
   - Added REST JSON action endpoints: `turn`, `getHistory`, `rewindTurn`, `forkBranch`, `mergeBranch`, `setDslPolicy`, `dslPlan`, `exportSession`, and `importSession`.
+- **Cloudflare Automated DNS Provisioning & Vercel Edge Deployment Engine (`scripts/setup-cloudflare-dns.mjs`)**:
+  - Implemented automated Cloudflare DNS provisioning script (`scripts/setup-cloudflare-dns.mjs`) resolving Zone IDs and upserting DNS records (`@`, `www`, `*`, `pub-r2`, `cname`) via REST API.
+  - Added `"dns:setup"` command to `package.json`.
+  - Added Vercel Edge Middleware routing documentation and Cloudflare + Vercel dual-hosting topology guides in `docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md` and `docs/ARCHITECTURE.md`.
 - **Architectural Decision Record ADR-019 & Technical Guide**:
   - Created `docs/ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md`.
   - Created `docs/MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md`.

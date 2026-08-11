@@ -47,32 +47,45 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 SUPABASE_SERVICE_ROLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 ```
 
----
+## 🌐 DNS & Subdomain Setup (Cloudflare + Vercel)
 
-## 🌐 DNS & Subdomain Setup
+### 1. Cloudflare DNS Configuration Table
+Cloudflare manages all DNS records for `galx.ai`, while Vercel hosts the Next.js frontend application and Cloudflare R2 serves user asset CDNs:
 
-### 1. Wildcard DNS Record (`*.galx.ai`)
-To support automatic user subdomains (e.g. `alex.galx.ai`, `sara.galx.ai`), configure a wildcard CNAME/A record in your DNS provider:
-
-| Type | Name | Content / Target | TTL | Proxy Status |
+| Record Type | Host / Name | Target / Content | Proxy Status | Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| **CNAME** | `*` | `cname.vercel-dns.com` | Auto | Proxied |
-| **A** | `@` | `76.76.21.21` | Auto | Proxied |
+| **A** | `@` | `76.76.21.21` | DNS Only (Grey Cloud) | Apex domain `galx.ai` to Vercel |
+| **CNAME** | `www` | `cname.vercel-dns.com` | DNS Only (Grey Cloud) | `www.galx.ai` alias to Vercel |
+| **CNAME** | `*` | `cname.vercel-dns.com` | DNS Only (Grey Cloud) | Wildcard subdomains (`*.galx.ai`) for dynamic user apps |
+| **CNAME** | `pub-r2` | `galx-user-webapps.<account_id>.r2.cloudflarestorage.com` | Proxied (Orange Cloud) | Cloudflare R2 Bucket CAS Storage CDN |
+| **CNAME** | `cname` | `cname.vercel-dns.com` | DNS Only (Grey Cloud) | Custom external domain proxy target (`cname.galx.ai`) |
 
-### 2. Edge Middleware Configuration (`middleware.ts`)
-Next.js middleware updates Supabase session cookies and inspects host headers:
+> 💡 **Note on Vercel Nameservers Prompt**: Vercel may display a default message suggesting `ns1.vercel-dns.com` nameservers for wildcard domains. Since Cloudflare is your primary DNS provider, **do not change your nameservers**. Once `galx.ai` (apex) is added to Vercel, adding `*.galx.ai` validates immediately via the CNAME record above.
+
+### 2. Automated Cloudflare DNS Provisioning (`npm run dns:setup`)
+To automatically resolve your Cloudflare Zone ID and provision or update all required DNS records via API:
+
+```bash
+CLOUDFLARE_API_TOKEN="your_cf_api_token_here" npm run dns:setup
+```
+
+Script source: [`scripts/setup-cloudflare-dns.mjs`](file:///Users/bozoegg/Desktop/GALX-AI/scripts/setup-cloudflare-dns.mjs).
+
+### 3. Edge Middleware Configuration (`middleware.ts`)
+Next.js middleware updates Supabase session cookies and inspects host headers to dynamically rewrite subdomains to user routes:
 
 ```typescript
 // middleware.ts snippet
 const host = request.headers.get('host') || '';
 if (host.endsWith('.galx.ai') && !host.startsWith('www.')) {
-  const subdomain = host.split('.')[0];
-  const targetUsername = LumiUrlSchema.normalizeUsername(subdomain);
-  return NextResponse.rewrite(new URL(`/u/${targetUsername}`, request.url));
+  const subdomain = host.replace('.galx.ai', '').split('.')[0];
+  if (subdomain && subdomain !== 'galx' && !RESERVED_HANDLES.has(subdomain.toLowerCase())) {
+    const rest = pathname.startsWith('/') ? pathname.substring(1) : pathname;
+    url.pathname = rest ? `/u/${subdomain}/${rest}` : `/u/${subdomain}`;
+    return NextResponse.rewrite(url);
+  }
 }
 ```
-
----
 
 ## 🔒 Custom Domain Registry (`app_domains` Table)
 
@@ -116,4 +129,8 @@ Configure the bucket CORS policy in the Cloudflare R2 Dashboard settings:
   }
 ]
 ```
+
+### 3. Connecting Custom Domain `pub-r2.galx.ai` to R2 Bucket:
+- **Option A (R2 Dashboard - Recommended)**: Go to **R2** > **Buckets** > **`galx-user-webapps`** > **Settings** > **Public Access** > **Connect Custom Domain**. Enter `pub-r2.galx.ai` and click **Connect Domain**.
+- **Option B (CLI Script)**: Run `CLOUDFLARE_API_TOKEN="your_token" npm run dns:setup` to automatically provision the proxied CNAME record `pub-r2` → `galx-user-webapps.<id>.r2.cloudflarestorage.com`.
 

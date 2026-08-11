@@ -108,4 +108,15 @@ CREATE POLICY "Users can manage their agent sessions"
 2. **Context Window Cross-Tenant Isolation**: Row Level Security guarantees User A cannot inspect, fork, or merge context session branches belonging to User B.
 3. **Plan-Cached RLS Expressions**: Using `(select auth.uid())` inside RLS policies enables PostgreSQL query planner caching, preventing performance overhead during high-velocity multi-turn dialogue passes.
 
+---
+
+## 🔒 Cloudflare API Token Scoping & DNS Security
+
+1. **Least-Privilege Token Scoping**:
+   - `CLOUDFLARE_API_TOKEN` used by [`scripts/setup-cloudflare-dns.mjs`](file:///Users/bozoegg/Desktop/GALX-AI/scripts/setup-cloudflare-dns.mjs) requires strictly scoped permissions (**Zone → DNS → Edit** for `galx.ai`).
+   - Workers AI tokens require strictly **Workers AI → Edit** permissions.
+2. **CDN Proxy Isolation**:
+   - Vercel DNS records (`@`, `www`, `*`, `cname`) are configured as **DNS Only** (Grey Cloud) to allow direct edge SSL termination and Next.js Edge Middleware header inspections.
+   - Public R2 CAS asset CDN (`pub-r2`) is **Proxied** (Orange Cloud) to leverage Cloudflare DDoS protection and global CDN caching.
+
 

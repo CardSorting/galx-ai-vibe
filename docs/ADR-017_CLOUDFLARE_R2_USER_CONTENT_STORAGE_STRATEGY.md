@@ -63,6 +63,16 @@ R2_BUCKET_NAME=galx-user-webapps
 R2_PUBLIC_DOMAIN=https://pub-r2.galx.ai
 ```
 
+### 3.3 Custom Domain DNS Provisioning (`pub-r2.galx.ai`)
+
+To bind public bucket asset traffic to `pub-r2.galx.ai`:
+
+1. **Dashboard Method**: Go to **Cloudflare R2** > **Buckets** > **`galx-user-webapps`** > **Settings** > **Public Access**, click **Connect Custom Domain**, and enter `pub-r2.galx.ai`.
+2. **Automated CLI Provisioning**:
+   ```bash
+   CLOUDFLARE_API_TOKEN="your_cf_api_token" npm run dns:setup
+   ```
+
 ---
 
 ## 4. Verification & Audit Commands

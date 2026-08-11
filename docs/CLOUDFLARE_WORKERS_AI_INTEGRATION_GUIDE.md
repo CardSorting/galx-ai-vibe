@@ -110,4 +110,18 @@ Cloudflare Workers AI integration supports stateful multi-turn context generatio
 2. **`summarizeTranscript(windowMessages)`**: Uses a low-temperature ($T = 0.1$) completion pass on Workers AI to condense older dialogue turns into structured episodic trajectory logs and confirmed requirement lists.
 3. **AST Fallback Integration**: If Cloudflare Workers AI credentials are missing or model requests encounter rate limits, `MultiTurnAgentHarness` seamlessly falls back to incremental AST patching without interrupting session continuity.
 
+---
+
+## 📦 R2 CAS Storage & Public CDN Integration (`pub-r2.galx.ai`)
+
+When LUMI generates or updates user applications, files are persisted directly to Cloudflare R2 CAS Object Storage:
+
+1. **Bucket Provisioning**: Bucket `galx-user-webapps` is hosted in the same Cloudflare Account (`CLOUDFLARE_ACCOUNT_ID`).
+2. **Public CDN Domain**: Custom DNS record `pub-r2` (`pub-r2.galx.ai`) proxies static asset requests directly to Cloudflare R2 storage without egress costs.
+3. **Automated Provisioning**:
+   ```bash
+   CLOUDFLARE_API_TOKEN="your_token_here" npm run dns:setup
+   ```
+
+
 

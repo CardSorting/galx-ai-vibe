@@ -281,6 +281,23 @@ Host: galx.ai
 
 ---
 
+## 🛠️ Automated Infrastructure & Deployment CLI Commands
+
+Agents executing shell tools can run these automated workspace lifecycle commands:
+
+```bash
+# 1. Cloudflare DNS Automated Setup (@, www, *, pub-r2, cname)
+CLOUDFLARE_API_TOKEN="your_cf_api_token" npm run dns:setup
+
+# 2. Supabase PostgreSQL Schema Migration Push
+npm run db:deploy
+
+# 3. Vercel Production Deployment
+npx vercel --prod
+```
+
+---
+
 ## 🧩 Standalone Web Component (`galx-app.js`)
 
 ```html

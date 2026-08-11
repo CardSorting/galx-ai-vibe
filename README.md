@@ -114,3 +114,15 @@ npm run dev
 npx tsc --noEmit
 npm run build
 ```
+
+### 5. Cloudflare DNS & Production Deployment:
+```bash
+# Provision Cloudflare DNS records (@, www, *, pub-r2, cname)
+CLOUDFLARE_API_TOKEN="your-cf-token" npm run dns:setup
+
+# Deploy database migrations to Supabase
+npm run db:deploy
+
+# Deploy app to Vercel Production
+npx vercel --prod
+```

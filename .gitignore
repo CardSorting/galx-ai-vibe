@@ -26,6 +26,7 @@
 /build
 /dist
 /.turbo/
+/.vercel/
 *.tsbuildinfo
 next-env.d.ts
 
@@ -79,3 +80,4 @@ Thumbs.db
 /.nyc_output
 /playwright-report/
 /test-results/
+.vercel

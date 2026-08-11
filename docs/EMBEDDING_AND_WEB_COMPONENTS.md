@@ -104,3 +104,13 @@ Embedded applications automatically serve asset files directly through Cloudflar
 - **Pass Version CDN URL**: `https://pub-r2.galx.ai/webapps/alex_dev/retro-canvas-game/v1/index.html`
 - **Zero-Egress ETag Caching**: Asset blobs use SHA-256 ETag caching headers (`ETag: "e3b0c442..."`), delivering sub-20ms global loading speeds with 0 bandwidth cost.
 
+---
+
+## 🌐 Subdomain Direct Embeds (`username.galx.ai/embed`)
+
+Applications hosted on custom subdomains support direct embedding:
+```html
+<iframe src="https://alex.galx.ai/retro-canvas-game/embed" width="100%" height="600px"></iframe>
+```
+Next.js Edge Middleware dynamically resolves `alex.galx.ai` host headers to `/u/alex_dev`, providing seamless white-label embeds for creator custom domains.
+

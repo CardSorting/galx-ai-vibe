@@ -148,6 +148,22 @@ The **Agent Sandbox Engine** (`src/lib/storage/r2_sandbox_manager.ts`) provides 
 - **Decoupled Architecture**: `CloudflareHandler` ([`src/lib/lumi/cloudflare_handler.ts`](file:///Users/bozoegg/Desktop/GALX-AI/src/lib/lumi/cloudflare_handler.ts)) encapsulates model requests; `LumiService` ([`src/lib/lumi/lumi_service.ts`](file:///Users/bozoegg/Desktop/GALX-AI/src/lib/lumi/lumi_service.ts)) manages VFS snapshot state and provides local AST evolution fallback.
 - **REST Endpoint Diagnostics**: `GET /api/lumi?action=config` exposes active model metadata, context limits, and endpoint URLs.
 
+### 7. Cloudflare DNS & Vercel Edge Hosting Topology
+
+```mermaid
+flowchart LR
+    User["Client Request (*.galx.ai)"] --> CF["Cloudflare DNS (Zone: galx.ai)"]
+    CF -- "A (@): 76.76.21.21" --> VercelApp["Vercel Edge Platform (galx.ai)"]
+    CF -- "CNAME (*): cname.vercel-dns.com" --> VercelApp
+    CF -- "CNAME (pub-r2): Proxied" --> R2CDN["Cloudflare R2 Bucket CDN"]
+    VercelApp --> EdgeMiddleware["Next.js Edge Middleware (middleware.ts)"]
+    EdgeMiddleware --> RewriteRoute["Internal Rewrite: /u/[username]"]
+```
+
+1. **Cloudflare DNS Authority**: Cloudflare serves as the authoritative DNS provider, resolving apex (`@`), `www`, wildcard subdomains (`*`), R2 CDN (`pub-r2`), and custom proxy CNAME targets (`cname`).
+2. **Automated DNS Provisioning**: Provisioning script [`scripts/setup-cloudflare-dns.mjs`](file:///Users/bozoegg/Desktop/GALX-AI/scripts/setup-cloudflare-dns.mjs) updates DNS records idempotently via Cloudflare API.
+3. **Vercel Edge Routing & SSL**: Vercel handles Next.js App Router serverless execution, Edge Middleware header rewrites, and automatic SSL certificate generation for apex and wildcard hostnames.
+
 ---
 
 ## 🛡️ Mechanical Sympathy & Zero-GC Principles

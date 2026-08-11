@@ -58,6 +58,22 @@ This guide resolves common questions, diagnostic scenarios, and edge-case behavi
 - **Cause**: Parent container lacks explicit height or Web Component host styles are un-hydrated.
 - **Solution**: Ensure the `<galx-app>` tag includes explicit `height="600px"` or `width="100%"` attributes.
 
+### Scenario 4: Vercel Wildcard Domain Shows "Invalid Configuration / Nameservers Required"
+- **Symptom**: Vercel Dashboard prompts to "Update your domain's nameservers to `ns1.vercel-dns.com`" when adding `*.galx.ai`.
+- **Cause**: Vercel asks for nameservers when a wildcard domain is added before the root apex domain (`galx.ai`) is verified, or when it treats the wildcard as a standalone domain.
+- **Solution**:
+  1. **Do not change your nameservers** away from Cloudflare.
+  2. Add the root domain **`galx.ai`** to Vercel first and add the A record `76.76.21.21` (DNS Only / Grey Cloud) in Cloudflare.
+  3. Once `galx.ai` shows Valid (Green), add **`*.galx.ai`** in Vercel. Vercel will immediately validate it using the CNAME `*` → `cname.vercel-dns.com` record without asking for nameservers.
+
+### Scenario 5: Cloudflare API Token Error during `npm run dns:setup`
+- **Symptom**: `❌ Error: CLOUDFLARE_API_TOKEN is missing or is set to a placeholder` or `Zone not found`.
+- **Cause**: `CLOUDFLARE_API_TOKEN` is either un-set or lacks `Zone - DNS - Edit` permissions for `galx.ai`.
+- **Solution**: Create a custom token in the [Cloudflare Dashboard](https://dash.cloudflare.com/profile/api-tokens) with permission **Zone → DNS → Edit** scoped to `galx.ai`, then run:
+  ```bash
+  CLOUDFLARE_API_TOKEN="your_token_here" npm run dns:setup
+  ```
+
 ---
 
 ## 🧪 Verification Commands

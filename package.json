@@ -12,7 +12,8 @@
     "db:lint": "supabase db lint",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/types.ts && cp src/lib/supabase/types.ts src/types/database.types.ts",
     "db:verify": "supabase db lint && supabase db reset && npm run db:types",
-    "db:deploy": "supabase db push"
+    "db:deploy": "supabase db push",
+    "dns:setup": "node scripts/setup-cloudflare-dns.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.4",
