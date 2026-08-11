@@ -36,10 +36,13 @@ These rules assume the user has ZERO backend, SQL, or Supabase knowledge. The AI
 ---
 
 ### Rule 3: Paranoid Performance & Billing Guardrails
-- **No Unbounded Queries:** NEVER write `SELECT *` without an explicit `LIMIT` or pagination constraint in client or API route calls.
+- **No Unbounded Queries & Projection:** NEVER write `SELECT *` without an explicit `LIMIT` or pagination constraint (`range(0, 19)`). Always specify exact columns needed (`.select('id, title')`) instead of pulling entire table rows.
+- **No N+1 Query Loops:** NEVER execute individual Supabase database calls inside `map()`, `forEach()`, or `for` loops. Always batch multiple items in a single query using array filters (e.g., `.in('id', array)`).
 - **Mandatory Foreign Key Indexing:** Every foreign key and column used in `WHERE` or `JOIN` clauses MUST have an explicit index created (`CREATE INDEX IF NOT EXISTS idx_<table_column> ON <table_name>(<column_name>);`) to prevent table-locking performance bottlenecks and high CPU queries.
-- **No Unbounded Realtime Subscriptions:** Do NOT set up continuous real-time listeners or subscriptions unless explicitly instructed. Default to one-shot REST fetches to prevent accidental network egress bills.
+- **No Unbounded Realtime Subscriptions:** Do NOT set up continuous real-time listeners or WebSocket subscriptions unless explicitly instructed. Default to standard, one-shot REST fetches to keep egress bounded by standard HTTP math.
+- **Media & Storage Egress Shield:** Never serve uncompressed high-resolution assets directly. Enforce client-side file upload limits and use image transformations/CDNs to prevent bandwidth spikes.
 - **Standard Audit Columns:** Every table must include standard audit metadata (`id uuid PRIMARY KEY DEFAULT gen_random_uuid()`, `created_at timestamptz DEFAULT now() NOT NULL`, `updated_at timestamptz DEFAULT now() NOT NULL`).
+
 
 ---
 
