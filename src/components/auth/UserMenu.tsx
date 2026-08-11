@@ -74,12 +74,39 @@ export function UserMenu() {
             </Link>
 
             <Link
-              href="/account"
+              href={LumiUrlSchema.getAccountUrl('overview')}
               onClick={() => setIsDropdownOpen(false)}
               className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-300 hover:text-amber-400 hover:bg-slate-800/80 transition-colors"
             >
               <LayoutDashboard className="w-4 h-4" />
-              <span>Account & Apps</span>
+              <span>Dashboard Overview</span>
+            </Link>
+
+            <Link
+              href={LumiUrlSchema.getAccountProfileUrl()}
+              onClick={() => setIsDropdownOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-300 hover:text-amber-400 hover:bg-slate-800/80 transition-colors"
+            >
+              <Settings className="w-4 h-4" />
+              <span>Profile Settings</span>
+            </Link>
+
+            <Link
+              href={LumiUrlSchema.getAccountAppsUrl()}
+              onClick={() => setIsDropdownOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-300 hover:text-amber-400 hover:bg-slate-800/80 transition-colors"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>My Apps</span>
+            </Link>
+
+            <Link
+              href={LumiUrlSchema.getAccountSecurityUrl()}
+              onClick={() => setIsDropdownOpen(false)}
+              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs text-slate-300 hover:text-amber-400 hover:bg-slate-800/80 transition-colors"
+            >
+              <Shield className="w-4 h-4" />
+              <span>Security</span>
             </Link>
 
             <div className="my-1 border-t border-slate-800/80" />
@@ -101,13 +128,13 @@ export function UserMenu() {
   return (
     <div className="flex items-center gap-2">
       <Link
-        href="/login"
+        href={LumiUrlSchema.getLoginUrl()}
         className="px-3.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-slate-100 hover:bg-slate-800/80 transition-all"
       >
         Sign In
       </Link>
       <Link
-        href="/signup"
+        href={LumiUrlSchema.getSignupUrl()}
         className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-extrabold text-slate-950 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 shadow-md shadow-amber-500/20 transition-all"
       >
         <Sparkles className="w-3.5 h-3.5" />

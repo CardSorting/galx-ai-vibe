@@ -1,31 +1,31 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { userOwnershipService, UserProfile } from '@/lib/lumi/user-ownership';
 import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 import { UserMenu } from '@/components/auth/UserMenu';
+import { useAuth } from '@/components/auth/AuthProvider';
 
 export function Navbar() {
   const pathname = usePathname();
-  const [activeUser, setActiveUser] = useState<UserProfile>(userOwnershipService.getActiveUser());
+  const { user, profile } = useAuth();
 
-  useEffect(() => {
-    setActiveUser(userOwnershipService.getActiveUser());
-  }, [pathname]);
+  const currentUsername = profile?.username || user?.user_metadata?.username || user?.email?.split('@')[0];
 
   // Hide navigation header completely on studio/chat layout pages
   if (pathname?.startsWith('/studio')) {
     return null;
   }
 
+  const profileUrl = currentUsername ? LumiUrlSchema.getUserProfileUrl(currentUsername) : LumiUrlSchema.getLoginUrl();
+
   const navLinks = [
     { href: '/', label: 'Home', icon: '🏠' },
     { href: LumiUrlSchema.getCreateAppUrl(), label: 'New App', icon: '✨' },
     { href: '/explore', label: 'Explore', icon: '🚀' },
-    { href: '/account', label: 'Dashboard', icon: '⚙️' },
-    { href: LumiUrlSchema.getUserProfileUrl(activeUser.username), label: 'My Profile', icon: '👤' },
+    { href: LumiUrlSchema.getAccountUrl('overview'), label: 'Dashboard', icon: '⚙️' },
+    { href: profileUrl, label: 'My Profile', icon: '👤' },
   ];
 
   return (
@@ -48,7 +48,10 @@ export function Navbar() {
           {/* Navigation Links */}
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
-              const isActive = pathname === link.href || (link.href !== '/' && link.href.startsWith('/u/') && pathname.startsWith('/u/'));
+              const isActive =
+                pathname === link.href ||
+                (link.href === '/account' && pathname?.startsWith('/account')) ||
+                (link.href !== '/' && link.href.startsWith('/u/') && pathname?.startsWith('/u/'));
               return (
                 <Link
                   key={link.href}

@@ -8,14 +8,13 @@ import { UserProfileHeader } from '@/components/Vibecoding/UserProfileHeader';
 import { UserAppCard } from '@/components/Vibecoding/UserAppCard';
 import Link from 'next/link';
 
-export default function UserProfilePage() {
+export default function UserProfileAppsPage() {
   const params = useParams();
   const rawUsername = (params?.username as string) || 'alex_dev';
   const username = LumiUrlSchema.normalizeUsername(rawUsername);
 
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [apps, setApps] = useState<AppOwnership[]>([]);
-  const [activeTab, setActiveTab] = useState<'apps' | 'stars' | 'forks'>('apps');
 
   useEffect(() => {
     async function loadProfileData() {
@@ -24,7 +23,7 @@ export default function UserProfilePage() {
         setProfile(u);
         const allRemoteApps = await userOwnershipService.fetchAppsFromSupabase();
         const userApps = allRemoteApps.filter((a) => a.ownerUsername === u.username);
-        setApps(userApps.length > 0 ? userApps : userOwnershipService.getAppsByOwner(u.username));
+        setApps(userApps);
       }
     }
     loadProfileData();
@@ -41,20 +40,14 @@ export default function UserProfilePage() {
           The requested user account handle does not exist or has been renamed.
         </p>
         <Link
-          href="/u/alex_dev"
-          className="px-4 py-2 bg-amber-500 text-slate-950 font-bold rounded-xl text-xs shadow-lg shadow-amber-500/20"
+          href="/explore"
+          className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg shadow-amber-500/20 transition-all"
         >
-          View Demo Profile @alex_dev
+          Explore Community Apps
         </Link>
       </div>
     );
   }
-
-  const filteredApps = apps.filter((app) => {
-    if (activeTab === 'forks') return !!app.forkedFrom;
-    if (activeTab === 'stars') return app.starsCount > 100;
-    return true;
-  });
 
   const breadcrumbJsonLd = LumiUrlSchema.getBreadcrumbJsonLd(profile.username);
 
@@ -66,36 +59,32 @@ export default function UserProfilePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      {/* Profile Summary Header */}
-      <UserProfileHeader profile={profile} activeTab={activeTab} onTabChange={setActiveTab} />
+      {/* Profile Header */}
+      <UserProfileHeader profile={profile} activeTab="apps" />
 
-      {/* User Apps Showcase Grid */}
+      {/* User Created Apps Showcase Grid */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-bold text-slate-100 flex items-center gap-2">
             <span>🚀</span>
-            <span>
-              {activeTab === 'apps' && `Applications by @${profile.username}`}
-              {activeTab === 'stars' && `Top Starred Apps`}
-              {activeTab === 'forks' && `Remixed & Forked Apps`}
-            </span>
+            <span>Created Applications by @{profile.username}</span>
           </h2>
           <span className="text-xs font-mono text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1 rounded-full">
-            {filteredApps.length} {filteredApps.length === 1 ? 'project' : 'projects'}
+            {apps.length} {apps.length === 1 ? 'project' : 'projects'}
           </span>
         </div>
 
-        {filteredApps.length === 0 ? (
+        {apps.length === 0 ? (
           <div className="bg-[#0f121c]/60 border border-slate-800/80 rounded-2xl p-12 text-center space-y-3">
             <div className="text-3xl">✨</div>
-            <h3 className="text-base font-bold text-slate-300">No apps in this category yet</h3>
+            <h3 className="text-base font-bold text-slate-300">No applications created yet</h3>
             <p className="text-xs text-slate-400 max-w-sm mx-auto">
-              @{profile.username} hasn't published any {activeTab} yet.
+              @{profile.username} hasn't published any public applications yet.
             </p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredApps.map((app) => (
+            {apps.map((app) => (
               <UserAppCard key={`${app.ownerUsername}/${app.appSlug}`} app={app} />
             ))}
           </div>

@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/lib/supabase/server';
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get('code');
-  // Next destination parameter, default to '/account'
-  const next = searchParams.get('next') ?? '/account';
+  // Next destination parameter sanitized to prevent open redirect vulnerability
+  const rawNext = searchParams.get('next') || searchParams.get('redirect');
+  const next = LumiUrlSchema.sanitizeRedirectUrl(rawNext, '/account');
 
   if (code) {
     const supabase = await createClient();

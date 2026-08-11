@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 import { Mail, ArrowLeft, Send, CheckCircle2, AlertCircle, Sparkles, KeyRound } from 'lucide-react';
 
 export default function ForgotPasswordPage() {
@@ -18,6 +19,12 @@ export default function ForgotPasswordPage() {
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+
     if (!isConfigured) {
       setErrorMsg('Supabase is not configured yet. Add API keys to .env.local.');
       return;
@@ -27,14 +34,14 @@ export default function ForgotPasswordPage() {
     const supabase = createClient();
 
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${window.location.origin}/auth/reset-password`,
+      const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+        redirectTo: `${window.location.origin}${LumiUrlSchema.getResetPasswordUrl()}`,
       });
 
       if (error) throw error;
 
       setSuccessMsg(
-        `A password reset link has been sent to ${email}. Check your inbox to set a new password.`
+        `A password reset link has been sent to ${cleanEmail}. Check your inbox to set a new password.`
       );
     } catch (err: any) {
       setErrorMsg(err.message || 'Could not process password reset request.');
@@ -53,7 +60,7 @@ export default function ForgotPasswordPage() {
         <div className="absolute -top-24 -left-24 w-56 h-56 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <Link
-          href="/login"
+          href={LumiUrlSchema.getLoginUrl()}
           className="inline-flex items-center gap-1.5 text-xs text-slate-400 hover:text-amber-400 transition-colors mb-6 font-semibold"
         >
           <ArrowLeft className="w-4 h-4" />

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 import { Lock, Eye, EyeOff, CheckCircle2, AlertCircle, Sparkles, ShieldCheck } from 'lucide-react';
 
 export default function ResetPasswordPage() {
@@ -44,7 +45,7 @@ export default function ResetPasswordPage() {
 
       setSuccessMsg('Password updated successfully! Redirecting to sign in...');
       setTimeout(() => {
-        router.push('/login');
+        router.push(LumiUrlSchema.getLoginUrl());
       }, 1500);
     } catch (err: any) {
       setErrorMsg(err.message || 'Could not update password.');
@@ -145,7 +146,7 @@ export default function ResetPasswordPage() {
         </form>
 
         <div className="mt-8 pt-6 border-t border-slate-800/80 text-center">
-          <Link href="/login" className="text-xs text-slate-400 hover:text-amber-400 font-semibold">
+          <Link href={LumiUrlSchema.getLoginUrl()} className="text-xs text-slate-400 hover:text-amber-400 font-semibold">
             Return to Sign In
           </Link>
         </div>

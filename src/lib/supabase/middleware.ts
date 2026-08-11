@@ -10,7 +10,7 @@ export async function updateSession(request: NextRequest) {
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseAnonKey || supabaseUrl.includes('your-supabase-project-ref')) {
-    return supabaseResponse;
+    return { response: supabaseResponse, user: null };
   }
 
   const supabase = createServerClient(
@@ -36,7 +36,9 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: Avoid writing logic between createServerClient and getUser().
   // getUser() sends a request to the Supabase Auth server and refreshes auth tokens if needed.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  return supabaseResponse;
+  return { response: supabaseResponse, user };
 }

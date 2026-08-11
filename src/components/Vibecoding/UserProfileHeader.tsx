@@ -8,13 +8,36 @@ import { VerifiedBadge } from '@/components/Vibecoding/VerifiedBadge';
 
 interface UserProfileHeaderProps {
   profile: UserProfile;
-  activeTab: 'apps' | 'stars' | 'forks';
-  onTabChange: (tab: 'apps' | 'stars' | 'forks') => void;
+  activeTab: 'apps' | 'stars' | 'forks' | 'activity';
+  onTabChange?: (tab: 'apps' | 'stars' | 'forks' | 'activity') => void;
 }
 
 export function UserProfileHeader({ profile, activeTab, onTabChange }: UserProfileHeaderProps) {
   const activeUser = userOwnershipService.getActiveUser();
   const isSelf = activeUser.username === profile.username;
+
+  const tabs: { key: 'apps' | 'stars' | 'forks' | 'activity'; label: string; href: string }[] = [
+    {
+      key: 'apps',
+      label: `Created Apps (${profile.stats.totalApps})`,
+      href: LumiUrlSchema.getUserProfileTabUrl(profile.username, 'apps'),
+    },
+    {
+      key: 'stars',
+      label: `Starred Apps`,
+      href: LumiUrlSchema.getUserProfileTabUrl(profile.username, 'stars'),
+    },
+    {
+      key: 'forks',
+      label: `Remixes & Forks (${profile.stats.totalForks})`,
+      href: LumiUrlSchema.getUserProfileTabUrl(profile.username, 'forks'),
+    },
+    {
+      key: 'activity',
+      label: `Activity Timeline`,
+      href: LumiUrlSchema.getUserProfileTabUrl(profile.username, 'activity'),
+    },
+  ];
 
   return (
     <div className="w-full bg-[#0d0f17]/90 border border-slate-800 rounded-2xl p-6 sm:p-8 backdrop-blur-xl relative overflow-hidden shadow-2xl">
@@ -134,37 +157,24 @@ export function UserProfileHeader({ profile, activeTab, onTabChange }: UserProfi
       </div>
 
       {/* Profile Navigation Tabs */}
-      <div className="mt-8 border-t border-slate-800/80 pt-4 flex items-center gap-2">
-        <button
-          onClick={() => onTabChange('apps')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-            activeTab === 'apps'
-              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-md shadow-amber-500/10'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-          }`}
-        >
-          Created Apps ({profile.stats.totalApps})
-        </button>
-        <button
-          onClick={() => onTabChange('stars')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-            activeTab === 'stars'
-              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-md shadow-amber-500/10'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-          }`}
-        >
-          Starred Apps
-        </button>
-        <button
-          onClick={() => onTabChange('forks')}
-          className={`px-4 py-2 rounded-lg text-xs font-bold transition-all ${
-            activeTab === 'forks'
-              ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-md shadow-amber-500/10'
-              : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-          }`}
-        >
-          Remixes & Forks ({profile.stats.totalForks})
-        </button>
+      <div className="mt-8 border-t border-slate-800/80 pt-4 flex items-center gap-2 overflow-x-auto scrollbar-none">
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <Link
+              key={tab.key}
+              href={tab.href}
+              onClick={() => onTabChange?.(tab.key)}
+              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+                isActive
+                  ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-md shadow-amber-500/10'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40 border border-transparent'
+              }`}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );

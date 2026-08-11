@@ -48,6 +48,20 @@ export class LumiUrlSchema {
   }
 
   /**
+   * Sanitizes redirect parameters to prevent open-redirect security vulnerabilities.
+   * Ensures target URL is a safe, relative internal route starting with a single '/'.
+   */
+  static sanitizeRedirectUrl(targetUrl: string | null | undefined, fallback: string = '/account'): string {
+    if (!targetUrl || typeof targetUrl !== 'string') return fallback;
+    const trimmed = targetUrl.trim();
+    // Must start with '/' and NOT '//' (protocol relative URL) and NOT contain ':' (protocol scheme)
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes(':')) {
+      return trimmed;
+    }
+    return fallback;
+  }
+
+  /**
    * Validates if username handle follows format rules (3-30 chars, alphanumeric + underscores, non-reserved).
    */
   static validateUsername(username: string): { valid: boolean; error?: string } {
@@ -102,6 +116,29 @@ export class LumiUrlSchema {
   }
 
   /**
+   * Generates Modern Canonical Auth URLs
+   */
+  static getLoginUrl(redirect?: string): string {
+    return redirect ? `/auth/login?redirect=${encodeURIComponent(redirect)}` : '/auth/login';
+  }
+
+  static getSignupUrl(redirect?: string): string {
+    return redirect ? `/auth/signup?redirect=${encodeURIComponent(redirect)}` : '/auth/signup';
+  }
+
+  static getForgotPasswordUrl(): string {
+    return '/auth/forgot-password';
+  }
+
+  static getResetPasswordUrl(): string {
+    return '/auth/reset-password';
+  }
+
+  static getAuthCallbackUrl(): string {
+    return '/auth/callback';
+  }
+
+  /**
    * Generates User Profile URL: /u/[username]
    */
   static getUserProfileUrl(username: string): string {
@@ -110,10 +147,36 @@ export class LumiUrlSchema {
   }
 
   /**
-   * Generates User Account Settings / Dashboard URL: /account
+   * Generates User Profile Tab URL: /u/[username]/(apps|stars|forks|activity)
+   */
+  static getUserProfileTabUrl(username: string, tab?: 'apps' | 'stars' | 'forks' | 'activity'): string {
+    const handle = this.normalizeUsername(username);
+    if (!tab || tab === 'apps') return `/u/${handle}`;
+    return `/u/${handle}/${tab}`;
+  }
+
+  /**
+   * Generates User Account Settings & Sub-Page URLs: /account, /account/profile, /account/apps, /account/security
    */
   static getUserAccountUrl(): string {
     return '/account';
+  }
+
+  static getAccountUrl(sub?: 'overview' | 'profile' | 'apps' | 'security'): string {
+    if (!sub || sub === 'overview') return '/account';
+    return `/account/${sub}`;
+  }
+
+  static getAccountProfileUrl(): string {
+    return '/account/profile';
+  }
+
+  static getAccountAppsUrl(): string {
+    return '/account/apps';
+  }
+
+  static getAccountSecurityUrl(): string {
+    return '/account/security';
   }
 
   /**

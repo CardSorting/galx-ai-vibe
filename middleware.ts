@@ -28,13 +28,51 @@ const RESERVED_HANDLES = new Set([
   'apps',
 ]);
 
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
+
 export async function middleware(request: NextRequest) {
   // First, update and refresh Supabase auth session cookies
-  const sessionResponse = await updateSession(request);
+  const { response: sessionResponse, user } = await updateSession(request);
 
   const url = request.nextUrl.clone();
   const pathname = url.pathname;
+  const searchParams = url.searchParams;
   const host = request.headers.get('host') || '';
+
+  // Intercept legacy auth routes /login and /signup -> redirect to modern /auth/login and /auth/signup
+  if (pathname === '/login') {
+    const rawRedirect = searchParams.get('redirect');
+    const cleanRedirect = LumiUrlSchema.sanitizeRedirectUrl(rawRedirect, '');
+    url.pathname = '/auth/login';
+    if (cleanRedirect) url.searchParams.set('redirect', cleanRedirect);
+    return NextResponse.redirect(url, 308);
+  }
+  if (pathname === '/signup') {
+    const rawRedirect = searchParams.get('redirect');
+    const cleanRedirect = LumiUrlSchema.sanitizeRedirectUrl(rawRedirect, '');
+    url.pathname = '/auth/signup';
+    if (cleanRedirect) url.searchParams.set('redirect', cleanRedirect);
+    return NextResponse.redirect(url, 308);
+  }
+
+  // Hardened Security: If user is ALREADY authenticated and visiting auth pages, redirect to /account or target
+  if (user && (pathname === '/auth/login' || pathname === '/auth/signup')) {
+    const rawRedirect = searchParams.get('redirect');
+    const cleanRedirect = LumiUrlSchema.sanitizeRedirectUrl(rawRedirect, '/account');
+    url.pathname = cleanRedirect;
+    url.searchParams.delete('redirect');
+    return NextResponse.redirect(url);
+  }
+
+  // Hardened Security: Protect private account management routes if unauthenticated
+  if (!user && pathname.startsWith('/account')) {
+    const isSupabaseLive = process.env.NEXT_PUBLIC_SUPABASE_URL && !process.env.NEXT_PUBLIC_SUPABASE_URL.includes('your-supabase-project-ref');
+    if (isSupabaseLive) {
+      url.pathname = '/auth/login';
+      url.searchParams.set('redirect', pathname);
+      return NextResponse.redirect(url);
+    }
+  }
 
   // Intercept `username.galx.ai` subdomains
   if (host.endsWith('.galx.ai') && !host.startsWith('www.')) {
