@@ -19,7 +19,7 @@ export function TransferOwnershipModal({ app, isOpen, onClose, onSuccess }: Tran
 
   if (!isOpen) return null;
 
-  const handleTransfer = (e: React.FormEvent) => {
+  const handleTransfer = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -36,6 +36,9 @@ export function TransferOwnershipModal({ app, isOpen, onClose, onSuccess }: Tran
 
     setIsSubmitting(true);
 
+    if (app.appId) {
+      await userOwnershipService.transferAppInSupabase(app.appId, targetUsername);
+    }
     const res = userOwnershipService.transferOwnership(app.appSlug, app.ownerUsername, targetUsername);
 
     setIsSubmitting(false);

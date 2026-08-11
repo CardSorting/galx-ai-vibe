@@ -5,29 +5,20 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { userOwnershipService, UserProfile } from '@/lib/lumi/user-ownership';
 import { LumiUrlSchema } from '@/lib/lumi/url-schema';
+import { UserMenu } from '@/components/auth/UserMenu';
 
 export function Navbar() {
   const pathname = usePathname();
   const [activeUser, setActiveUser] = useState<UserProfile>(userOwnershipService.getActiveUser());
-  const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 
   useEffect(() => {
     setActiveUser(userOwnershipService.getActiveUser());
-    setAllUsers(userOwnershipService.getAllUsers());
   }, [pathname]);
 
   // Hide navigation header completely on studio/chat layout pages
   if (pathname?.startsWith('/studio')) {
     return null;
   }
-
-  const handleUserSwitch = (username: string) => {
-    userOwnershipService.setActiveUser(username);
-    setActiveUser(userOwnershipService.getActiveUser());
-    setIsDropdownOpen(false);
-    window.location.reload();
-  };
 
   const navLinks = [
     { href: '/', label: 'Home', icon: '🏠' },
@@ -86,74 +77,10 @@ export function Navbar() {
             <span>Create App</span>
           </Link>
 
-          <div className="relative">
-          <button
-            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            className="flex items-center gap-2.5 bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 p-1.5 pr-3 rounded-2xl transition-all shadow-lg shadow-black/40"
-          >
-            <img
-              src={activeUser.avatarUrl}
-              alt={activeUser.displayName}
-              className="w-7 h-7 rounded-xl object-cover border border-amber-500/40"
-            />
-            <div className="text-left hidden sm:block">
-              <div className="text-xs font-bold text-slate-200 line-clamp-1">{activeUser.displayName}</div>
-              <div className="text-[10px] font-mono text-amber-400 font-semibold">@{activeUser.username}</div>
-            </div>
-            <span className="text-xs text-slate-400 ml-1">▾</span>
-          </button>
-
-          {/* User Switcher Dropdown Menu */}
-          {isDropdownOpen && (
-            <div className="absolute right-0 mt-2 w-64 bg-[#0f121c] border border-amber-500/30 rounded-2xl p-2.5 shadow-2xl space-y-2 z-50 animate-in fade-in zoom-in-95 duration-150">
-              <div className="px-3 py-2 border-b border-slate-800">
-                <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Active Account</div>
-                <div className="text-sm font-bold text-slate-100">{activeUser.displayName}</div>
-                <div className="text-xs text-amber-400 font-mono">@{activeUser.username}</div>
-              </div>
-
-              <div className="space-y-1">
-                <Link
-                  href={LumiUrlSchema.getUserProfileUrl(activeUser.username)}
-                  onClick={() => setIsDropdownOpen(false)}
-                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors"
-                >
-                  <span>👤</span> My Profile Page
-                </Link>
-                <Link
-                  href="/account"
-                  onClick={() => setIsDropdownOpen(false)}
-                  className="w-full text-left px-3 py-2 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors"
-                >
-                  <span>⚙️</span> Dashboard & App Settings
-                </Link>
-              </div>
-
-              <div className="pt-2 border-t border-slate-800 space-y-1">
-                <div className="px-3 py-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Switch Account</div>
-                {allUsers.map((u) => (
-                  <button
-                    key={u.username}
-                    onClick={() => handleUserSwitch(u.username)}
-                    className={`w-full text-left px-3 py-2 rounded-xl text-xs flex items-center justify-between transition-colors ${
-                      u.username === activeUser.username
-                        ? 'bg-amber-500/20 text-amber-400 font-bold border border-amber-500/30'
-                        : 'text-slate-300 hover:bg-slate-800'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <img src={u.avatarUrl} alt={u.displayName} className="w-5 h-5 rounded-full object-cover" />
-                      <span className="font-mono">@{u.username}</span>
-                    </div>
-                    {u.username === activeUser.username && <span className="text-xs text-amber-400">✓</span>}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
+          {/* Supabase Auth & User Dropdown */}
+          <UserMenu />
         </div>
       </div>
-    </div>
-  </header>
-);
+    </header>
+  );
 }

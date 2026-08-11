@@ -275,6 +275,64 @@ class AgentSessionStoreService {
     this.saveSession(fresh);
     return fresh;
   }
+
+  // --------------------------------------------------------
+  // Supabase Backend Integration Helpers
+  // --------------------------------------------------------
+  public async fetchSessionFromSupabase(sessionId: string): Promise<AgentSessionRecord | null> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return this.getOrCreateSession(sessionId);
+
+      const supabase = createClient();
+      const { data, error } = await (supabase as any)
+        .from('agent_sessions')
+        .select('*')
+        .eq('session_id', sessionId)
+        .maybeSingle();
+
+      if (error || !data) return this.getOrCreateSession(sessionId);
+
+      const row = data as any;
+      const record: AgentSessionRecord = {
+        sessionId: row.session_id,
+        createdAt: new Date(row.created_at).getTime(),
+        updatedAt: new Date(row.updated_at).getTime(),
+        phase: row.phase,
+        passNumber: row.pass_number,
+        buildSpec: row.buildspec,
+        messages: row.messages || [],
+        passSnapshots: row.pass_snapshots || {},
+      };
+
+      this.inMemorySessions.set(sessionId, record);
+      return record;
+    } catch {
+      return this.getOrCreateSession(sessionId);
+    }
+  }
+
+  public async syncSessionToSupabase(session: AgentSessionRecord, userId?: string): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any).from('agent_sessions').upsert({
+        session_id: session.sessionId,
+        user_id: userId || null,
+        phase: session.phase,
+        pass_number: session.passNumber,
+        buildspec: session.buildSpec as any,
+        messages: session.messages as any,
+        pass_snapshots: session.passSnapshots as any,
+      });
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
 }
 
 export const agentSessionStore = new AgentSessionStoreService();

@@ -50,6 +50,15 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
     }
   }, [initialPrompt, initialTemplate]);
 
+  // Sync session state to Supabase in background
+  useEffect(() => {
+    if (session) {
+      import('@/lib/buildspec/session-store').then(({ agentSessionStore }) => {
+        agentSessionStore.syncSessionToSupabase(session);
+      });
+    }
+  }, [session]);
+
   const handleVoiceTranscript = (spokenText: string) => {
     if (!spokenText.trim()) return;
     setCurrentPrompt(spokenText);

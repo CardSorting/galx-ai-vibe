@@ -22,7 +22,7 @@ export function CollaboratorsModal({ app, isOpen, onClose, onAppUpdated }: Colla
     (u) => u.username !== app.ownerUsername && !(app.collaborators || []).some((c) => c.username === u.username)
   );
 
-  const handleAddCollaborator = (e: React.FormEvent) => {
+  const handleAddCollaborator = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -31,6 +31,9 @@ export function CollaboratorsModal({ app, isOpen, onClose, onAppUpdated }: Colla
       return;
     }
 
+    if (app.appId) {
+      await userOwnershipService.addCollaboratorInSupabase(app.appId, selectedUser, selectedRole);
+    }
     const updated = userOwnershipService.addCollaborator(app.ownerUsername, app.appSlug, selectedUser, selectedRole);
     if (updated) {
       onAppUpdated(updated);
@@ -40,7 +43,10 @@ export function CollaboratorsModal({ app, isOpen, onClose, onAppUpdated }: Colla
     }
   };
 
-  const handleRemoveCollaborator = (username: string) => {
+  const handleRemoveCollaborator = async (username: string) => {
+    if (app.appId) {
+      await userOwnershipService.removeCollaboratorInSupabase(app.appId, username);
+    }
     const updated = userOwnershipService.removeCollaborator(app.ownerUsername, app.appSlug, username);
     if (updated) {
       onAppUpdated(updated);

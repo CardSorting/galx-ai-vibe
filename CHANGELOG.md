@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [2.9.0] - 2026-08-11
+
+### Added
+- **Enterprise Supabase 13-Table PostgreSQL Database Schema (`supabase/schema.sql`)**:
+  - Implemented production DDL migration defining 13 normalized tables (`profiles`, `apps`, `app_stars`, `app_collaborators`, `app_transfers`, `app_domains`, `app_passes`, `agent_sessions`, `user_discovery_selections`, `guided_spec_history`, `app_comments`, `app_deployments`, `user_activity_logs`).
+  - Added analytical SQL Views (`user_stats_view`, `trending_apps_view`).
+  - Added Row Level Security (RLS) policies enforcing multi-tenant isolation across all 13 tables.
+  - Added PL/pgSQL triggers (`handle_new_user`, `set_updated_at`) and atomic RPC functions (`increment_app_views`, `star_app`, `unstar_app`).
+- **Native Inline Supabase Auth Pages**:
+  - Created `/login` (dedicated Sign In page with email/password, GitHub OAuth, error HUD, redirect handling).
+  - Created `/signup` (dedicated Sign Up page with vanity `@username` preview and GitHub OAuth registration).
+  - Created `/auth/forgot-password` (password reset request page using Supabase `resetPasswordForEmail`).
+  - Created `/auth/reset-password` (password update page for reset link callbacks).
+  - Created `/auth/callback/route.ts` (server-side PKCE code exchange handler).
+- **Hybrid Local-First Fallback Architecture**:
+  - Added clean local fallback to memory and `localStorage` across all services (`user-ownership.ts`, `domain-mapping.ts`, `session-store.ts`, `card-sorting-engine.ts`, `auto-agency-engine.ts`) if Supabase environment variables are missing.
+- **Full Database Sync & Persistence Integration**:
+  - Integrated Supabase database queries into `/explore`, `/account`, `/u/[username]`, `/u/[username]/[appSlug]`, `/api/u/[username]/apps`, `UserActivityFeed.tsx`, `UserAppCard.tsx`, `CollaboratorsModal.tsx`, `TransferOwnershipModal.tsx`, and `VibecodingStudio.tsx`.
+- **Architectural Decision Record ADR-015**:
+  - Created `docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md`.
+
+---
+
 ## [2.8.0] - 2026-08-10
 
 ### Added
@@ -19,6 +42,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - **Built-in Spec Export / Import**: Added JSON export and import for `DynamicBuildSpec`.
 - **Documentation Suite Updates**: Added `docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md` and updated `docs/ARCHITECTURE.md` & `README.md`.
 
+---
+
 ## [2.1.0] - 2026-08-10
 
 ### Added
@@ -31,6 +56,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
   - Submitting a prompt on homepage (`/`) allocates a unique session ID and issues a clean `router.push('/studio/[sessionId]?prompt=...')`, preserving browser history, back/forward navigation, deep-linking, and shareability.
   - Wrapped homepage content in `<React.Suspense>` for static bailing compliance in Next.js 16 App Router.
 - **Global Navbar Action Button**: Added "+ Create App" button routing directly to `LumiUrlSchema.getCreateAppUrl()`.
+
+---
 
 ## [2.0.0] - 2026-08-10
 
@@ -54,31 +81,3 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 ### Changed
 - Standardized project branding on **galx.ai** across documentation (`README.md`, `ARCHITECTURE.md`), services (`domain-mapping.ts`), and headers.
 - Converted legacy `/v/[appId]` single-segment routes to issue automated 307 server redirects to `/u/alex_dev/[appId]`.
-
----
-
-## [1.4.0] - 2026-08-10
-
-### Added
-- **LUMI AI Co-Pilot Floating Messenger**: Added floating AI agent widget (`#5C24FF` to `#0057FF` signature gradient, Royal Blue user bubbles, and `LUMI is evolving...` animation wave).
-- **AST Code Diff Inspector Modal**: Added interactive AST code diff viewer displaying live SessionVfs additions (`+`) on Pass Evolution cards.
-- **Global Keyboard Hotkey (`[Cmd + K]`)**: Added `[Cmd + K]` global hotkey toggling and `[Esc]` modal closing.
-- **1-Tap Quick Action Suggestion Chips**: Added 1-tap quick action chips (`✨ Add Dark Mode`, `🔊 Synthesize SFX`, `📊 Add Leaderboard`) above the input capsule.
-- **Voice Sound Toggle & Draft Memory**: Added header mute button (`🔊 / 🔇`) and `localStorage` draft memory restoration.
-
-## [1.0.0] - 2026-08-10
-
-### Added
-- **Pure Voice Orb Stage (`VoiceOrbCanvas.tsx`)**: Zen 3D glowing voice orb interface with automatic speech recognition (`SpeechRecognition`) and Web Audio API waveforms.
-- **Word-by-Word Karaoke Highlight Stream (`VoiceKaraokeStream.tsx`)**: Luminous real-time speech text highlighting.
-- **Dynamic A/B Choice Cards Synthesizer (`auto-agency-engine.ts`)**: Real-time intent parsing that synthesizes bespoke Option A and Option B decision cards for any arbitrary prompt with ZERO hardcoded fallbacks.
-- **Infinite Pass Progression Engine (`pass-progression-engine.ts`)**: Pass counter, builder level XP calculator (`+250 XP` per pass), and automatic Pass $N+1$ proposal deck.
-- **Monolithic VFS API Route (`src/app/api/lumi/route.ts`)**: Sub-millisecond SessionVfs code compilation and AST mutation.
-- **Enterprise Documentation Suite**: Full architecture spec, comparison matrix, CONTRIBUTING guide, SECURITY policy, CODE_OF_CONDUCT, and AGENT_TOOL_REFERENCE.
-
----
-
-## [0.1.0] - 2026-08-09
-
-### Initial Release
-- Initial Next.js 16 bootstrap and basic Vibecoding studio components.

@@ -19,20 +19,26 @@ export default function UserAppPage() {
   const [app, setApp] = useState<AppOwnership | null>(null);
 
   useEffect(() => {
-    let loaded = userOwnershipService.getAppBySlug(username, appSlug);
+    async function loadAppData() {
+      let loaded = await userOwnershipService.fetchAppBySlugFromSupabase(username, appSlug);
 
-    // Fallback auto-creation for unseeded user apps
-    if (!loaded) {
-      const title = appSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-      loaded = userOwnershipService.createOwnedApp({
-        title,
-        ownerUsername: username,
-        description: `Custom ${title} created by @${username}`,
-      });
+      // Fallback auto-creation for unseeded user apps
+      if (!loaded) {
+        const title = appSlug.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+        loaded = userOwnershipService.createOwnedApp({
+          title,
+          ownerUsername: username,
+          description: `Custom ${title} created by @${username}`,
+        });
+      }
+
+      if (loaded?.appId) {
+        userOwnershipService.incrementAppViewsInSupabase(loaded.appId);
+      }
+      userOwnershipService.incrementAppViews(username, appSlug);
+      setApp(loaded);
     }
-
-    userOwnershipService.incrementAppViews(username, appSlug);
-    setApp(loaded);
+    loadAppData();
   }, [username, appSlug]);
 
   if (!app) {

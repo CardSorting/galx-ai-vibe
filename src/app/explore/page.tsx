@@ -15,10 +15,32 @@ export default function GalxExplorePage() {
   const availableTags = ['all', 'Canvas', 'Particles', 'Retro', 'Audio', 'Sequencer', 'WebGL', 'Shaders', 'Starter'];
 
   useEffect(() => {
-    setCreators(userOwnershipService.getAllUsers());
-    const tagFilter = selectedTag === 'all' ? undefined : selectedTag;
-    const results = userOwnershipService.searchApps(searchQuery, tagFilter);
-    setApps(results);
+    async function loadData() {
+      setCreators(userOwnershipService.getAllUsers());
+      
+      // Attempt Supabase database fetch if available
+      const remoteApps = await userOwnershipService.fetchAppsFromSupabase();
+      
+      const q = searchQuery.toLowerCase().trim();
+      const t = selectedTag === 'all' ? '' : selectedTag.toLowerCase().trim();
+
+      const filtered = remoteApps.filter((a) => {
+        if (a.visibility !== 'public') return false;
+        const matchesQuery =
+          !q ||
+          a.title.toLowerCase().includes(q) ||
+          a.description.toLowerCase().includes(q) ||
+          a.ownerUsername.toLowerCase().includes(q) ||
+          a.appSlug.toLowerCase().includes(q);
+
+        const matchesTag = !t || a.tags.some((tag) => tag.toLowerCase() === t);
+
+        return matchesQuery && matchesTag;
+      });
+
+      setApps(filtered);
+    }
+    loadData();
   }, [searchQuery, selectedTag]);
 
   return (

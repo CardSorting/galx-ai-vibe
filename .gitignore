@@ -1,6 +1,35 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# ====================================================================
+# GALX-AI PLATFORM GITIGNORE SPECIFICATION
+# Comprehensive pattern rules to prevent committing secrets, build
+# caches, local IDE configs, and environment keys.
+# ====================================================================
 
-# dependencies
+# 1. ENVIRONMENT VARIABLES & SECRETS
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env*.local
+*.env
+*.pem
+*.key
+*.cert
+*.crt
+
+# Always allow committing .env.example
+!.env.example
+
+# 2. NEXT.JS & BUILD ARTIFACTS
+/.next/
+/out/
+/build
+/dist
+/.turbo/
+*.tsbuildinfo
+next-env.d.ts
+
+# 3. NODE DEPENDENCIES & PACKAGE MANAGER LOGS
 /node_modules
 /.pnp
 .pnp.*
@@ -9,33 +38,44 @@
 !.yarn/plugins
 !.yarn/releases
 !.yarn/versions
-
-# testing
-/coverage
-
-# next.js
-/.next/
-/out/
-
-# production
-/build
-
-# misc
-.DS_Store
-*.pem
-
-# debug
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+.pnpm-store/
 
-# env files (can opt-in for committing if needed)
-.env*
+# 4. SUPABASE LOCAL STATE & CLI SECRETS
+.supabase/
+supabase/.temp/
+supabase/.branches/
 
-# vercel
-.vercel
+# 5. OS & LOCAL SYSTEM FILES
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+*.swp
+*.swo
+*.tmp
+*.bak
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# 6. IDE & EDITOR SETTINGS
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# 7. TESTING & COVERAGE ARTIFACTS
+/coverage
+/.nyc_output
+/playwright-report/
+/test-results/

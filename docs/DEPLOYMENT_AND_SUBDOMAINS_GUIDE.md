@@ -1,6 +1,6 @@
-# galx.ai — Custom Subdomain & Production Deployment Guide
+# galx.ai — Custom Subdomain, Supabase & Production Deployment Guide
 
-This guide details the network architecture, DNS configurations, edge middleware rewrites, and SSL provisioning required to deploy **galx.ai** applications with custom subdomains (`username.galx.ai`) and custom domains (`app.customdomain.com`).
+This guide details the network architecture, Supabase database migration steps, environment variable configuration, DNS setups, edge middleware rewrites, and SSL provisioning required to deploy **galx.ai** applications to production.
 
 ---
 
@@ -10,9 +10,34 @@ This guide details the network architecture, DNS configurations, edge middleware
 flowchart LR
     UserRequest["Incoming Request: alex.galx.ai"] --> DNS["Cloudflare / Vercel DNS Wildcard (*.galx.ai)"]
     DNS --> Edge["Next.js Edge Middleware (middleware.ts)"]
-    Edge --> HostCheck["Host Header Verification"]
+    Edge --> SupaSession["Supabase Session Refresh"]
+    SupaSession --> HostCheck["Host Header Verification"]
     HostCheck --> Rewrite["Rewrite to internal /u/alex_dev route"]
     Rewrite --> AppRouter["App Router Stage (/u/alex_dev)"]
+    AppRouter --> SupabaseDB["Supabase PostgreSQL (13 Tables)"]
+```
+
+---
+
+## 🗄️ Supabase Production Database Setup
+
+### 1. Execute SQL Migration Script
+Apply the DDL migration in [`supabase/schema.sql`](../supabase/schema.sql) using the Supabase SQL Editor:
+- Creates all 13 PostgreSQL tables (`profiles`, `apps`, `app_stars`, `app_collaborators`, `app_transfers`, `app_domains`, `app_passes`, `agent_sessions`, `user_discovery_selections`, `guided_spec_history`, `app_comments`, `app_deployments`, `user_activity_logs`).
+- Creates `user_stats_view` and `trending_apps_view` analytical SQL Views.
+- Applies Row Level Security (RLS) policies on every table.
+- Registers PL/pgSQL triggers (`handle_new_user`, `set_updated_at`) and atomic RPC functions (`increment_app_views`, `star_app`, `unstar_app`).
+
+### 2. Configure Production Environment Variables (`.env.local` / `.env.production`):
+```env
+# Production Domain Base
+NEXT_PUBLIC_APP_DOMAIN="galx.ai"
+NEXT_PUBLIC_APP_URL="https://galx.ai"
+
+# Supabase Production Project Credentials
+NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+SUPABASE_SERVICE_ROLE_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 ```
 
 ---
@@ -20,15 +45,15 @@ flowchart LR
 ## 🌐 DNS & Subdomain Setup
 
 ### 1. Wildcard DNS Record (`*.galx.ai`)
-To support automatic user subdomains (e.g. `alex.galx.ai`, `sara.galx.ai`), configure a wildcard CNAME/A record in your DNS provider (Cloudflare, AWS Route 53, or Vercel):
+To support automatic user subdomains (e.g. `alex.galx.ai`, `sara.galx.ai`), configure a wildcard CNAME/A record in your DNS provider:
 
 | Type | Name | Content / Target | TTL | Proxy Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **CNAME** | `*` | `cname.vercel-dns.com` (or server IP) | Auto | Proxied (Orange Cloud) |
+| **CNAME** | `*` | `cname.vercel-dns.com` | Auto | Proxied |
 | **A** | `@` | `76.76.21.21` | Auto | Proxied |
 
 ### 2. Edge Middleware Configuration (`middleware.ts`)
-The root Next.js middleware inspects `request.headers.get('host')`:
+Next.js middleware updates Supabase session cookies and inspects host headers:
 
 ```typescript
 // middleware.ts snippet
@@ -42,33 +67,15 @@ if (host.endsWith('.galx.ai') && !host.startsWith('www.')) {
 
 ---
 
-## 🔒 Custom Domain CNAME Verification (`DomainMappingService.ts`)
+## 🔒 Custom Domain Registry (`app_domains` Table)
 
-Users can map custom external domains (e.g. `myretrogame.com` or `app.alexchen.dev`) directly to their galx.ai applications.
+Users can map custom external domains (e.g. `app.alexchen.dev`) directly to their galx.ai applications.
 
-### CNAME Configuration for User Custom Domains:
+### CNAME Configuration:
 
 | Host / Subdomain | Type | Target |
 | :--- | :--- | :--- |
 | `app` | **CNAME** | `cname.galx.ai` |
 
-### API Verification Flow:
-1. User enters custom hostname in `/account` dashboard.
-2. `DomainMappingService.registerDomainMapping` generates a DNS verification token `galx-verification-token=...`.
-3. System checks TXT / CNAME resolution before activating the custom host mapping.
-
----
-
-## 🚀 Environment Variables Reference
-
-Create a `.env.production` file for production deployment:
-
-```env
-# Production Domain Base
-NEXT_PUBLIC_APP_DOMAIN="galx.ai"
-NEXT_PUBLIC_APP_URL="https://galx.ai"
-
-# Optional Cloudflare / Vercel API Credentials for Automated Subdomain SSL
-VERCEL_PROJECT_ID="prj_..."
-VERCEL_TEAM_ID="team_..."
-```
+### Database Persistence (`domain-mapping.ts`):
+Domain registrations and removals write directly to the `app_domains` Supabase table via `syncMappingToSupabase()` and `removeMappingFromSupabase()`.

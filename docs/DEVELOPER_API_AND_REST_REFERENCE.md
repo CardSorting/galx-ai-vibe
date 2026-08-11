@@ -1,16 +1,41 @@
 # galx.ai — Developer REST API & SDK Reference
 
-This document provides the complete API specification for developers, autonomous AI agents, and third-party applications integrating programmatically with **galx.ai**.
+This document provides the complete API specification for developers, autonomous AI agents, and third-party applications integrating programmatically with **galx.ai** and **Supabase Backend Services**.
 
 ---
 
-## 📌 Authentication & Headers
+## 📌 Authentication & Supabase Client Setup
 
-Standard requests to the public `galx.ai` APIs require standard HTTP headers:
+Standard requests to the public `galx.ai` REST endpoints use standard JSON headers:
 
 ```http
 Content-Type: application/json
 Accept: application/json
+```
+
+### Supabase SDK Imports
+
+#### Browser Client (`@/lib/supabase/client`):
+```typescript
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/client';
+
+if (isSupabaseConfigured()) {
+  const supabase = createClient();
+  const { data: profile } = await supabase.from('profiles').select('*').eq('username', 'alex_dev').single();
+}
+```
+
+#### Server Client (`@/lib/supabase/server`):
+```typescript
+import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+
+export async function GET() {
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const { data: apps } = await supabase.from('apps').select('*').eq('visibility', 'public');
+    return Response.json(apps);
+  }
+}
 ```
 
 ---
@@ -19,7 +44,7 @@ Accept: application/json
 
 ### 1. Fetch User Catalog & Profile (`GET /api/u/[username]/apps`)
 
-Returns public user profile statistics and published application catalogs.
+Returns public user profile statistics and published application catalogs directly from Supabase PostgreSQL tables when connected.
 
 #### Request Example:
 ```http
@@ -37,37 +62,42 @@ Host: galx.ai
     "displayName": "Alex Chen",
     "avatarUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb",
     "bio": "Creative technologist & generative canvas dev.",
-    "stats": {
-      "totalApps": 4,
-      "totalStars": 342,
-      "totalForks": 28,
-      "totalViews": 12450
-    },
-    "badges": ["PRO VIBECODER", "TOP CONTRIBUTOR"]
+    "badges": ["PRO VIBECODER"]
   },
   "totalApps": 1,
   "apps": [
     {
-      "appId": "app_retro_canvas",
-      "appSlug": "retro-canvas-game",
+      "id": "app_retro_canvas",
+      "app_slug": "retro-canvas-game",
       "title": "3D Retro Particle Stage",
       "description": "Interactive WebGL arcade experience with particle physics.",
-      "ownerUsername": "alex_dev",
+      "owner_username": "alex_dev",
       "visibility": "public",
-      "starsCount": 142,
-      "forksCount": 18,
-      "currentPassId": 4,
-      "createdAt": 1786361600000,
-      "tags": ["Canvas", "WebGL", "Audio"]
+      "stars_count": 142,
+      "forks_count": 18,
+      "current_pass_id": 4,
+      "created_at": "2026-08-10T12:00:00Z"
     }
   ],
+  "source": "supabase",
   "timestamp": 1786361600000
 }
 ```
 
 ---
 
-### 2. Dynamic OpenGraph Preview Image (`GET /api/og`)
+### 2. Native Auth Code Exchange Callback (`GET /auth/callback`)
+
+Handles server-side OAuth (GitHub) and magic link PKCE code exchanges.
+
+```http
+GET /auth/callback?code=pkce_code_12345 HTTP/1.1
+Host: galx.ai
+```
+
+---
+
+### 3. Dynamic OpenGraph Preview Image (`GET /api/og`)
 
 Generates on-the-fly SVG social media preview banners for X/Twitter, Slack, Discord, and LinkedIn link cards.
 
@@ -77,73 +107,42 @@ GET /api/og?username=alex_dev&slug=retro-canvas-game HTTP/1.1
 Host: galx.ai
 ```
 
-#### Response:
-- **Header**: `Content-Type: image/svg+xml`
-- **Cache**: `public, max-age=3600, s-maxage=86400`
-
 ---
 
-### 3. Monolithic VFS & Evolution Service (`POST /api/lumi`)
+## ⚡ TypeScript Client SDK Usage (`user-ownership.ts` & `session-store.ts`)
 
-Synthesizes application code and evolutionary A/B decision cards in memory.
-
-#### Request Example:
-```json
-{
-  "action": "build",
-  "prompt": "Build a dark audio visualizer with VU meters"
-}
-```
-
----
-
-## ⚡ TypeScript Client SDK Usage (`url-schema.ts` & `user-ownership.ts`)
-
-### 1. Canonical URL Schema Builders (`LumiUrlSchema`):
-
-```typescript
-import { LumiUrlSchema } from '@/lib/lumi/url-schema';
-
-// Homepage with pre-loaded prompt
-const homeUrl = LumiUrlSchema.getHomepageUrl({ prompt: 'Build an audio synth' });
-
-// Dedicated App Creation URL
-const createUrl = LumiUrlSchema.getCreateAppUrl({ prompt: 'Build an audio synth' });
-
-// Stateful Studio Session URL
-const studioUrl = LumiUrlSchema.getStudioSessionUrl('s_918237', { prompt: 'Build an audio synth' });
-
-// Canonical User App URL
-const userAppUrl = LumiUrlSchema.getUserAppUrl('alex_dev', 'retro-canvas-game');
-// -> '/u/alex_dev/retro-canvas-game'
-
-// Short Root Handle Vanity URL
-const shortAppUrl = LumiUrlSchema.getShortAppUrl('alex_dev', 'retro-canvas-game');
-// -> '/alex_dev/retro-canvas-game'
-
-// Vanity @ Handle URL
-const vanityAppUrl = LumiUrlSchema.getVanityAppUrl('alex_dev', 'retro-canvas-game');
-// -> '/@alex_dev/retro-canvas-game'
-
-// Parse any route pathname
-const params = LumiUrlSchema.parseLumiUrl('/u/alex_dev/retro-canvas-game/v/3');
-// -> { username: 'alex_dev', appSlug: 'retro-canvas-game', passId: 3, subRoute: 'pass' }
-```
-
-### 2. User Ownership Service (`user-ownership.ts`):
+### 1. Database User Profile & App Persistence:
 
 ```typescript
 import { userOwnershipService } from '@/lib/lumi/user-ownership';
 
-// Fetch profile
-const user = userOwnershipService.getUser('alex_dev');
+// Fetch profile from Supabase with local fallback
+const profile = await userOwnershipService.fetchUserProfileFromSupabase('alex_dev');
 
-// Search community creations
-const results = userOwnershipService.searchApps('canvas', 'WebGL');
+// Fetch public apps from Supabase
+const apps = await userOwnershipService.fetchAppsFromSupabase();
 
-// Fork application
-const forked = userOwnershipService.forkApp('alex_dev', 'retro-canvas-game', 'sara_vibes');
+// Sync newly created app to Supabase
+await userOwnershipService.syncAppToSupabase(newApp, authUserId);
 
-// Increment view analytics
-userOwnershipService.incrementAppViews('alex_dev', 'retro-canvas-game');
+// Atomic Star via PL/pgSQL RPC
+await userOwnershipService.starAppInSupabase(appId);
+
+// Atomic View Increment via PL/pgSQL RPC
+await userOwnershipService.incrementAppViewsInSupabase(appId);
+
+// Transfer Ownership in Supabase
+await userOwnershipService.transferAppInSupabase(appId, 'sara_vibes');
+```
+
+### 2. AI Agent Session Store Persistence (`session-store.ts`):
+
+```typescript
+import { agentSessionStore } from '@/lib/buildspec/session-store';
+
+// Sync session state & buildspec to Supabase agent_sessions table
+await agentSessionStore.syncSessionToSupabase(session);
+
+// Hydrate session from Supabase
+const session = await agentSessionStore.fetchSessionFromSupabase(sessionId);
 ```

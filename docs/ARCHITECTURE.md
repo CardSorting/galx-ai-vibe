@@ -1,7 +1,7 @@
 # System Architecture & Technical Specification — galx.ai
 
 ## Executive Summary
-This document details the complete end-to-end technical architecture for **galx.ai**, including **Pure Voice Studio** execution loops, **User Accounts & App Ownership Data Service**, **Dynamic URL Routing Schema**, **Middleware Handle & Subdomain Rewriter**, **Visual Provenance Trees**, and **Web Component Embed Engines**.
+This document details the complete end-to-end technical architecture for **galx.ai**, including **Pure Voice Studio** execution loops, **Supabase 13-Table PostgreSQL Backend**, **User Accounts & App Ownership Data Service**, **Dynamic URL Routing Schema**, **Middleware Handle & Subdomain Rewriter**, **Visual Provenance Trees**, and **Web Component Embed Engines**.
 
 ---
 
@@ -18,24 +18,25 @@ flowchart TD
 
     subgraph Edge Middleware & Routing
         Middleware["Next.js middleware.ts"]
+        SupaSession["Supabase SSR updateSession()"]
         Parser["LumiUrlSchema (Handle Normalizer & Validator)"]
-        LegacyRedirect["Legacy 307 Redirect: /v/[appId] -> /u/alex_dev/[appId]"]
     end
 
-    subgraph Application Router Pages
+    subgraph Native Auth & Pages
+        LoginPage["/login (Sign In Page)"]
+        SignupPage["/signup (Sign Up Page)"]
         ProfilePage["/u/[username] (User Profile Showcase)"]
         AppPage["/u/[username]/[appSlug] (Playable App Stage)"]
-        PassPage["/u/[username]/[appSlug]/v/[passId] (Pass Permalink)"]
-        AccountPage["/account (Account & App Ownership Dashboard)"]
-        ExplorePage["/explore (Global Community Discovery Hub)"]
-        EmbedRoute["/u/[username]/[appSlug]/embed (Full-Bleed Embed)"]
+        AccountPage["/account (Account Dashboard)"]
+        ExplorePage["/explore (Community Discovery Hub)"]
     end
 
-    subgraph Core Ownership & Execution Services
-        UserOwnership["UserOwnershipService (Profiles, Transfers, Forks, Stars, Visibility)"]
+    subgraph Core Ownership & Database Services
+        SupabaseDB["Supabase PostgreSQL (13-Table Enterprise Schema)"]
+        UserOwnership["UserOwnershipService (Profiles, Transfers, Forks, Stars, Passes)"]
         DomainMapping["DomainMappingService (CNAME & Subdomain Engine)"]
-        SessionVFS["SessionVfs / LumiService (In-Memory Monolithic VFS)"]
-        PassEngine["PassProgressionEngine (Infinite Build Loop)"]
+        SessionVFS["SessionVfs / LumiService (In-Memory VFS Engine)"]
+        AgentSessionStore["AgentSessionStore (BuildSpec Persistence)"]
     end
 
     subgraph Interactive Modals & Visualizers
@@ -47,8 +48,9 @@ flowchart TD
     end
 
     subgraph Public APIs
-        AppsAPI["GET /api/u/[username]/apps"]
+        AppsAPI["GET /api/u/[username]/apps (Queries Supabase DB)"]
         OgAPI["GET /api/og (SVG Social Card Synthesizer)"]
+        CallbackAPI["GET /auth/callback (PKCE Code Exchange)"]
     end
 
     Browser --> VanityURL
@@ -57,26 +59,18 @@ flowchart TD
 
     VanityURL --> Middleware
     SubdomainURL --> Middleware
-
-    Middleware --> Parser
+    Middleware --> SupaSession
+    SupaSession --> Parser
     Parser --> ProfilePage
     Parser --> AppPage
-    Parser --> PassPage
-
-    AppPage --> OwnershipHeader
-    OwnershipHeader --> LineageModal
-    OwnershipHeader --> CollabModal
-    OwnershipHeader --> EmbedModal
-    OwnershipHeader --> ToastEngine
 
     ProfilePage --> UserOwnership
     AppPage --> UserOwnership
     AccountPage --> UserOwnership
+    UserOwnership --> SupabaseDB
 
-    AppsAPI --> UserOwnership
-    OgAPI --> UserOwnership
-
-    EmbedWidget --> EmbedRoute
+    AppsAPI --> SupabaseDB
+    CallbackAPI --> SupabaseDB
 ```
 
 ---
@@ -85,62 +79,60 @@ flowchart TD
 
 ### 1. URL Routing & Handle Schema (`url-schema.ts`)
 - **Normalized Handles**: Converts raw user inputs into canonical lowercase handles (`@Alex_Dev` $\rightarrow$ `alex_dev`).
-- **Validation**: Enforces 3-30 character length rules, alphanumeric + underscore constraints, and checks against reserved route keywords (`api`, `studio`, `create`, `new`, `build`, `v`, `u`, `account`, `settings`, `admin`, `auth`, `explore`, `trending`, `dashboard`, `help`, `docs`, `static`, `widget`, `og`, `app`, `apps`).
-- **Path Generators (`LumiUrlSchema`)**:
-  - Homepage: `getHomepageUrl(options?)` $\rightarrow$ `/` or `/?prompt=...`
-  - App Creation: `getCreateAppUrl(options?)` $\rightarrow$ `/create` or `/create?prompt=...`
-  - Creation Alias: `/new`
-  - Studio Sessions: `getStudioSessionUrl(sessionId, options?)` $\rightarrow$ `/studio/[sessionId]?prompt=...`
-  - Profile: `getUserProfileUrl(username)` $\rightarrow$ `/u/[username]`
-  - Short Profile: `getShortUserUrl(username)` $\rightarrow$ `/[username]`
-  - Vanity Profile: `getVanityUserUrl(username)` $\rightarrow$ `/@username`
-  - App Stage: `getUserAppUrl(username, appSlug)` $\rightarrow$ `/u/[username]/[appSlug]`
-  - Short App Stage: `getShortAppUrl(username, appSlug)` $\rightarrow$ `/[username]/[appSlug]`
-  - Vanity App Stage: `getVanityAppUrl(username, appSlug)` $\rightarrow$ `/@username/[appSlug]`
-  - Pass Permalink: `getUserPassPermalink(username, appSlug, passId)` $\rightarrow$ `/u/[username]/[appSlug]/v/[passId]`
-  - Sub-routes: `/u/[username]/[appSlug]/[embed|diff|qr]`
-  - galx.ai Production Handles: `getGalxAppUrl(username, appSlug)` $\rightarrow$ `https://galx.ai/@username/[appSlug]`
+- **Validation**: Enforces 3-30 character length rules, alphanumeric + underscore constraints, and checks against reserved route keywords.
 
 ### 2. Edge Middleware & Subdomain Routing (`middleware.ts`)
-- Intercepts incoming `/[username]`, `/@username`, and `/@username/[appSlug]` vanity handles, transparently rewriting them to `/u/[username]` App Router paths while preserving the vanity URL in client address bars.
+- Runs `updateSession()` from `@/lib/supabase/middleware` to refresh auth tokens on every response header.
+- Intercepts incoming `/[username]`, `/@username`, and `/@username/[appSlug]` vanity handles, transparently rewriting them to `/u/[username]` App Router paths while preserving vanity URLs in client address bars.
 - Intercepts wildcard host subdomains (`username.galx.ai`).
-- Bypasses reserved system keywords (`create`, `new`, `studio`, `explore`, `account`, `api`, `static`).
-- Inspects host headers for `username.galx.ai` subdomains and rewrites them directly to `/u/[username]` routes.
 
-### 3. User Ownership & Data Service (`user-ownership.ts`)
-- **`UserProfile`**: Stores account ID, username handle, display name, avatar URL, bio, social links, stats (total apps, stars, forks, views), and verification badges (`PRO VIBECODER`, `OFFICIAL STUDIO`).
-- **`AppOwnership`**: Manages app ID, app slug, title, description, owner details, visibility scope (`public` | `private` | `unlisted`), `themeConfig` (accent color, glass opacity), `forkedFrom` parent attribution, `collaborators` co-creators list, and `transferHistory` audit logs.
-- **Operations**:
-  - `createOwnedApp(params)`
-  - `transferOwnership(appSlug, currentOwner, newOwner)`
-  - `forkApp(ownerUsername, appSlug, newOwner)`
-  - `toggleStarApp(ownerUsername, appSlug)`
-  - `addCollaborator` / `removeCollaborator`
-  - `getForkTree(ownerUsername, appSlug)`
-  - `incrementAppViews(ownerUsername, appSlug)`
-  - `getTrendingApps()` & `searchApps(query, tag)`
+### 3. Native Inline Supabase Auth Pages
+- **`/login`**: Native Sign In page with email/password authentication, GitHub OAuth, error HUD, and return redirect handling.
+- **`/signup`**: Native Sign Up page with vanity `@username` preview and GitHub OAuth registration.
+- **`/auth/forgot-password`**: Password reset request page utilizing Supabase `resetPasswordForEmail`.
+- **`/auth/reset-password`**: Password update page for users arriving from reset link email callbacks.
+- **`/auth/callback/route.ts`**: Server-side PKCE code exchange handler.
 
-### 4. Custom Subdomain & CNAME Engine (`domain-mapping.ts`)
-- `DomainMappingService`: Maps custom hostnames (e.g. `alex.galx.ai` or custom CNAMEs) to user handles and user applications with verification status.
+### 4. 13-Table Enterprise Supabase Database Schema (`supabase/schema.sql`)
+1. `profiles`: Primary user profile table tied to `auth.users(id)` with auto-profile trigger `handle_new_user()`.
+2. `apps`: Core application registry storing owner metadata, visibility controls, JSONB theme configs, fork lineage, and engagement metrics.
+3. `app_stars`: Relational table for user app stars/favorites with unique `(app_id, user_id)` constraint.
+4. `app_collaborators`: Multi-user access control table (`editor`, `viewer`, `admin`).
+5. `app_transfers`: Audit log for app ownership transfers.
+6. `app_domains`: Subdomain and custom domain mapping registry.
+7. `app_passes`: Pass progressions and buildspec snapshots.
+8. `agent_sessions`: LUMI AI Agent chat session state, messages, and pass snapshots.
+9. `user_discovery_selections`: Persistence table for Card Sorting Engine choice state and compiled prompts.
+10. `guided_spec_history`: Persistence table for Auto Agency Engine breadboard specs and living build briefs.
+11. `app_comments`: Social community discussion table for published apps.
+12. `app_deployments`: Deployment build logs and hosting status table.
+13. `user_activity_logs`: Activity audit feed table for user creations, forks, stars, and transfers.
 
-### 5. Web Component Embed Widget (`public/widget/galx-app.js`)
-- Standalone zero-dependency Web Component script defining custom HTML element `<galx-app username="..." slug="..." width="..." height="...">`.
-- Encapsulates dynamic shadow DOM style rules and responsive iframe embedding for third-party websites (portfolios, Notion, Webflow).
+### 5. Applied Database Migration & Integration Strategy
 
-### 6. Public REST & OpenGraph APIs
-- **`GET /api/u/[username]/apps`**: Serves structured JSON payload of user profile details and public app catalogs.
-- **`GET /api/og?username=...&slug=...`**: Generates dynamic SVG social preview cards for link sharing on X/Twitter, Slack, and Discord.
+#### A. Hybrid Local-First Fallback Architecture
+- Every service checks `isSupabaseConfigured()`.
+- If environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) are missing, the application cleanly falls back to local memory and `localStorage` without throwing runtime exceptions.
 
-### 7. Agent Session Store & Living BuildSpec Persistence (`session-store.ts`)
-- **`AgentSessionStoreService`**: Reactive PubSub session manager that bridges pre-build voice dialogue (`VoiceConversationAgent`) and post-build live stage (`PlayableAppStage` / `FloatingAgentBubbleWidget`).
-- **Storage Hydration Key**: `galx_session_v2_${sessionId}` in `localStorage`. Automatically hydrates living `DynamicBuildSpec`, dialogue transcript (`AgentSessionMessage[]`), current pass number, and studio phase upon page reload or navigation.
-- **Turn-by-Turn Inference**: Spoken or typed user inputs trigger `DynamicBuildSpecInferrer.inferFromUserTurn` to calculate updated brief readiness %, scope ledger evidence, open assumptions, and active capability extensions.
-- **Pass Versioning & Audit Diffs**: Stores immutable snapshots (`PassSnapshot`) at every compilation pass for pass rollbacks and AST diff auditing.
+#### B. Zero-Breaking-Change Progressive Enhancement
+- Preserved all existing synchronous method signatures (`getAppBySlug`, `getUser`, `getAppsByOwner`) for instant local rendering.
+- Added asynchronous Supabase database helpers (`fetchAppsFromSupabase`, `fetchUserProfileFromSupabase`, `syncAppToSupabase`, `syncSessionToSupabase`, `starAppInSupabase`) to update components asynchronously when database connectivity is enabled.
+
+#### C. PL/pgSQL Atomic Triggers & RPC Functions
+- Automated user profile instantiation on Auth signup via `handle_new_user()` trigger on `auth.users`.
+- Automated timestamp updates via `set_updated_at()` trigger across key tables.
+- Atomic SQL view counter increments via `increment_app_views(p_app_id)` RPC function.
+- Atomic star toggling and recalculation via `star_app(p_app_id)` and `unstar_app(p_app_id)` RPC functions.
+
+#### D. Row Level Security (RLS) & Server-Side Security
+- All 13 tables are protected with granular RLS policies.
+- Public read access for public/unlisted apps, user profiles, comments, and domain mappings.
+- Restricted write/update access enforcing `auth.uid() = owner_id` or `user_id = auth.uid()`.
 
 ---
 
 ## 🛡️ Mechanical Sympathy & Zero-GC Principles
 
 1. **Monomorphic TurboFan Shapes**: Key objects (`AppOwnership`, `UserProfile`, `Collaborator`, `TransferRecord`, `AgentSessionRecord`, `DynamicBuildSpec`) retain consistent property layouts to guarantee V8 inline cache optimizations.
-2. **Local Storage Synchronization**: User ownership states and agent session records persist seamlessly in `localStorage` with fallback in-memory state.
+2. **Local Storage & Database Synchronization**: User ownership states and agent session records persist seamlessly in Supabase with fallback to `localStorage`.
 3. **Sub-Millisecond VFS Snapshot Compilation**: Virtual File System mutations execute in under $0.41\text{ ms}$ with $O(1)$ snapshot rewind latency ($0.04\text{ ms}$).

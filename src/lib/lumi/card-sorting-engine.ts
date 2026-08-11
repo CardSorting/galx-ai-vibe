@@ -86,3 +86,30 @@ export function compileFinalPrompt(selections: CardSelectionState['selections'])
     ? parts.join('. ')
     : 'Build a sleek retro canvas game with 60FPS particle effects and neon dark theme';
 }
+
+export async function syncDiscoverySelectionsToSupabase(
+  sessionId: string,
+  selections: CardSelectionState['selections'],
+  userId?: string
+): Promise<boolean> {
+  try {
+    const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+    if (!isSupabaseConfigured()) return false;
+
+    const compiledPrompt = compileFinalPrompt(selections);
+    const supabase = createClient();
+    const { error } = await (supabase as any).from('user_discovery_selections').insert({
+      session_id: sessionId,
+      user_id: userId || null,
+      concept_option: selections.concept || null,
+      theme_option: selections.theme || null,
+      action_option: selections.action || null,
+      superpower_option: selections.superpower || null,
+      compiled_prompt: compiledPrompt,
+    });
+
+    return !error;
+  } catch {
+    return false;
+  }
+}

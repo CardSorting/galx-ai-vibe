@@ -97,6 +97,74 @@ class DomainMappingService {
     const handle = LumiUrlSchema.normalizeUsername(username);
     return Array.from(this.domainsMap.values()).filter((d) => d.targetUsername === handle);
   }
+
+  // --------------------------------------------------------
+  // Supabase Backend Integration Helpers
+  // --------------------------------------------------------
+  public async fetchMappingFromSupabase(hostname: string): Promise<DomainMapping | null> {
+    const cleanHost = hostname.toLowerCase().split(':')[0];
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return this.getMapping(cleanHost);
+
+      const supabase = createClient();
+      const { data, error } = await (supabase as any)
+        .from('app_domains')
+        .select('*')
+        .eq('hostname', cleanHost)
+        .maybeSingle();
+
+      if (error || !data) return this.getMapping(cleanHost);
+
+      const row = data as any;
+      return {
+        hostname: row.hostname,
+        targetUsername: row.target_username,
+        targetAppSlug: row.target_app_slug || undefined,
+        isVerified: row.is_verified,
+        createdAt: new Date(row.created_at).getTime(),
+      };
+    } catch {
+      return this.getMapping(cleanHost);
+    }
+  }
+
+  public async syncMappingToSupabase(mapping: DomainMapping): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any).from('app_domains').upsert({
+        hostname: mapping.hostname.toLowerCase(),
+        target_username: mapping.targetUsername,
+        target_app_slug: mapping.targetAppSlug || null,
+        is_verified: mapping.isVerified,
+      });
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async removeMappingFromSupabase(hostname: string): Promise<boolean> {
+    const cleanHost = hostname.toLowerCase().split(':')[0];
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any)
+        .from('app_domains')
+        .delete()
+        .eq('hostname', cleanHost);
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
 }
 
 export const domainMappingService = new DomainMappingService();

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { updateSession } from '@/lib/supabase/middleware';
 
 const RESERVED_HANDLES = new Set([
   'api',
@@ -27,7 +28,10 @@ const RESERVED_HANDLES = new Set([
   'apps',
 ]);
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
+  // First, update and refresh Supabase auth session cookies
+  const sessionResponse = await updateSession(request);
+
   const url = request.nextUrl.clone();
   const pathname = url.pathname;
   const host = request.headers.get('host') || '';
@@ -38,7 +42,9 @@ export function middleware(request: NextRequest) {
     if (subdomain && subdomain !== 'galx' && !RESERVED_HANDLES.has(subdomain.toLowerCase())) {
       const rest = pathname.startsWith('/') ? pathname.substring(1) : pathname;
       url.pathname = rest ? `/u/${subdomain}/${rest}` : `/u/${subdomain}`;
-      return NextResponse.rewrite(url);
+      const res = NextResponse.rewrite(url);
+      sessionResponse.headers.forEach((val, key) => res.headers.set(key, val));
+      return res;
     }
   }
 
@@ -55,7 +61,9 @@ export function middleware(request: NextRequest) {
       const targetPath = rest ? `/u/${username}/${rest}` : `/u/${username}`;
       url.pathname = targetPath;
 
-      return NextResponse.rewrite(url);
+      const res = NextResponse.rewrite(url);
+      sessionResponse.headers.forEach((val, key) => res.headers.set(key, val));
+      return res;
     }
   }
 
@@ -75,11 +83,13 @@ export function middleware(request: NextRequest) {
       const targetPath = rest ? `/u/${username}/${rest}` : `/u/${username}`;
       url.pathname = targetPath;
 
-      return NextResponse.rewrite(url);
+      const res = NextResponse.rewrite(url);
+      sessionResponse.headers.forEach((val, key) => res.headers.set(key, val));
+      return res;
     }
   }
 
-  return NextResponse.next();
+  return sessionResponse;
 }
 
 export const config = {

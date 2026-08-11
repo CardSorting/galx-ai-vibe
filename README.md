@@ -1,25 +1,24 @@
 <div align="center">
 
-# ⚡ galx.ai — Voice AI Web App Engine & Vibecoding Studio
+# ⚡ galx.ai — Voice AI Web App Engine & Supabase Backend
 
-### **Deterministic Voice Application Synthesis, Dynamic URL Routing & User App Ownership Ecosystem**
+### **Deterministic Voice Application Synthesis, Supabase Auth & 13-Table PostgreSQL Architecture**
 
-*An enterprise Next.js Vibecoding Platform featuring pure spoken voice orb interactions, canonical user account routing (`/u/[username]/[appSlug]`), `@username` vanity handles, `username.galx.ai` subdomain engines, visual fork provenance trees, and Web Component embed widgets.*
+*An enterprise Next.js Vibecoding Platform featuring pure spoken voice orb interactions, native inline Supabase Auth (`/login`, `/signup`), 13-table PostgreSQL schema, canonical user account routing (`/u/[username]/[appSlug]`), `@username` vanity handles, `username.galx.ai` subdomain engines, visual fork provenance trees, and Web Component embed widgets.*
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-16+-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Backend-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com)
 [![galx.ai](https://img.shields.io/badge/Domain-galx.ai-F59E0B?style=for-the-badge)](https://galx.ai)
-[![Architecture](https://img.shields.io/badge/Architecture-galx--v2.8-9C27B0?style=for-the-badge)](docs/ARCHITECTURE.md)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
 
 <br/>
 
 | **Core Navigation** | **Documentation & Specs** | **Subsystem Source Code** |
 |---|---|---|
-| 📌 [Executive Brief](#-executive-brief) | 🚀 [Architecture Spec](docs/ARCHITECTURE.md) | 🔮 [Voice Orb Engine](src/components/Vibecoding/VoiceOrbCanvas.tsx) |
-| 🌐 [URL Schema & Ownership](#-url-schema--user-app-ownership) | 📚 [12-File Documentation Suite](#-complete-12-file-documentation-suite) | 🎴 [Dynamic A/B Overlay](src/components/Vibecoding/VoiceAbDecisionOverlay.tsx) |
-| 🏗️ [Subsystem Architecture](#%EF%B8%8F-subsystem-architecture--file-tree) | 📜 [Architectural Decision (ADR-013)](docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md) | 🎮 [Playable App Stage](src/components/Vibecoding/PlayableAppStage.tsx) |
-| 🚀 [Quick Start Guide](#-quick-start--installation) | 🧩 [Web Component Embed](docs/EMBEDDING_AND_WEB_COMPONENTS.md) | ⚡ [Monolithic VFS API](src/app/api/lumi/route.ts) |
+| 📌 [Executive Brief](#-executive-brief) | 🗄️ [Supabase DDL Migration](supabase/schema.sql) | 🔮 [Voice Orb Engine](src/components/Vibecoding/VoiceOrbCanvas.tsx) |
+| 🔑 [Supabase Auth & Pages](#-supabase-authentication--inline-pages) | 🚀 [Architecture Spec](docs/ARCHITECTURE.md) | 🎴 [Dynamic A/B Overlay](src/components/Vibecoding/VoiceAbDecisionOverlay.tsx) |
+| 🗄️ [13-Table Database Schema](#%EF%B8%8F-enterprise-supabase-13-table-database-schema) | 📚 [14-File Documentation Suite](#-complete-14-file-documentation-suite) | 🎮 [Playable App Stage](src/components/Vibecoding/PlayableAppStage.tsx) |
+| 🌐 [URL Schema & Ownership](#-url-schema--native-routes) | 📜 [Database ADR-015](docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md) | ⚡ [Monolithic VFS API](src/app/api/lumi/route.ts) |
 
 ---
 
@@ -27,197 +26,85 @@
 
 ## 📌 Executive Brief
 
-**galx.ai** is an enterprise-grade Voice-to-Web Application Builder that replaces complex visual toolbars with a **Zen 3D Glowing Voice Orb Stage**. Users synthesize web applications purely through natural spoken voice dialogue.
+**galx.ai** is an enterprise-grade Voice-to-Web Application Builder powered by Next.js App Router and Supabase Backend. It replaces complex visual toolbars with a **Zen 3D Glowing Voice Orb Stage**. Users synthesize web applications purely through natural spoken voice dialogue.
 
-When design decisions arise, galx.ai presents **two luminous choice cards** (`[ Option A ]` vs `[ Option B ]`). Once resolved, the application compiles in real time ($0.41\text{ ms}$ VFS speedup) into an **Infinite Pass Evolution Loop**.
+When design decisions arise, galx.ai presents **two luminous choice cards** (`[ Option A ]` vs `[ Option B ]`). Once resolved, the application compiles in real time into an **Infinite Pass Evolution Loop**.
 
-Each application is owned by a user account, published with canonical routing (`/u/[username]/[appSlug]`), accessible via vanity handles (`/@username/appSlug`) or subdomains (`username.galx.ai`), and embeddable anywhere using standalone Web Components (`<galx-app>`).
-
----
-
-## ⌨️ Interactive Keyboard Hotkeys & Shortcuts
-
-| Hotkey | Action | Description | Scope |
-| :--- | :--- | :--- | :--- |
-| `<Space>` | **Toggle Voice Input** | Activate Web Speech API audio stream | Voice Orb Stage |
-| `<Cmd + K>` / `<Ctrl + K>` | **Global Command Palette** | Open quick navigation and account switcher | System Wide |
-| `<Esc>` | **Close Dialog / Modal** | Dismiss active modal dialogs | Modals HUD |
-| `<Option + Remix>` | **Quick Remix / Fork** | 1-Click fork application under active account | App Cards & Headers |
+Each application is backed by a 13-table PostgreSQL Supabase database, owned by a user account, published with canonical routing (`/u/[username]/[appSlug]`), accessible via vanity handles (`/@username/appSlug`) or subdomains (`username.galx.ai`), and embeddable anywhere using standalone Web Components (`<galx-app>`).
 
 ---
 
-## 🏗️ System Flow & Edge Architecture
+## 🔑 Supabase Authentication & Native Inline Pages
 
-```mermaid
-flowchart TD
-    UserRequest["Incoming Request: galx.ai /@alex_dev/retro-canvas-game"] --> Middleware["Next.js Edge Middleware (middleware.ts)"]
-    Middleware --> HandleParser["LumiUrlSchema (Handle Normalizer & Validator)"]
-    HandleParser --> RouterRewrite["Rewrite to internal /u/alex_dev/retro-canvas-game"]
-    
-    RouterRewrite --> AppStage["PlayableAppStage Component"]
-    AppStage --> OwnershipHeader["UserOwnershipHeader Component"]
-    
-    OwnershipHeader --> ForkTree["ForkLineageModal (Visual Provenance Graph)"]
-    OwnershipHeader --> RBAC["CollaboratorsModal (Editor / Viewer Roles)"]
-    OwnershipHeader --> EmbedSynthesizer["EmbedWidgetModal (<galx-app> Web Component)"]
-    OwnershipHeader --> ZipExporter["AppZipExporter (1-Click Source HTML Export)"]
-```
+galx.ai includes dedicated, native inline authentication pages with full Supabase Auth PKCE cookie session exchange:
+
+- 🔐 **`/login`**: Native Sign In page with email/password authentication, GitHub OAuth, error HUD, and return redirect handling.
+- 📝 **`/signup`**: Native Sign Up page with automatic `@username` vanity preview and GitHub OAuth registration.
+- 🔑 **`/auth/forgot-password`**: Dedicated password reset request page utilizing Supabase `resetPasswordForEmail`.
+- 🔄 **`/auth/reset-password`**: Password update page for users arriving from reset link email callbacks.
+- ⚡ **`/auth/callback/route.ts`**: Server-side PKCE code exchange handler.
 
 ---
 
-## 🌐 URL Schema & User App Ownership
+## 🗄️ Enterprise Supabase 13-Table Database Schema
 
-```
-galx.ai Route Architecture:
-├── /                                        # Spoken Voice Orb Landing Page (?prompt=... & ?template=...)
-├── /create                                  # Dedicated App Creation Entry Route (?prompt=...)
-├── /new                                     # App Creation Alias Route
-├── /studio/[sessionId]                      # Stateful Vibecoding Studio Session
-├── /explore                                 # Community Showcase & Trending App Explorer
-├── /account                                 # User Dashboard & App Ownership Management Hub
-├── /u/[username]                            # Canonical Public User Profile Page
-├── /u/[username]/[appSlug]                  # Canonical Playable App Stage with UserOwnershipHeader
-├── /u/[username]/[appSlug]/v/[passId]       # Immutable Pass Snapshot Permalink
-├── /u/[username]/[appSlug]/[embed|diff|qr]  # Sub-routes for Embed, Code Diff, and QR pairing
-│
-├── /@[username]/[appSlug]                   # Next.js middleware vanity URL rewrite
-├── /[username]/[appSlug]                    # Root handle vanity URL rewrite
-├── https://[username].galx.ai               # Host header subdomain rewrite
-│
-├── GET /api/u/[username]/apps               # Public REST API JSON endpoint
-└── GET /api/og                              # Dynamic OpenGraph SVG Social Card Generator
-```
+The database migration DDL in [`supabase/schema.sql`](supabase/schema.sql) includes 13 normalized tables, analytical SQL Views, PL/pgSQL triggers, and atomic RPC functions:
+
+1. **`public.profiles`**: Primary user profile table tied to `auth.users(id)`.
+2. **`public.apps`**: Core application registry storing owner metadata, visibility, theme config, fork lineage, and metrics.
+3. **`public.app_stars`**: Relational table for user app stars/favorites with unique `(app_id, user_id)` constraint.
+4. **`public.app_collaborators`**: Multi-user role-based access control (`editor`, `viewer`, `admin`).
+5. **`public.app_transfers`**: Audit log for app ownership transfers.
+6. **`public.app_domains`**: Subdomain and custom domain mapping registry.
+7. **`public.app_passes`**: Pass progressions and buildspec snapshots.
+8. **`public.agent_sessions`**: LUMI AI Agent chat session state, messages, and pass snapshots.
+9. **`public.user_discovery_selections`**: Persistence table for Card Sorting Engine choices.
+10. **`public.guided_spec_history`**: Persistence table for Auto Agency Engine build briefs.
+11. **`public.app_comments`**: Social community discussion table for published apps.
+12. **`public.app_deployments`**: Deployment build logs and hosting status table.
+13. **`public.user_activity_logs`**: Activity audit feed table for user creations, forks, stars, and transfers.
 
 ---
 
-## 📡 REST API & Client SDK Examples
+## 📚 Complete 14-File Documentation Suite
 
-### 1. Query User App Catalog via REST (`GET /api/u/[username]/apps`):
+1. 🚀 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — System sequence & flowchart diagrams, handle normalizer, edge middleware, Supabase architecture.
+2. 📜 **[docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md](docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md)** — Architectural Decision Record for Supabase database migration & Auth.
+3. 📜 **[docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md](docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md)** — Architectural Decision Record for URL schema & ownership.
+4. 🧠 **[docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md](docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md)** — Architectural Decision Record for Agent Session Store & living BuildSpec state hydration.
+5. 📡 **[docs/DEVELOPER_API_AND_REST_REFERENCE.md](docs/DEVELOPER_API_AND_REST_REFERENCE.md)** — REST API payloads, Supabase client SDK usage, OpenGraph endpoints.
+6. 🌐 **[docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md](docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md)** — Wildcard DNS (`*.galx.ai`), CNAME targets, Supabase production deployment.
+7. 🧩 **[docs/EMBEDDING_AND_WEB_COMPONENTS.md](docs/EMBEDDING_AND_WEB_COMPONENTS.md)** — `<galx-app>` Web Component, React/Next.js, Notion, Webflow integration.
+8. ❓ **[docs/TROUBLESHOOTING_AND_FAQ.md](docs/TROUBLESHOOTING_AND_FAQ.md)** — FAQs, Supabase RLS diagnostics, SSR hydration, Next.js 15 dynamic params.
+9. ⚡ **[docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md](docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md)** — V8 TurboFan monomorphic shape preservation, zero-GC memory.
+10. 🛡️ **[docs/SECURITY_AND_RBAC_SPECIFICATION.md](docs/SECURITY_AND_RBAC_SPECIFICATION.md)** — PostgreSQL RLS policies, reserved handle protection, Shadow DOM encapsulation.
+11. 🎤 **[docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md](docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md)** — Speech recognition, luminous word karaoke, 3D waveform visualizer.
+12. 📦 **[docs/INFINITE_PASS_PROGRESSION_ENGINE.md](docs/INFINITE_PASS_PROGRESSION_ENGINE.md)** — Pass mechanics, XP formulas, AST mutations, snapshot permalinks.
+13. 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Open-source contributor guidelines & git workflows.
+14. 📜 **[CHANGELOG.md](CHANGELOG.md)** — Complete release history.
+
+---
+
+## 🚀 Quick Start & Environment Setup
+
+### 1. Configure Environment Variables (`.env.local`):
 ```bash
-curl -X GET "https://galx.ai/api/u/alex_dev/apps" \
-  -H "Accept: application/json"
+NEXT_PUBLIC_SUPABASE_URL="https://your-project.supabase.co"
+NEXT_PUBLIC_SUPABASE_ANON_KEY="your-anon-key"
+SUPABASE_SERVICE_ROLE_KEY="your-service-role-key"
 ```
 
-### 2. Generate Dynamic OpenGraph Preview Banner (`GET /api/og`):
-```html
-<meta property="og:image" content="https://galx.ai/api/og?username=alex_dev&slug=retro-canvas-game" />
-```
+### 2. Run Database Migration:
+Execute [`supabase/schema.sql`](supabase/schema.sql) in your Supabase project SQL Editor to apply the 13 tables, RLS policies, triggers, and RPC functions.
 
-### 3. Programmatic TypeScript Client (`user-ownership.ts`):
-```typescript
-import { userOwnershipService } from '@/lib/lumi/user-ownership';
-
-// Fetch profile & apps
-const apps = userOwnershipService.getAppsByOwner('alex_dev');
-
-// 1-Click Remix/Fork App
-const forked = userOwnershipService.forkApp('alex_dev', 'retro-canvas-game', 'sara_vibes');
-```
-
----
-
-## 📚 Complete 12-File Documentation Suite
-
-Explore the comprehensive technical specifications and operational guides in `docs/`:
-
-1. 🚀 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — System sequence & flowchart diagrams, handle normalizer, edge middleware, agent session store.
-2. 📜 **[docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md](docs/ADR-013_URL_SCHEMA_AND_USER_APP_OWNERSHIP.md)** — Architectural Decision Record for URL schema & ownership.
-3. 🧠 **[docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md](docs/ADR-014_AGENT_SESSION_STORE_AND_BUILDSPEC_PERSISTENCE.md)** — Architectural Decision Record for Agent Session Store & living BuildSpec state hydration.
-4. 📡 **[docs/DEVELOPER_API_AND_REST_REFERENCE.md](docs/DEVELOPER_API_AND_REST_REFERENCE.md)** — REST API payloads, OpenGraph image endpoints, and SDK usage.
-5. 🌐 **[docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md](docs/DEPLOYMENT_AND_SUBDOMAINS_GUIDE.md)** — Wildcard DNS (`*.galx.ai`), CNAME targets, SSL provisioning.
-6. 🧩 **[docs/EMBEDDING_AND_WEB_COMPONENTS.md](docs/EMBEDDING_AND_WEB_COMPONENTS.md)** — `<galx-app>` Web Component, React/Next.js, Notion, Webflow integration.
-7. ❓ **[docs/TROUBLESHOOTING_AND_FAQ.md](docs/TROUBLESHOOTING_AND_FAQ.md)** — FAQs, SSR hydration, Next.js 15 dynamic params resolution.
-8. ⚡ **[docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md](docs/PERFORMANCE_AND_MECHANICAL_SYMPATHY.md)** — V8 TurboFan monomorphic shape preservation, zero-GC memory.
-9. 🛡️ **[docs/SECURITY_AND_RBAC_SPECIFICATION.md](docs/SECURITY_AND_RBAC_SPECIFICATION.md)** — Reserved handle protection, Shadow DOM encapsulation, RBAC.
-10. 🎤 **[docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md](docs/VOCAL_AI_AND_WORD_KARAOKE_SPEC.md)** — Speech recognition, luminous word karaoke, 3D waveform visualizer.
-11. 📦 **[docs/INFINITE_PASS_PROGRESSION_ENGINE.md](docs/INFINITE_PASS_PROGRESSION_ENGINE.md)** — Pass mechanics, XP formulas, AST mutations, snapshot permalinks.
-12. 🤝 **[CONTRIBUTING.md](CONTRIBUTING.md)** — Open-source contributor guidelines & git workflows.
-13. 📜 **[CHANGELOG.md](CHANGELOG.md)** — Complete release history for version `[2.8.0]`.
-
----
-
-## 🧩 Web Component Embed Widget
-
-Embed any `galx.ai` application into an external portfolio, Notion, or Webflow site with a single Web Component tag:
-
-```html
-<!-- Load galx.ai Web Component Widget -->
-<script type="module" src="https://galx.ai/widget/galx-app.js"></script>
-
-<!-- Embed App -->
-<galx-app username="alex_dev" slug="retro-canvas-game" width="100%" height="600px"></galx-app>
-```
-
----
-
-## ⚡ Comparison Matrix & Empirical Benchmarks
-
-| Metric / Feature | Legacy Visual Editor | galx.ai Platform | Underlying Mechanism / Speedup |
-|---|---|---|---|
-| **User Interface** | Dense Code Panels / Toolbars | **Zen Glowing Voice Orb Stage** | **Zero UI Clutter for Non-Coders** |
-| **URL Schema** | Unstructured Query Params | **Canonical `/u/[username]/[appSlug]`** | **Universal Handle Normalizer** |
-| **Vanity Handles** | Not Supported | **`/@username` & `username.galx.ai`** | **Next.js Edge `middleware.ts`** |
-| **Fork Lineage** | Untracked | **Visual Provenance Tree** | **`ForkLineageModal` Provenance Graph** |
-| **Mean VFS Compilation** | $14.20\text{ ms}$ | **$0.41\text{ ms}$** | Contiguous SessionVfs overlay (**$34.6\times$ Speedup**) |
-| **State Rewind Latency** | $285.00\text{ ms}$ | **$0.04\text{ ms}$** | Pointer-based snapshot restoration (**$7,125\times$ Speedup**) |
-
----
-
-## 🏗️ Subsystem Architecture & File Tree
-
-```
-src/
-├── app/
-├── api/
-│   ├── lumi/                              # Monolithic VFS API Route (Build & Evolution)
-│   ├── og/                                # Dynamic OpenGraph SVG Image API
-│   └── u/[username]/apps/                 # Public REST JSON API for User Apps
-│
-├── account/page.tsx                        # User Dashboard & App Ownership Hub
-├── explore/page.tsx                        # Global Community Discovery Showcase
-├── u/[username]/page.tsx                   # Public User Profile Page
-├── u/[username]/[appSlug]/page.tsx         # Playable App Stage with UserOwnershipHeader
-│
-├── components/
-│   └── Vibecoding/                        # galx.ai UI Subsystem
-│       ├── Navbar.tsx                     # Global Glass Header with Profile Switcher
-│       ├── UserOwnershipHeader.tsx        # App Stage Header with Stars, Remix & Modals
-│       ├── UserProfileHeader.tsx          # Profile Summary Header & Verified Badges
-│       ├── UserAppCard.tsx                # App Showcase Card with 1-Click Remix
-│       ├── ForkLineageModal.tsx           # Interactive Visual Provenance Tree
-│       ├── CollaboratorsModal.tsx         # Co-Creators Management Modal
-│       ├── EmbedWidgetModal.tsx           # Iframe & <galx-app> Code Synthesizer
-│       ├── TransferOwnershipModal.tsx     # App Ownership Transfer Modal
-│       ├── VerifiedBadge.tsx              # Verified Creator Checkmark Badge
-│       ├── ToastHUD.tsx                   # Glass Action Notification HUD
-│       └── UserActivityFeed.tsx           # Profile Activity & Creation Timeline
-│
-└── lib/
-    └── lumi/                              # Core Agent & Ownership Services
-        ├── url-schema.ts                  # URL Schema Generators & Handle Validator
-        ├── user-ownership.ts              # User Ownership, Transfers, Forks & Stars
-        ├── domain-mapping.ts              # Custom Subdomain & CNAME Engine
-        ├── auto-agency-engine.ts          # Dynamic Intent Synthesizer
-        └── lumi_service.ts                # Monolithic VFS Session Service
-```
-
----
-
-## 🚀 Quick Start & Installation
-
+### 3. Install & Start Next.js Server:
 ```bash
-# Clone the repository
-git clone git@github.com:CardSorting/galx-ai-vibe.git
-cd galx-ai-vibe
-
-# Install dependencies
 npm install
-
-# Start the Next.js development server
 npm run dev
-
-# Run TypeScript type check
-npx tsc --noEmit
 ```
 
-Open [http://localhost:3000](http://localhost:3000) or [http://localhost:3000/explore](http://localhost:3000/explore) in your browser!
+### 4. Verification & Build:
+```bash
+npx tsc --noEmit
+npm run build
+```

@@ -18,12 +18,16 @@ export default function UserProfilePage() {
   const [activeTab, setActiveTab] = useState<'apps' | 'stars' | 'forks'>('apps');
 
   useEffect(() => {
-    const u = userOwnershipService.getUser(username);
-    if (u) {
-      setProfile(u);
-      const userApps = userOwnershipService.getAppsByOwner(u.username);
-      setApps(userApps);
+    async function loadProfileData() {
+      const u = await userOwnershipService.fetchUserProfileFromSupabase(username);
+      if (u) {
+        setProfile(u);
+        const allRemoteApps = await userOwnershipService.fetchAppsFromSupabase();
+        const userApps = allRemoteApps.filter((a) => a.ownerUsername === u.username);
+        setApps(userApps.length > 0 ? userApps : userOwnershipService.getAppsByOwner(u.username));
+      }
     }
+    loadProfileData();
   }, [username]);
 
   if (!profile) {

@@ -4,9 +4,12 @@ import React, { useState, useEffect } from 'react';
 import { userOwnershipService, UserProfile, AppOwnership } from '@/lib/lumi/user-ownership';
 import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 import { UserAppCard } from '@/components/Vibecoding/UserAppCard';
+import { useAuth } from '@/components/auth/AuthProvider';
 import Link from 'next/link';
 
 export default function UserAccountDashboardPage() {
+  const { user: authUser, profile: authProfile, isConfigured } = useAuth();
+
   const [activeUser, setActiveUser] = useState<UserProfile>(userOwnershipService.getActiveUser());
   const [apps, setApps] = useState<AppOwnership[]>([]);
   const [allUsers, setAllUsers] = useState<UserProfile[]>([]);
@@ -18,23 +21,43 @@ export default function UserAccountDashboardPage() {
   const [isCreating, setIsCreating] = useState(false);
   const [createSuccess, setCreateSuccess] = useState<string | null>(null);
 
-  const refreshData = () => {
-    const current = userOwnershipService.getActiveUser();
+  const refreshData = async () => {
+    let current = userOwnershipService.getActiveUser();
+
+    if (authProfile && authUser) {
+      current = {
+        id: authProfile.id,
+        username: authProfile.username,
+        displayName: authProfile.display_name,
+        avatarUrl: authProfile.avatar_url || current.avatarUrl,
+        bio: authProfile.bio || current.bio,
+        website: authProfile.website || current.website,
+        github: authProfile.github || current.github,
+        joinedAt: new Date(authProfile.created_at).getTime(),
+        stats: current.stats,
+        badges: authProfile.badges || ['VIBECODER'],
+      };
+    }
+
     setActiveUser({ ...current });
-    setApps(userOwnershipService.getAppsByOwner(current.username, current.username));
     setAllUsers(userOwnershipService.getAllUsers());
+
+    // Fetch apps from Supabase if configured
+    const remoteApps = await userOwnershipService.fetchAppsFromSupabase();
+    const userApps = remoteApps.filter((a) => a.ownerUsername === current.username);
+    setApps(userApps.length > 0 ? userApps : userOwnershipService.getAppsByOwner(current.username, current.username));
   };
 
   useEffect(() => {
     refreshData();
-  }, []);
+  }, [authProfile, authUser]);
 
   const handleUserSwitch = (username: string) => {
     userOwnershipService.setActiveUser(username);
     refreshData();
   };
 
-  const handleCreateApp = (e: React.FormEvent) => {
+  const handleCreateApp = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTitle.trim()) return;
 
@@ -46,11 +69,15 @@ export default function UserAccountDashboardPage() {
       ownerUsername: activeUser.username,
     });
 
+    if (authUser && isConfigured) {
+      await userOwnershipService.syncAppToSupabase(created, authUser.id);
+    }
+
     setIsCreating(false);
     setNewTitle('');
     setNewDesc('');
     setCreateSuccess(`App '${created.title}' created under @${created.ownerUsername}/${created.appSlug}!`);
-    refreshData();
+    await refreshData();
   };
 
   return (

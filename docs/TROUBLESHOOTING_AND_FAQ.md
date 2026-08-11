@@ -12,11 +12,11 @@ This guide resolves common questions, diagnostic scenarios, and edge-case behavi
 ### Q2: How are custom subdomains (`username.galx.ai`) handled?
 **A**: When a request reaches `middleware.ts` with a hostname like `alex.galx.ai`, the middleware extracts the subdomain (`alex`), normalizes it to `alex`, verifies it's not a reserved route keyword, and rewrites the request to `/u/alex`.
 
-### Q3: What happens when accessing legacy `/v/[appId]` paths?
-**A**: To prevent broken links from earlier builds, single-segment `/v/[appId]` routes issue an automated HTTP 307 Temporary Redirect to `/u/alex_dev/[appId]`.
+### Q3: What happens if Supabase environment variables are missing?
+**A**: `galx.ai` features a **Hybrid Local-First Fallback Architecture**. If `NEXT_PUBLIC_SUPABASE_URL` or `NEXT_PUBLIC_SUPABASE_ANON_KEY` are not set in `.env.local`, services cleanly fall back to local memory and `localStorage` mock data without throwing runtime exceptions or crashing.
 
-### Q4: How do dedicated `/create` and `/new` routes function?
-**A**: Navigating to `/create` or `/new` accepts optional search parameters (e.g. `/create?prompt=Audio+Synth&template=voice`). The route generates or resolves a unique session ID (`s_...`) and redirects seamlessly to `/studio/[sessionId]?prompt=...`.
+### Q4: How do native inline auth pages work?
+**A**: `galx.ai` provides dedicated pages (`/login`, `/signup`, `/auth/forgot-password`, `/auth/reset-password`) using Supabase Auth SSR. Authentication tokens are refreshed automatically in Next.js edge `middleware.ts` before vanity handle rewrites take place.
 
 ### Q5: How do `/studio/[sessionId]` sessions preserve state and history?
 **A**: Submitting prompts on the homepage (`/`) or navigating to studio session links uses Next.js `useRouter` to push `/studio/[sessionId]?prompt=...`. This preserves browser history, allows deep-linking, supports page refreshes without state loss, and bails out of static rendering cleanly using `<React.Suspense>`.
@@ -25,7 +25,12 @@ This guide resolves common questions, diagnostic scenarios, and edge-case behavi
 
 ## 🛠️ Common Diagnostic Scenarios
 
-### Scenario 1: Next.js 15 Dynamic Route Params Type Error
+### Scenario 1: Supabase RLS Permission Denied (`PGRST301` / `42501`)
+- **Symptom**: `new row violates row-level security policy for table "apps"`.
+- **Cause**: User is attempting to insert or update an app row without an active authenticated session or with an `owner_id` mismatch.
+- **Solution**: Ensure the user is logged in via `/login` and that `auth.uid() = owner_id` is passed during Supabase CRUD calls.
+
+### Scenario 2: Next.js 15 Dynamic Route Params Type Error
 - **Symptom**: `TypeError: Cannot read properties of undefined` when reading `params.username` in server components.
 - **Cause**: Next.js 15+ App Router delivers dynamic `params` as a `Promise`.
 - **Solution**: Always await params before accessing properties:
@@ -35,15 +40,10 @@ This guide resolves common questions, diagnostic scenarios, and edge-case behavi
   }
   ```
 
-### Scenario 2: Web Component `<galx-app>` Styles Not Applying
+### Scenario 3: Web Component `<galx-app>` Styles Not Applying
 - **Symptom**: Embed container appears transparent or zero height on third-party sites.
 - **Cause**: Parent container lacks explicit height or Web Component host styles are un-hydrated.
 - **Solution**: Ensure the `<galx-app>` tag includes explicit `height="600px"` or `width="100%"` attributes.
-
-### Scenario 3: LocalStorage State Hydration Mismatch
-- **Symptom**: React hydration warning `Text content does not match server-rendered HTML`.
-- **Cause**: Reading `localStorage` active user profile during initial SSR render pass.
-- **Solution**: Always read `localStorage` inside `useEffect` or client-only lifecycle hooks.
 
 ---
 

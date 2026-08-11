@@ -152,3 +152,28 @@ export function synthesizeRecursiveBuildBrief(
     },
   };
 }
+
+export async function syncGuidedSpecToSupabase(
+  sessionId: string,
+  specState: GuidedSpecState,
+  userId?: string
+): Promise<boolean> {
+  try {
+    const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+    if (!isSupabaseConfigured()) return false;
+
+    const supabase = createClient();
+    const { error } = await (supabase as any).from('guided_spec_history').insert({
+      session_id: sessionId,
+      user_id: userId || null,
+      completeness_percent: specState.recursiveBrief.completenessPercent,
+      collected_specs: specState.recursiveBrief.collectedSpecs,
+      living_markdown: specState.recursiveBrief.livingMarkdown,
+      breadboard_spec: specState.breadboard,
+    });
+
+    return !error;
+  } catch {
+    return false;
+  }
+}

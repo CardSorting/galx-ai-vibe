@@ -573,6 +573,392 @@ class UserOwnershipService {
     }
     this.persist();
   }
+
+  // --------------------------------------------------------
+  // Supabase Backend Integration Helpers
+  // --------------------------------------------------------
+  public async fetchUserProfileFromSupabase(username: string): Promise<UserProfile | null> {
+    const handle = LumiUrlSchema.normalizeUsername(username);
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return this.getUser(handle);
+
+      const supabase = createClient();
+      const { data, error } = await (supabase as any)
+        .from('profiles')
+        .select('*')
+        .eq('username', handle)
+        .maybeSingle();
+
+      if (error || !data) return this.getUser(handle);
+
+      const row = data as any;
+      const userApps = await this.fetchAppsFromSupabase();
+      const ownerApps = userApps.filter((a) => a.ownerUsername === handle);
+
+      return {
+        id: row.id,
+        username: row.username,
+        displayName: row.display_name,
+        avatarUrl: row.avatar_url || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
+        bio: row.bio || '',
+        website: row.website || '',
+        github: row.github || '',
+        joinedAt: new Date(row.created_at).getTime(),
+        stats: {
+          totalApps: ownerApps.length,
+          totalStars: ownerApps.reduce((acc, a) => acc + (a.starsCount || 0), 0),
+          totalForks: ownerApps.reduce((acc, a) => acc + (a.forksCount || 0), 0),
+          totalViews: ownerApps.reduce((acc, a) => acc + (a.viewsCount || 0), 0),
+        },
+        badges: row.badges || ['VIBECODER'],
+      };
+    } catch {
+      return this.getUser(handle);
+    }
+  }
+
+  public async fetchAppBySlugFromSupabase(ownerUsername: string, appSlug: string): Promise<AppOwnership | null> {
+    const handle = LumiUrlSchema.normalizeUsername(ownerUsername);
+    const slug = LumiUrlSchema.slugifyAppSlug(appSlug);
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return this.getAppBySlug(handle, slug);
+
+      const supabase = createClient();
+      const { data, error } = await (supabase as any)
+        .from('apps')
+        .select('*')
+        .eq('owner_username', handle)
+        .eq('app_slug', slug)
+        .maybeSingle();
+
+      if (error || !data) return this.getAppBySlug(handle, slug);
+
+      const row = data as any;
+      return {
+        appId: row.id,
+        appSlug: row.app_slug,
+        title: row.title,
+        description: row.description || '',
+        ownerUsername: row.owner_username,
+        ownerDisplayName: row.owner_username,
+        ownerAvatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
+        visibility: row.visibility,
+        themeConfig: row.theme_config as any,
+        forkedFrom: row.forked_from as any,
+        collaborators: row.collaborators as any,
+        transferHistory: row.transfer_history as any,
+        rootAppOrigin: row.root_app_origin as any,
+        starsCount: row.stars_count,
+        forksCount: row.forks_count,
+        viewsCount: row.views_count,
+        passesCount: row.passes_count,
+        currentPassId: row.current_pass_id,
+        createdAt: new Date(row.created_at).getTime(),
+        updatedAt: new Date(row.updated_at).getTime(),
+        tags: row.tags || [],
+      };
+    } catch {
+      return this.getAppBySlug(handle, slug);
+    }
+  }
+
+  public async incrementAppViewsInSupabase(appId: string): Promise<void> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return;
+
+      const supabase = createClient();
+      await (supabase as any).rpc('increment_app_views', { p_app_id: appId });
+    } catch (e) {
+      console.warn('Could not increment app views in Supabase:', e);
+    }
+  }
+
+  public async starAppInSupabase(appId: string): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any).rpc('star_app', { p_app_id: appId });
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async unstarAppInSupabase(appId: string): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any).rpc('unstar_app', { p_app_id: appId });
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async transferAppInSupabase(appId: string, newOwnerUsername: string): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { data: newOwnerProfile } = await (supabase as any)
+        .from('profiles')
+        .select('*')
+        .eq('username', newOwnerUsername)
+        .maybeSingle();
+
+      if (!newOwnerProfile) return false;
+
+      const { error } = await (supabase as any)
+        .from('apps')
+        .update({
+          owner_id: newOwnerProfile.id,
+          owner_username: newOwnerProfile.username,
+        })
+        .eq('id', appId);
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async addCollaboratorInSupabase(appId: string, collaboratorUsername: string, role: 'editor' | 'viewer' = 'editor'): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { data: collabProfile } = await (supabase as any)
+        .from('profiles')
+        .select('*')
+        .eq('username', collaboratorUsername)
+        .maybeSingle();
+
+      if (!collabProfile) return false;
+
+      const { error } = await (supabase as any)
+        .from('app_collaborators')
+        .upsert({
+          app_id: appId,
+          user_id: collabProfile.id,
+          role,
+        });
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async removeCollaboratorInSupabase(appId: string, collaboratorUsername: string): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { data: collabProfile } = await (supabase as any)
+        .from('profiles')
+        .select('*')
+        .eq('username', collaboratorUsername)
+        .maybeSingle();
+
+      if (!collabProfile) return false;
+
+      const { error } = await (supabase as any)
+        .from('app_collaborators')
+        .delete()
+        .eq('app_id', appId)
+        .eq('user_id', collabProfile.id);
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async syncAppPassToSupabase(appId: string, passNumber: number, passTitle: string, buildspec: any, sourceFiles: any = {}): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any)
+        .from('app_passes')
+        .upsert({
+          app_id: appId,
+          pass_number: passNumber,
+          pass_title: passTitle,
+          buildspec,
+          source_files: sourceFiles,
+        });
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async fetchAppPassesFromSupabase(appId: string): Promise<any[]> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return [];
+
+      const supabase = createClient();
+      const { data, error } = await (supabase as any)
+        .from('app_passes')
+        .select('*')
+        .eq('app_id', appId)
+        .order('pass_number', { ascending: true });
+
+      if (error || !data) return [];
+      return data;
+    } catch {
+      return [];
+    }
+  }
+
+  public async addAppCommentToSupabase(appId: string, userId: string, username: string, commentText: string): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any)
+        .from('app_comments')
+        .insert({
+          app_id: appId,
+          user_id: userId,
+          user_username: username,
+          comment_text: commentText,
+        });
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async fetchAppCommentsFromSupabase(appId: string): Promise<any[]> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return [];
+
+      const supabase = createClient();
+      const { data, error } = await (supabase as any)
+        .from('app_comments')
+        .select('*')
+        .eq('app_id', appId)
+        .order('created_at', { ascending: false });
+
+      if (error || !data) return [];
+      return data;
+    } catch {
+      return [];
+    }
+  }
+
+  public async recordAppDeploymentToSupabase(appId: string, ownerId: string, deploymentUrl: string, status: 'queued' | 'building' | 'live' | 'failed' = 'live', buildLogs: string = ''): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any)
+        .from('app_deployments')
+        .insert({
+          app_id: appId,
+          owner_id: ownerId,
+          deployment_url: deploymentUrl,
+          status,
+          build_logs: buildLogs,
+        });
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
+
+  public async fetchAppsFromSupabase(): Promise<AppOwnership[]> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return this.getPublicApps();
+
+      const supabase = createClient();
+      const { data, error } = await (supabase as any)
+        .from('apps')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error || !data) return this.getPublicApps();
+
+      return (data as any[]).map((row) => ({
+        appId: row.id,
+        appSlug: row.app_slug,
+        title: row.title,
+        description: row.description || '',
+        ownerUsername: row.owner_username,
+        ownerDisplayName: row.owner_username,
+        ownerAvatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=250&q=80',
+        visibility: row.visibility,
+        themeConfig: row.theme_config as any,
+        forkedFrom: row.forked_from as any,
+        collaborators: row.collaborators as any,
+        transferHistory: row.transfer_history as any,
+        rootAppOrigin: row.root_app_origin as any,
+        starsCount: row.stars_count,
+        forksCount: row.forks_count,
+        viewsCount: row.views_count,
+        passesCount: row.passes_count,
+        currentPassId: row.current_pass_id,
+        createdAt: new Date(row.created_at).getTime(),
+        updatedAt: new Date(row.updated_at).getTime(),
+        tags: row.tags || [],
+      }));
+    } catch {
+      return this.getPublicApps();
+    }
+  }
+
+  public async syncAppToSupabase(app: AppOwnership, ownerId: string): Promise<boolean> {
+    try {
+      const { createClient, isSupabaseConfigured } = await import('@/lib/supabase/client');
+      if (!isSupabaseConfigured()) return false;
+
+      const supabase = createClient();
+      const { error } = await (supabase as any).from('apps').upsert({
+        app_slug: app.appSlug,
+        owner_id: ownerId,
+        owner_username: app.ownerUsername,
+        title: app.title,
+        description: app.description,
+        visibility: app.visibility,
+        theme_config: (app.themeConfig || {}) as any,
+        forked_from: (app.forkedFrom || null) as any,
+        collaborators: (app.collaborators || []) as any,
+        transfer_history: (app.transferHistory || []) as any,
+        root_app_origin: (app.rootAppOrigin || null) as any,
+        stars_count: app.starsCount,
+        forks_count: app.forksCount,
+        views_count: app.viewsCount || 0,
+        passes_count: app.passesCount,
+        current_pass_id: app.currentPassId,
+        tags: app.tags,
+      });
+
+      return !error;
+    } catch {
+      return false;
+    }
+  }
 }
 
 export const userOwnershipService = new UserOwnershipService();

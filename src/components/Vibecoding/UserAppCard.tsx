@@ -18,6 +18,18 @@ export function UserAppCard({ app, onAppUpdated }: UserAppCardProps) {
   const appUrl = LumiUrlSchema.getUserAppUrl(app.ownerUsername, app.appSlug);
   const passUrl = LumiUrlSchema.getUserPassPermalink(app.ownerUsername, app.appSlug, app.currentPassId);
 
+  const handleToggleStar = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
+    // Attempt Supabase RPC star
+    await userOwnershipService.starAppInSupabase(app.appId);
+    userOwnershipService.toggleStarApp(app.ownerUsername, app.appSlug);
+    
+    showToast('Starred! ★', `Added ${app.title} to your favorites`, 'success');
+    if (onAppUpdated) onAppUpdated();
+  };
+
   const handleQuickFork = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -85,9 +97,13 @@ export function UserAppCard({ app, onAppUpdated }: UserAppCardProps) {
       {/* Card Footer */}
       <div className="border-t border-slate-800/80 pt-3 flex items-center justify-between text-xs text-slate-400">
         <div className="flex items-center gap-3">
-          <span className="flex items-center gap-1 font-mono text-amber-400">
+          <button
+            onClick={handleToggleStar}
+            className="flex items-center gap-1 font-mono text-amber-400 hover:text-amber-300 transition-colors px-1.5 py-0.5 rounded-md hover:bg-amber-500/10"
+            title="Star this app"
+          >
             <span>★</span> {app.starsCount}
-          </span>
+          </button>
           <span className="flex items-center gap-1 font-mono text-sky-400">
             <span>⌥</span> {app.forksCount}
           </span>

@@ -1,6 +1,6 @@
-# galx.ai — Security Model, XSS Sanitization & RBAC Specification
+# galx.ai — Security Model, Supabase RLS & RBAC Specification
 
-This document defines the threat model, handle sanitization policies, Role-Based Access Control (RBAC), and Shadow DOM isolation standards implemented across **galx.ai**.
+This document defines the threat model, PostgreSQL Row Level Security (RLS) policies, handle sanitization policies, Role-Based Access Control (RBAC), and Shadow DOM isolation standards implemented across **galx.ai**.
 
 ---
 
@@ -8,20 +8,46 @@ This document defines the threat model, handle sanitization policies, Role-Based
 
 ```mermaid
 flowchart TD
-    Input["User Input / Handle"] --> Validator["LumiUrlSchema.validateUsername"]
-    Validator -->|Valid Alphanumeric| Service["UserOwnershipService"]
-    Validator -->|Invalid / Reserved| Error["Reject HTTP 400 Bad Request"]
+    Input["User Request"] --> EdgeMiddleware["Next.js Edge Middleware"]
+    EdgeMiddleware --> SupaSession["Supabase updateSession() Token Refresh"]
+    SupaSession --> Validator["LumiUrlSchema.validateUsername"]
+    Validator -->|Valid Handle| SupaRLS["Supabase PostgreSQL RLS Policies"]
+    Validator -->|Reserved / Malicious| Error["Reject HTTP 400 Bad Request"]
     
-    Service --> RBAC["Check Active User Role"]
-    RBAC -->|Owner / Editor| Modify["Allow Mutation"]
-    RBAC -->|Viewer / Unauthorized| Block["Deny Access"]
+    SupaRLS -->|auth.uid() = owner_id| Modify["Allow Database Mutation"]
+    SupaRLS -->|Unauthorized| Block["Deny Access (HTTP 403 Forbidden)"]
 ```
 
 ---
 
-## 🔒 Threat Mitigation Standards
+## 🗄️ PostgreSQL Row Level Security (RLS) Policies
 
-### 1. Handle Sanitization & Reserved Keyword Protection
+All 13 PostgreSQL tables in `supabase/schema.sql` are secured with Row Level Security (RLS) enabled.
+
+### 1. Profiles RLS:
+- **SELECT**: Public read access (`true`).
+- **INSERT**: Authenticated user self-insert check (`auth.uid() = id`).
+- **UPDATE**: Authenticated user self-update check (`auth.uid() = id`).
+
+### 2. Apps RLS:
+- **SELECT**: `visibility IN ('public', 'unlisted') OR auth.uid() = owner_id`.
+- **INSERT**: Owner check (`auth.uid() = owner_id`).
+- **UPDATE**: Owner check (`auth.uid() = owner_id`).
+- **DELETE**: Owner check (`auth.uid() = owner_id`).
+
+### 3. App Collaborators RLS:
+- **SELECT**: Allowed if parent app is viewable by user.
+- **ALL**: Owner check (`EXISTS (SELECT 1 FROM apps WHERE apps.id = app_collaborators.app_id AND apps.owner_id = auth.uid())`).
+
+### 4. App Stars RLS:
+- **SELECT**: Public read access (`true`).
+- **INSERT**: User self-star check (`auth.uid() = user_id`).
+- **DELETE**: User self-unstar check (`auth.uid() = user_id`).
+
+---
+
+## 🔒 Handle Sanitization & Reserved Keyword Protection
+
 To prevent route hijacking (e.g. attempting to claim handle `@admin`, `@api`, `@explore`, or `@settings`), handles are sanitized against `RESERVED_HANDLES` in `url-schema.ts`:
 
 ```typescript
@@ -31,10 +57,10 @@ const RESERVED_HANDLES = new Set([
 ]);
 ```
 
-### 2. Shadow DOM Encapsulation (`<galx-app>`)
-Web Component embeds (`public/widget/galx-app.js`) utilize open Shadow DOM trees to isolate external CSS styling and prevent global namespace pollution.
+---
 
-### 3. Co-Creator Role-Based Access Control (RBAC)
+## 👥 Co-Creator Role-Based Access Control (RBAC)
+
 User applications support multi-user collaboration with granular roles:
 
 | Role | Edit Code | Change Visibility | Transfer Ownership | Delete App |
@@ -50,4 +76,4 @@ User applications support multi-user collaboration with granular roles:
 App ownership transfers (`TransferOwnershipModal.tsx`) require explicit user confirmation:
 1. User must confirm target recipient handle (`@new_owner`).
 2. Recipient username must pass `LumiUrlSchema.validateUsername`.
-3. System records an immutable entry in `app.transferHistory` tracking `previousOwnerUsername`, `newOwnerUsername`, and `transferredAt` timestamp.
+3. System records an entry in `app_transfers` table and updates `owner_id` and `owner_username` on the target app row in Supabase.
