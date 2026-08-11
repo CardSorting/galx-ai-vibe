@@ -6,7 +6,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [3.0.0] - 2026-08-11
+
+### Added
+- **Cloudflare R2 Content-Addressable Storage (CAS) Sandbox Engine (`src/lib/storage/r2_sandbox_manager.ts`)**:
+  - Implemented SHA-256 CAS blob storage (`sandboxes/_cas/blobs/{sha256}`) with zero-copy deduplication across project forks, template instantiations, and pass snapshots.
+  - Added Virtual Layered OverlayFS merging immutable Base Layer templates (`templates/{templateId}/manifest.json`) with User Overlay layers.
+  - Added Bi-Directional Delta Ledger (`delta_ledger.json`) tracking atomic file mutations (`UPSERT`, `DELETE`, `PATCH`).
+- **Agent Ergonomics & AST Symbol Graph Subsystem**:
+  - Created Token-Compact Agent Brief generator (`get_agent_brief`) producing <1KB JSON workspace file tree briefs.
+  - Implemented AST Symbol Graph Indexer (`get_agent_symbol_map`) scanning JS/TS code to build exported function, component, type, and route symbol maps for zero-hallucination agent lookup.
+  - Added Self-Healing Code Smell Repair engine (`auditAndRepairCodeSmells`) auto-fixing trailing semicolons and unclosed HTML wrapper tags.
+- **Virtual Speculative Branching & AST Diagnostics Engine**:
+  - Implemented `createSpeculativeBranch`, `mergeBranch`, and `abortBranch` enabling agents to test complex refactors on zero-copy isolated branches (`branches/{branchName}.json`) before atomic promotion.
+  - Added Broken Import Reference Diagnostic Auditor (`auditAgentReferences`) scanning workspace files for invalid relative imports.
+- **Supabase Database Migrations 02 through 08**:
+  - Created migrations `20260811000002` through `20260811000008` adding R2 tracking, CAS root hashes, OverlayFS parent pointers, GC ledgers, checkpoint manifests, AST symbol maps, active swarm locks, active speculative branches, and reference diagnostics.
+- **Control Plane REST Route Handler (`src/app/api/sandbox/route.ts`)**:
+  - Exposed `hydrate`, `get_manifest`, `get_agent_brief`, `get_agent_symbol_map`, `sync_cas_delta`, `batch_check_blobs`, `create_branch`, `merge_branch`, `abort_branch`, `create_checkpoint`, `rollback_checkpoint`, `acquire_lease`, `release_lease`, and `audit_references`.
+- **Architectural Decision Record ADR-018**:
+  - Created `docs/ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md`.
+
+---
+
 ## [2.9.0] - 2026-08-11
+
 
 ### Added
 - **Enterprise Supabase 13-Table PostgreSQL Database Schema (`supabase/schema.sql`)**:

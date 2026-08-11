@@ -106,7 +106,20 @@ flowchart TD
 10. `guided_spec_history`: Persistence table for Auto Agency Engine breadboard specs and living build briefs.
 11. `app_comments`: Social community discussion table for published apps.
 12. `app_deployments`: Deployment build logs and hosting status table.
-13. `user_activity_logs`: Activity audit feed table for user creations, forks, stars, and transfers.
+13. `user_activity_logs`: Forensic audit feed recording account actions, app updates, domain changes, transfers, and pass publishes.
+14. `apps` (R2 Sandbox & CAS Extensions): Added `r2_sandbox_path`, `sandbox_last_synced_at`, `cas_root_hash`, `sandbox_version`, `parent_template_id`, `storage_bytes_count`, `blob_count`, `integrity_status`, `sync_ledger_version`, `storage_quota_bytes`, `last_gc_run_at`, `active_swarm_locks`, `active_speculative_branches`, and `agent_symbol_map`.
+
+---
+
+## ⚡ Cloudflare R2 Content-Addressable Storage (CAS) Sandbox Engine
+
+The **Agent Sandbox Engine** (`src/lib/storage/r2_sandbox_manager.ts`) provides high-performance object storage backing for AI Agent dev workspaces:
+
+1. **CAS SHA-256 Deduplication**: Blobs stored under `sandboxes/_cas/blobs/{sha256}`. Project forks, template creation, and pass snapshots take **0 duplicate bytes**.
+2. **Virtual Layered OverlayFS**: Merges immutable Base Template layers (`templates/{templateId}/manifest.json`) with User Overlay layers on demand.
+3. **Bi-Directional Delta Sync Ledger (`delta_ledger.json`)**: Real-time event log tracking atomic file operations (`UPSERT`, `DELETE`, `PATCH`).
+4. **Token-Compact Agent Briefs & AST Symbol Map**: Generates <1KB file tree briefs and extracts AST symbol maps (functions, React components, types, routes) for zero-hallucination agent lookup.
+5. **Speculative Branching Engine**: Agents create zero-copy branches (`branches/{branchName}.json`) to test experimental refactors in complete isolation before atomic merging or aborting.
 
 ### 5. Applied Database Migration & Integration Strategy
 

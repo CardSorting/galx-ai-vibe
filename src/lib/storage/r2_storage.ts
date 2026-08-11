@@ -123,6 +123,49 @@ export class R2StorageService {
     return this.getPublicUrl(cleanKey);
   }
 
+  public async getPresignedUrl(
+    key: string,
+    method: 'GET' | 'PUT' | 'DELETE' = 'GET',
+    contentType?: string
+  ): Promise<string> {
+    if (!this.isConfigured() || !this.client) {
+      throw new Error('Cloudflare R2 storage credentials missing or invalid.');
+    }
+
+    const cleanKey = key.startsWith('/') ? key.slice(1) : key;
+    const url = `${this.getEndpointUrl()}/${this.bucket}/${cleanKey}`;
+
+    const headers: Record<string, string> = {};
+    if (contentType) {
+      headers['Content-Type'] = contentType;
+    }
+
+    const req = await this.client.sign(url, {
+      method,
+      headers,
+      aws: {
+        signQuery: true,
+      },
+    });
+
+    return req.url;
+  }
+
+  public async uploadCasBlob(
+    sha256: string,
+    content: string,
+    contentType = 'application/octet-stream'
+  ): Promise<string> {
+    const key = `sandboxes/_cas/blobs/${sha256}`;
+    return await this.uploadFile(key, content, contentType);
+  }
+
+  public async getCasBlob(sha256: string): Promise<string | null> {
+    const key = `sandboxes/_cas/blobs/${sha256}`;
+    return await this.getFile(key);
+  }
+
+
   public async getFile(key: string): Promise<string | null> {
     if (!this.isConfigured() || !this.client) {
       return null;
@@ -195,3 +238,7 @@ export class R2StorageService {
 }
 
 export const r2StorageService = new R2StorageService();
+
+export { R2SandboxManager, r2SandboxManager } from './r2_sandbox_manager';
+export type { R2SandboxManifest, SyncDeltaOptions } from './r2_sandbox_manager';
+

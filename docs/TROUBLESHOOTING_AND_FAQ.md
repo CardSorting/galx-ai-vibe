@@ -21,6 +21,13 @@ This guide resolves common questions, diagnostic scenarios, and edge-case behavi
 ### Q5: How do `/studio/[sessionId]` sessions preserve state and history?
 **A**: Submitting prompts on the homepage (`/`) or navigating to studio session links uses Next.js `useRouter` to push `/studio/[sessionId]?prompt=...`. This preserves browser history, allows deep-linking, supports page refreshes without state loss, and bails out of static rendering cleanly using `<React.Suspense>`.
 
+### Q6: How does Cloudflare R2 Content-Addressable Storage (CAS) Sandboxing work?
+**A**: Project files are hashed via SHA-256 and stored as deduplicated blobs in `sandboxes/_cas/blobs/{sha256}`. Manifest files map logical paths to blob hashes. When an agent opens a project session, `hydrateSandbox` fetches existing blobs into memory in milliseconds. Forking a project or saving a pass snapshot takes 0 duplicate bytes of storage.
+
+### Q7: What happens if an AI agent experimental refactor fails?
+**A**: The agent uses the **Speculative Branching Engine** (`create_branch`). Passes run on an isolated branch manifest (`branches/{branchName}.json`). If tests pass, `merge_branch` promotes the branch to main; if linting or compilation fails, `abort_branch` discards the speculative branch with zero side-effects on main code.
+
+
 ---
 
 ## 🛠️ Common Diagnostic Scenarios

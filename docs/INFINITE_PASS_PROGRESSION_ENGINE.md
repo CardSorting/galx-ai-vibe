@@ -33,13 +33,11 @@ $$\text{XP to Next Level} = 500 - (\text{Total XP} \pmod{500})$$
 
 ---
 
-## 🔗 Pass Snapshot Permalinks
+## 🔗 Pass Snapshot Permalinks & R2 CAS Persistence
 
-Every completed pass creates an immutable snapshot accessible via canonical URL:
+Every completed pass creates an immutable snapshot stored in Cloudflare R2:
+- **Canonical Permalink**: `https://galx.ai/u/alex_dev/retro-canvas-game/v/1`
+- **R2 CAS Snapshot Pointer**: `sandboxes/alex_dev/retro-canvas-game/snapshots/pass_1.json`
 
-```
-https://galx.ai/u/alex_dev/retro-canvas-game/v/1
-https://galx.ai/u/alex_dev/retro-canvas-game/v/2
-```
+Because snapshots reference deduplicated SHA-256 CAS blobs in `sandboxes/_cas/blobs/`, creating a pass snapshot consumes **0 bytes of duplicate code storage** while preserving 100% auditability and rewind capability across infinite build passes.
 
-This allows users and collaborators to audit code evolution history across passes.

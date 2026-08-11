@@ -99,3 +99,14 @@ LUMI supports selecting alternate Cloudflare Models by updating `CLOUDFLARE_MODE
 # Switch to Llama 3.3 70B Instruct for heavy multi-step planning
 CLOUDFLARE_MODEL=@cf/meta/llama-3.3-70b-instruct-fp8-v2
 ```
+
+---
+
+## ⚡ Cloudflare R2 Sandbox & Persistent Workspace Sync
+
+When Lumi Agent executes code synthesis with `@cf/zai-org/glm-4.7-flash`, it automatically integrates with the **Cloudflare R2 CAS Sandbox Engine**:
+
+1. **Auto-Hydration (`loadProjectSandbox`)**: Before prompt evolution, Lumi checks if `sandboxes/{username}/{appSlug}/manifest.json` exists in R2 and hydrates the active workspace VFS in milliseconds.
+2. **Incremental CAS Delta Sync (`autoSyncSandboxDelta`)**: Once code is evolved by Workers AI, modified files are hashed via SHA-256 and uploaded to R2 CAS blob storage (`sandboxes/_cas/blobs/{sha256}`).
+3. **Speculative Branching & Checkpoints**: Complex prompt passes create zero-copy checkpoints (`checkpoints/{label}.json`) or speculative branches (`branches/{branchName}.json`) so experimental passes can be rolled back instantly if model outputs fail validation.
+

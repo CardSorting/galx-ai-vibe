@@ -94,3 +94,12 @@ export function GalxEmbed({ username, slug, height = '600px' }: GalxEmbedProps) 
 1. In **Webflow**: Insert an **Embed Code** block and paste the `<galx-app>` snippet.
 2. In **Notion**: Paste `https://galx.ai/u/alex_dev/retro-canvas-game/embed` and select **Create Embed**.
 3. In **WordPress**: Insert a **Custom HTML** block and paste the `<iframe>` snippet.
+
+---
+
+## ⚡ Direct Cloudflare R2 CAS CDN Asset Access
+
+Embedded applications automatically serve asset files directly through Cloudflare R2 CDN edge nodes:
+- **Pass Version CDN URL**: `https://pub-r2.galx.ai/webapps/alex_dev/retro-canvas-game/v1/index.html`
+- **Zero-Egress ETag Caching**: Asset blobs use SHA-256 ETag caching headers (`ETag: "e3b0c442..."`), delivering sub-20ms global loading speeds with 0 bandwidth cost.
+

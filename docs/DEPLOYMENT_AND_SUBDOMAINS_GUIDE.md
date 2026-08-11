@@ -79,3 +79,34 @@ Users can map custom external domains (e.g. `app.alexchen.dev`) directly to thei
 
 ### Database Persistence (`domain-mapping.ts`):
 Domain registrations and removals write directly to the `app_domains` Supabase table via `syncMappingToSupabase()` and `removeMappingFromSupabase()`.
+
+---
+
+## ⚡ Cloudflare R2 Bucket Provisioning & CORS Configuration
+
+To enable zero-egress Content-Addressable Storage (CAS) sandbox hosting in production:
+
+### 1. Environment Variables:
+```env
+# Cloudflare R2 Bucket Credentials
+R2_ACCOUNT_ID="d9a8f7e6c5b4a3210fe9876543210abc"
+R2_ACCESS_KEY_ID="your-r2-access-key-id"
+R2_SECRET_ACCESS_KEY="your-r2-secret-access-key"
+R2_BUCKET_NAME="galx-user-webapps"
+R2_PUBLIC_DOMAIN="https://pub-r2.galx.ai"
+```
+
+### 2. Cloudflare R2 Bucket CORS Policy:
+Configure the bucket CORS policy in the Cloudflare R2 Dashboard settings:
+```json
+[
+  {
+    "AllowedOrigins": ["*"],
+    "AllowedMethods": ["GET", "PUT", "DELETE", "HEAD"],
+    "AllowedHeaders": ["*"],
+    "ExposeHeaders": ["ETag"],
+    "MaxAgeSeconds": 3600
+  }
+]
+```
+

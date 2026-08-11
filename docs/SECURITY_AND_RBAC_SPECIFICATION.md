@@ -71,9 +71,13 @@ User applications support multi-user collaboration with granular roles:
 
 ---
 
-## ⇄ Ownership Transfer Safety Safeguards
+## ⚡ Cloudflare R2 Sandbox Lease Locks & Session Authorization Security
 
-App ownership transfers (`TransferOwnershipModal.tsx`) require explicit user confirmation:
-1. User must confirm target recipient handle (`@new_owner`).
-2. Recipient username must pass `LumiUrlSchema.validateUsername`.
-3. System records an entry in `app_transfers` table and updates `owner_id` and `owner_username` on the target app row in Supabase.
+The R2 CAS Sandbox control plane (`/api/sandbox`) enforces zero-trust session security:
+
+1. **Supabase JWT Session Validation**: Every mutation endpoint (`sync_cas_delta`, `create_branch`, `acquire_lease`) validates the authenticated user JWT session via `supabase.auth.getUser()`.
+2. **Per-Project R2 Namespace Isolation**: Sandbox objects are strictly partitioned under `sandboxes/{username}/{appSlug}/`. API handlers verify that the session user matches `{username}` or has verified `editor` co-creator permissions.
+3. **Optimistic Lease Locks**:
+   - `acquireLease(username, appSlug, ttlMs)` generates a cryptographically random lock token (`lock_{timestamp}_{random}`).
+   - Submissions without matching lock tokens are rejected, protecting sandbox manifests from multi-agent or concurrent user write collisions.
+

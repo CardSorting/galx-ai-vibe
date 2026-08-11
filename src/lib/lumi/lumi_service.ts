@@ -1,7 +1,8 @@
 import { IncrementalCodeModifier } from './incremental_modifier';
 import { synthesizeRecursiveBuildBrief, GuidedSpecState } from './auto-agency-engine';
 import { CloudflareHandler, cloudflareHandler, CLOUDFLARE_DEFAULT_MODEL_ID } from './cloudflare_handler';
-import { r2StorageService, R2StorageService } from '../storage/r2_storage';
+import { r2StorageService, R2StorageService, r2SandboxManager } from '../storage/r2_storage';
+
 
 export interface VfsEntry {
   path: string;
@@ -51,6 +52,34 @@ class LumiService {
     const files = this.getVfsEntries();
     return await r2StorageService.uploadWebapp(username, appSlug, passNumber, files);
   }
+
+  public async loadProjectSandbox(username: string, appSlug: string): Promise<boolean> {
+    try {
+      const { manifest, files } = await r2SandboxManager.hydrateSandbox(username, appSlug);
+      if (manifest && files.length > 0) {
+        this.vfsMap.clear();
+        for (const file of files) {
+          this.setFile(file.path, file.content);
+        }
+        this.saveSnapshot();
+        return true;
+      }
+    } catch (err) {
+      console.warn(`[LumiService] Failed to load sandbox for ${username}/${appSlug}:`, err);
+    }
+    return false;
+  }
+
+  public async autoSyncSandboxDelta(username: string, appSlug: string, passNumber = 1) {
+    const files = this.getVfsEntries();
+    return await r2SandboxManager.syncCasDelta({
+      username,
+      appSlug,
+      passNumber,
+      filesToUpsert: files,
+    });
+  }
+
 
   private initDefaultProject() {
     const html = `<!DOCTYPE html>
@@ -311,7 +340,14 @@ canvas {
     return false;
   }
 
-  public async buildAppPrompt(prompt: string): Promise<{ entries: VfsEntry[]; steps: SwarmThoughtStep[]; guidedSpec?: GuidedSpecState }> {
+  public async buildAppPrompt(
+    prompt: string,
+    context?: { username?: string; appSlug?: string; passNumber?: number }
+  ): Promise<{ entries: VfsEntry[]; steps: SwarmThoughtStep[]; guidedSpec?: GuidedSpecState; sandboxSynced?: boolean }> {
+    if (context?.username && context?.appSlug && this.vfsMap.size === 0) {
+      await this.loadProjectSandbox(context.username, context.appSlug);
+    }
+
     const existingHtml = this.getFile('/index.html') || '';
     const existingJs = this.getFile('/app.js') || '';
     const existingCss = this.getFile('/style.css') || '';
@@ -352,6 +388,17 @@ canvas {
     }
 
     this.saveSnapshot();
+
+    let sandboxSynced = false;
+    if (context?.username && context?.appSlug) {
+      try {
+        await this.autoSyncSandboxDelta(context.username, context.appSlug, context.passNumber || 1);
+        sandboxSynced = true;
+      } catch (err) {
+        console.warn('[LumiService] Background sandbox delta sync notice:', err);
+      }
+    }
+
 
     const modelInfo = this.cfHandler.getModel();
     const steps: SwarmThoughtStep[] = [

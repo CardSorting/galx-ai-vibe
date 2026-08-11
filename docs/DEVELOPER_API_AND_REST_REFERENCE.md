@@ -207,3 +207,64 @@ await agentSessionStore.syncSessionToSupabase(session);
 // Hydrate session from Supabase
 const session = await agentSessionStore.fetchSessionFromSupabase(sessionId);
 ```
+
+---
+
+## ⚡ Cloudflare R2 Sandbox REST API (`/api/sandbox`)
+
+The `/api/sandbox` REST API provides control plane actions for agent workspaces, Content-Addressable Storage (CAS), speculative branching, and AST symbol resolution.
+
+### 1. Hydrate Workspace VFS (`GET /api/sandbox?action=hydrate`)
+**Query Parameters**:
+- `action=hydrate`
+- `username` (string, required)
+- `appSlug` (string, required)
+
+**Response**:
+```json
+{
+  "success": true,
+  "manifest": {
+    "username": "alex_dev",
+    "appSlug": "retro-canvas-game",
+    "version": 4,
+    "casRootHash": "e3b0c442...",
+    "fileCount": 3,
+    "totalSizeBytes": 4512,
+    "files": {
+      "app.js": { "path": "app.js", "sha256": "d4e5f6...", "size": 2450, "mimeType": "application/javascript; charset=utf-8" }
+    }
+  },
+  "files": [
+    { "path": "/index.html", "content": "..." },
+    { "path": "/app.js", "content": "..." },
+    { "path": "/style.css", "content": "..." }
+  ]
+}
+```
+
+### 2. Token-Compact Agent Brief (`GET /api/sandbox?action=get_agent_brief`)
+Returns lightweight file tree and symbol count for model context conservation.
+
+### 3. AST Symbol Map Lookup (`GET /api/sandbox?action=get_agent_symbol_map`)
+Returns extracted exported functions, React components, types, and API routes.
+
+### 4. Incremental CAS Delta Sync (`POST /api/sandbox`)
+**Body**:
+```json
+{
+  "action": "sync_cas_delta",
+  "username": "alex_dev",
+  "appSlug": "retro-canvas-game",
+  "passNumber": 2,
+  "filesToUpsert": [
+    { "path": "/app.js", "content": "// updated code" }
+  ]
+}
+```
+
+### 5. Speculative Branch Operations (`POST /api/sandbox`)
+- `action: "create_branch"` with `branchName`: Launches zero-copy isolated branch.
+- `action: "merge_branch"` with `branchName`: Atomically promotes branch to latest.
+- `action: "abort_branch"` with `branchName`: Discards branch.
+

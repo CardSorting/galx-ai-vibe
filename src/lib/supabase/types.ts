@@ -36,40 +36,73 @@ export type Database = {
     Tables: {
       agent_sessions: {
         Row: {
+          active_sandbox_pass: number
+          active_speculative_branches: Json
+          active_swarm_locks: Json
+          agent_checkpoints: Json
+          agent_last_lint_score: number
+          agent_reference_diagnostics: Json
+          agent_symbol_map: Json
+          agent_trajectory_count: number
           app_id: string | null
           buildspec: Json
           created_at: string
           id: string
+          last_agent_checkpoint: string | null
+          last_branch_merged_at: string | null
           messages: Json | null
           pass_number: number
           pass_snapshots: Json | null
           phase: string
+          sandbox_sync_status: string
           session_id: string
           updated_at: string
           user_id: string | null
         }
         Insert: {
+          active_sandbox_pass?: number
+          active_speculative_branches?: Json
+          active_swarm_locks?: Json
+          agent_checkpoints?: Json
+          agent_last_lint_score?: number
+          agent_reference_diagnostics?: Json
+          agent_symbol_map?: Json
+          agent_trajectory_count?: number
           app_id?: string | null
           buildspec: Json
           created_at?: string
           id?: string
+          last_agent_checkpoint?: string | null
+          last_branch_merged_at?: string | null
           messages?: Json | null
           pass_number?: number
           pass_snapshots?: Json | null
           phase?: string
+          sandbox_sync_status?: string
           session_id: string
           updated_at?: string
           user_id?: string | null
         }
         Update: {
+          active_sandbox_pass?: number
+          active_speculative_branches?: Json
+          active_swarm_locks?: Json
+          agent_checkpoints?: Json
+          agent_last_lint_score?: number
+          agent_reference_diagnostics?: Json
+          agent_symbol_map?: Json
+          agent_trajectory_count?: number
           app_id?: string | null
           buildspec?: Json
           created_at?: string
           id?: string
+          last_agent_checkpoint?: string | null
+          last_branch_merged_at?: string | null
           messages?: Json | null
           pass_number?: number
           pass_snapshots?: Json | null
           phase?: string
+          sandbox_sync_status?: string
           session_id?: string
           updated_at?: string
           user_id?: string | null
@@ -491,18 +524,38 @@ export type Database = {
       }
       apps: {
         Row: {
+          active_speculative_branches: Json
+          active_swarm_locks: Json
+          agent_last_lint_score: number
+          agent_symbol_map: Json
           app_slug: string
+          blob_count: number
+          cas_root_hash: string | null
           created_at: string
           current_pass_id: number
           description: string | null
           forked_from: Json | null
           forks_count: number
           id: string
+          integrity_status: string
+          last_agent_checkpoint: string | null
+          last_branch_merged_at: string | null
+          last_gc_run_at: string | null
           owner_id: string
           owner_username: string
+          parent_template_id: string | null
           passes_count: number
+          r2_sandbox_path: string | null
           root_app_origin: Json | null
+          sandbox_last_synced_at: string | null
+          sandbox_lease_expires_at: string | null
+          sandbox_lease_token: string | null
+          sandbox_manifest: Json | null
+          sandbox_version: number
           stars_count: number
+          storage_bytes_count: number
+          storage_quota_bytes: number
+          sync_ledger_version: number
           tags: string[] | null
           theme_config: Json | null
           title: string
@@ -511,18 +564,38 @@ export type Database = {
           visibility: string
         }
         Insert: {
+          active_speculative_branches?: Json
+          active_swarm_locks?: Json
+          agent_last_lint_score?: number
+          agent_symbol_map?: Json
           app_slug: string
+          blob_count?: number
+          cas_root_hash?: string | null
           created_at?: string
           current_pass_id?: number
           description?: string | null
           forked_from?: Json | null
           forks_count?: number
           id?: string
+          integrity_status?: string
+          last_agent_checkpoint?: string | null
+          last_branch_merged_at?: string | null
+          last_gc_run_at?: string | null
           owner_id: string
           owner_username: string
+          parent_template_id?: string | null
           passes_count?: number
+          r2_sandbox_path?: string | null
           root_app_origin?: Json | null
+          sandbox_last_synced_at?: string | null
+          sandbox_lease_expires_at?: string | null
+          sandbox_lease_token?: string | null
+          sandbox_manifest?: Json | null
+          sandbox_version?: number
           stars_count?: number
+          storage_bytes_count?: number
+          storage_quota_bytes?: number
+          sync_ledger_version?: number
           tags?: string[] | null
           theme_config?: Json | null
           title: string
@@ -531,18 +604,38 @@ export type Database = {
           visibility?: string
         }
         Update: {
+          active_speculative_branches?: Json
+          active_swarm_locks?: Json
+          agent_last_lint_score?: number
+          agent_symbol_map?: Json
           app_slug?: string
+          blob_count?: number
+          cas_root_hash?: string | null
           created_at?: string
           current_pass_id?: number
           description?: string | null
           forked_from?: Json | null
           forks_count?: number
           id?: string
+          integrity_status?: string
+          last_agent_checkpoint?: string | null
+          last_branch_merged_at?: string | null
+          last_gc_run_at?: string | null
           owner_id?: string
           owner_username?: string
+          parent_template_id?: string | null
           passes_count?: number
+          r2_sandbox_path?: string | null
           root_app_origin?: Json | null
+          sandbox_last_synced_at?: string | null
+          sandbox_lease_expires_at?: string | null
+          sandbox_lease_token?: string | null
+          sandbox_manifest?: Json | null
+          sandbox_version?: number
           stars_count?: number
+          storage_bytes_count?: number
+          storage_quota_bytes?: number
+          sync_ledger_version?: number
           tags?: string[] | null
           theme_config?: Json | null
           title?: string

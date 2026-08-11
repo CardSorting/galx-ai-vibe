@@ -145,9 +145,72 @@ const lineage = userOwnershipService.getForkTree('alex_dev', 'retro-canvas-game'
 
 ---
 
+## ⚡ Agent Dev Environment Sandbox API (`GET/POST /api/sandbox`)
+
+High-performance Content-Addressable Storage (CAS) sandbox interface for autonomous AI coding agents.
+
+### 1. Token-Compact Workspace Context Brief (`GET /api/sandbox?action=get_agent_brief`)
+**Request**:
+```http
+GET /api/sandbox?action=get_agent_brief&username=alex_dev&appSlug=retro-canvas-game HTTP/1.1
+Host: galx.ai
+```
+
+**Response**:
+```json
+{
+  "success": true,
+  "brief": {
+    "username": "alex_dev",
+    "appSlug": "retro-canvas-game",
+    "version": 4,
+    "casRootHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fileCount": 3,
+    "totalSizeBytes": 4512,
+    "symbolCount": 8,
+    "fileTree": [
+      { "path": "index.html", "size": 912, "sha256": "a1b2c3...", "updatedAt": 1786361600000 },
+      { "path": "app.js", "size": 2450, "sha256": "d4e5f6...", "updatedAt": 1786361600000 },
+      { "path": "style.css", "size": 1150, "sha256": "g7h8i9...", "updatedAt": 1786361600000 }
+    ]
+  }
+}
+```
+
+### 2. AST Symbol Graph Index Lookup (`GET /api/sandbox?action=get_agent_symbol_map`)
+**Request**:
+```http
+GET /api/sandbox?action=get_agent_symbol_map&username=alex_dev&appSlug=retro-canvas-game HTTP/1.1
+Host: galx.ai
+```
+
+**Response**:
+```json
+{
+  "success": true,
+  "symbolMap": {
+    "username": "alex_dev",
+    "appSlug": "retro-canvas-game",
+    "updatedAt": 1786361600000,
+    "symbols": [
+      { "name": "createParticles", "kind": "function", "path": "/app.js", "signature": "function createParticles()" },
+      { "name": "render", "kind": "function", "path": "/app.js", "signature": "function render()" }
+    ]
+  }
+}
+```
+
+### 3. Speculative Branch Management (`POST /api/sandbox`)
+- `action: "create_branch"`: Creates zero-copy branch `{ branchName: "spec_tailwind_v4" }`.
+- `action: "merge_branch"`: Promotes speculative branch manifest to `latest`.
+- `action: "abort_branch"`: Discards speculative branch.
+
+---
+
 ## 🧩 Standalone Web Component (`galx-app.js`)
 
 ```html
 <script type="module" src="https://galx.ai/widget/galx-app.js"></script>
 <galx-app username="alex_dev" slug="retro-canvas-game" width="100%" height="600px"></galx-app>
 ```
+
