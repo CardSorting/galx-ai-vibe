@@ -20,6 +20,11 @@ This wiki serves as the authoritative architectural repository for our academic 
 ### 🏛️ Architectural Decision Records (ADRs)
 - 🛡️ [ADR-012: Non-Destructive Extension Strategy](adr/ADR-012-NON-DESTRUCTIVE-EXTENSION-STRATEGY.md) — *Base Class Immutability & Single-Responsibility Subdirectory Isolation*.
 - 🤖 [ADR-013: LUMI AI Co-Pilot Floating Messenger Architecture](adr/ADR-013-LUMI-AI-MESSENGER-ARCHITECTURE.md) — *Floating LUMI AI Messenger, AST Code Diff Modal, and Cmd+K Integration*.
+- ⚡ [ADR-016: Cloudflare Workers AI Endpoint & @cf/zai-org/glm-4.7-Flash Model Strategy](adr/ADR-016-CLOUDFLARE-WORKERS-AI-LUMI-STRATEGY.md) — *Cloudflare Workers AI Endpoint & GLM-4.7-Flash Model Strategy*.
+- 📦 [ADR-017: Cloudflare R2 Object Storage Strategy for User-Generated Web Apps](adr/ADR-017-CLOUDFLARE-R2-USER-CONTENT-STORAGE-STRATEGY.md) — *Zero-Egress S3-Compatible Storage for Webapp Bundles & Pass Assets*.
+
+### 🤖 Agent Playbook & Handoff Knowledge
+- 📖 [Agent Playbook](agent/playbook.md) — *Validation Commands, Architecture Decisions, and Subsystem Discovery*.
 
 ### 📊 Benchmark Field Notes
 - 🧪 [Empirical Benchmark Performance Field Note](field-notes/BENCHMARK-PERFORMANCE-FIELD-NOTE.md) — *Microsecond Compilation & Memory Allocation Evaluation*.

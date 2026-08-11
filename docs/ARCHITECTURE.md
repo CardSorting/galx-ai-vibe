@@ -129,6 +129,12 @@ flowchart TD
 - Public read access for public/unlisted apps, user profiles, comments, and domain mappings.
 - Restricted write/update access enforcing `auth.uid() = owner_id` or `user_id = auth.uid()`.
 
+### 6. Cloudflare Workers AI & GLM-4.7-Flash Model Strategy (`@/lib/lumi`)
+- **OpenAI-Compatible REST API Endpoint**: `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/v1/chat/completions`.
+- **Default Inference Model**: `@cf/zai-org/glm-4.7-flash` with a 131,072 token context window.
+- **Decoupled Architecture**: `CloudflareHandler` ([`src/lib/lumi/cloudflare_handler.ts`](file:///Users/bozoegg/Desktop/GALX-AI/src/lib/lumi/cloudflare_handler.ts)) encapsulates model requests; `LumiService` ([`src/lib/lumi/lumi_service.ts`](file:///Users/bozoegg/Desktop/GALX-AI/src/lib/lumi/lumi_service.ts)) manages VFS snapshot state and provides local AST evolution fallback.
+- **REST Endpoint Diagnostics**: `GET /api/lumi?action=config` exposes active model metadata, context limits, and endpoint URLs.
+
 ---
 
 ## 🛡️ Mechanical Sympathy & Zero-GC Principles

@@ -109,6 +109,67 @@ Host: galx.ai
 
 ---
 
+### 4. LUMI Agent AI & Session VFS Service (`/api/lumi`)
+
+Provides VFS file streaming, code evolution via Cloudflare Workers AI model `@cf/zai-org/glm-4.7-flash`, snapshot rewinds, and provider status diagnostics.
+
+#### 4.1 Execute Code Evolution (`POST /api/lumi`)
+```json
+{
+  "action": "build",
+  "prompt": "Add Web Audio API synthesizer for retro sound effects"
+}
+```
+
+#### Response (`200 OK`):
+```json
+{
+  "entries": [
+    { "path": "/index.html", "content": "...", "updatedAt": 1786361600000 },
+    { "path": "/app.js", "content": "...", "updatedAt": 1786361600000 },
+    { "path": "/style.css", "content": "...", "updatedAt": 1786361600000 }
+  ],
+  "steps": [
+    {
+      "id": "step_1",
+      "role": "Architect",
+      "title": "Architecting Project Structure",
+      "detail": "Executed Cloudflare Workers AI endpoint [@cf/zai-org/glm-4.7-flash] (131,072 context tokens)",
+      "timestamp": 1786361600000,
+      "status": "completed"
+    }
+  ]
+}
+```
+
+#### 4.2 Inspect Provider Configuration (`GET /api/lumi?action=config`)
+```http
+GET /api/lumi?action=config HTTP/1.1
+Host: galx.ai
+```
+
+#### Response (`200 OK`):
+```json
+{
+  "isConfigured": true,
+  "model": {
+    "id": "@cf/zai-org/glm-4.7-flash",
+    "info": {
+      "maxTokens": 131072,
+      "contextWindow": 131072,
+      "supportsImages": false,
+      "supportsPromptCache": false,
+      "inputPrice": 0.06,
+      "outputPrice": 0.4,
+      "description": "GLM-4.7-Flash is a fast and efficient multilingual text generation model with a 131,072 token context window."
+    }
+  },
+  "endpoint": "https://api.cloudflare.com/client/v4/accounts/<account_id>/ai/v1"
+}
+```
+
+---
+
 ## ⚡ TypeScript Client SDK Usage (`user-ownership.ts` & `session-store.ts`)
 
 ### 1. Database User Profile & App Persistence:

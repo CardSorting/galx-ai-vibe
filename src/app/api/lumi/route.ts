@@ -10,6 +10,10 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(lumiService.getVfsEntries());
   }
 
+  if (action === 'config') {
+    return NextResponse.json(lumiService.getCloudflareInfo());
+  }
+
   const content = lumiService.getFile(file);
   if (!content) {
     return new NextResponse('File Not Found', { status: 404 });
@@ -49,6 +53,10 @@ export async function POST(req: NextRequest) {
     if (action === 'getFile') {
       const content = lumiService.getFile(path || '/index.html');
       return NextResponse.json({ content });
+    }
+
+    if (action === 'config') {
+      return NextResponse.json(lumiService.getCloudflareInfo());
     }
 
     return NextResponse.json({ error: 'Invalid action' }, { status: 400 });

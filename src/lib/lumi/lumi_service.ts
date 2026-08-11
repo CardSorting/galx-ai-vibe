@@ -1,5 +1,7 @@
 import { IncrementalCodeModifier } from './incremental_modifier';
 import { synthesizeRecursiveBuildBrief, GuidedSpecState } from './auto-agency-engine';
+import { CloudflareHandler, cloudflareHandler, CLOUDFLARE_DEFAULT_MODEL_ID } from './cloudflare_handler';
+import { r2StorageService, R2StorageService } from '../storage/r2_storage';
 
 export interface VfsEntry {
   path: string;
@@ -20,9 +22,34 @@ class LumiService {
   private vfsMap: Map<string, VfsEntry> = new Map();
   private snapshotHistory: Map<string, VfsEntry>[] = [];
   private currentSnapshotIndex = -1;
+  private cfHandler: CloudflareHandler = cloudflareHandler;
 
-  constructor() {
+  constructor(cfOptions?: { accountId?: string; apiToken?: string; modelId?: string }) {
+    if (cfOptions) {
+      this.cfHandler = new CloudflareHandler(cfOptions);
+    }
     this.initDefaultProject();
+  }
+
+  public getCloudflareInfo() {
+    return {
+      isConfigured: this.cfHandler.isConfigured(),
+      model: this.cfHandler.getModel(),
+      endpoint: this.cfHandler.getEndpointUrl(),
+      r2: r2StorageService.getConfigInfo(),
+    };
+  }
+
+  public setCloudflareHandler(handler: CloudflareHandler) {
+    this.cfHandler = handler;
+  }
+
+  public async syncWebappToR2(username: string, appSlug: string, passNumber = 1) {
+    if (!r2StorageService.isConfigured()) {
+      return null;
+    }
+    const files = this.getVfsEntries();
+    return await r2StorageService.uploadWebapp(username, appSlug, passNumber, files);
   }
 
   private initDefaultProject() {
@@ -285,38 +312,66 @@ canvas {
   }
 
   public async buildAppPrompt(prompt: string): Promise<{ entries: VfsEntry[]; steps: SwarmThoughtStep[]; guidedSpec?: GuidedSpecState }> {
-    const existingHtml = this.getFile('/index.html');
-    const existingJs = this.getFile('/app.js');
-    const existingCss = this.getFile('/style.css');
+    const existingHtml = this.getFile('/index.html') || '';
+    const existingJs = this.getFile('/app.js') || '';
+    const existingCss = this.getFile('/style.css') || '';
 
-    if (existingHtml && existingJs && existingCss) {
-      const evolved = IncrementalCodeModifier.evolveAppCode(
-        { html: existingHtml, js: existingJs, css: existingCss },
-        prompt
-      );
-      this.setFile('/index.html', evolved.html);
-      this.setFile('/app.js', evolved.js);
-      this.setFile('/style.css', evolved.css);
-    } else {
-      this.initDefaultProject();
+    let isCloudflareUsed = false;
+    let cfExplanation = '';
+
+    if (this.cfHandler.isConfigured()) {
+      try {
+        const evolved = await this.cfHandler.generateAppCode(
+          prompt,
+          existingHtml && existingJs && existingCss
+            ? { html: existingHtml, js: existingJs, css: existingCss }
+            : undefined
+        );
+        this.setFile('/index.html', evolved.html);
+        this.setFile('/app.js', evolved.js);
+        this.setFile('/style.css', evolved.css);
+        isCloudflareUsed = true;
+        cfExplanation = evolved.explanation || 'Evolved code via Cloudflare Workers AI @cf/zai-org/glm-4.7-flash';
+      } catch (err: any) {
+        console.warn('Cloudflare AI endpoint execution warning, falling back to AST patcher:', err);
+      }
+    }
+
+    if (!isCloudflareUsed) {
+      if (existingHtml && existingJs && existingCss) {
+        const evolved = IncrementalCodeModifier.evolveAppCode(
+          { html: existingHtml, js: existingJs, css: existingCss },
+          prompt
+        );
+        this.setFile('/index.html', evolved.html);
+        this.setFile('/app.js', evolved.js);
+        this.setFile('/style.css', evolved.css);
+      } else {
+        this.initDefaultProject();
+      }
     }
 
     this.saveSnapshot();
 
+    const modelInfo = this.cfHandler.getModel();
     const steps: SwarmThoughtStep[] = [
       {
         id: `step_1_${Date.now()}`,
         role: 'Architect',
         title: 'Architecting Project Structure',
-        detail: `Analyzing prompt: "${prompt}". Incremental AST code evolution...`,
+        detail: isCloudflareUsed
+          ? `Executed Cloudflare Workers AI endpoint [${modelInfo.id}] (${modelInfo.info.contextWindow.toLocaleString()} context tokens)`
+          : `Analyzing prompt: "${prompt}". Incremental AST code evolution...`,
         timestamp: Date.now(),
         status: 'completed',
       },
       {
         id: `step_2_${Date.now()}`,
         role: 'Builder',
-        title: 'Synthesizing Monolithic Code',
-        detail: 'Updating index.html, app.js, and style.css in SessionVfs...',
+        title: 'Synthesizing Code via LUMI Agent',
+        detail: isCloudflareUsed
+          ? `Cloudflare @cf/zai-org/glm-4.7-flash: ${cfExplanation}`
+          : 'Updating index.html, app.js, and style.css in SessionVfs...',
         timestamp: Date.now(),
         status: 'completed',
       },
