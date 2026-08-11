@@ -60,29 +60,44 @@ These rules assume the user has ZERO backend, SQL, or Supabase knowledge. The AI
 
 ---
 
-### Rule 5: Automated Self-Healing Verification Pipeline
-Before declaring any database task finished, the agent MUST run:
-```bash
-npm run db:verify
-```
-Which executes `supabase db lint` (security/RLS audit), `supabase db reset` (clean sandbox application), and `npm run db:types` (auto-generating TypeScript definitions).
+### Rule 5: Concurrency & Transactional Mutations
+- **Atomic Operations:** Never recalculate counters or balances client-side. Always use atomic SQL statements (`UPDATE accounts SET balance = balance - 1 WHERE id = (select auth.uid()) AND balance >= 1`) or RPC functions.
+- **Optimistic Locking:** Tables subject to multi-user edits MUST include a `version integer DEFAULT 1 NOT NULL` column and bump version on update (`UPDATE docs SET content = $1, version = version + 1 WHERE id = $2 AND version = $3`).
+- **UPSERT Safety:** `UPSERT` operations (`INSERT ... ON CONFLICT`) must explicitly define target conflict columns (`ON CONFLICT (id, organization_id)`).
 
+---
+
+### Rule 6: Advanced RLS Security & Performance
+- **Plan-Cached RLS Expressions:** Always wrap `auth.uid()` as `(select auth.uid())` inside RLS policies to allow Postgres query plan caching across execution steps.
+- **Separation of Concerns:** Do NOT combine `ALL` actions into a single blanket policy. Write separate, explicit policies for `SELECT`, `INSERT`, `UPDATE`, and `DELETE`.
+- **INSERT Owner Check:** `INSERT` policies MUST strictly validate `WITH CHECK (user_id = (select auth.uid()))`.
+
+---
+
+### Rule 7: Observability, Seed Data & Self-Healing Verification
+- **Dummy Seed Data Mandate:** Every schema change must include matching test seed data in `supabase/seed.sql` with at least 2 distinct test user accounts (`user_a` and `user_b`) to verify RLS isolation locally.
+- **Automated Verification Pipeline:** Before declaring any database task finished, the agent MUST run:
+  ```bash
+  npm run db:verify
+  ```
+  Which executes `supabase db lint` (security/RLS audit), `supabase db reset` (clean sandbox application with seeds), and `npm run db:types` (auto-generating TypeScript definitions).
 - **Zero-User Debugging Guarantee:** If linting, reset, or type generation fails, the agent MUST inspect the exact error output, fix the migration `.sql` file, and re-run verification until 0 errors remain. Never ask the user to debug SQL or database errors.
 
 ---
 
-### Rule 6: Seamless Frontend Integration & Auto-Typing
+### Rule 8: Seamless Frontend Integration & Auto-Typing
 - Immediately after `npm run db:verify` completes, the TypeScript definitions in `src/lib/supabase/types.ts` and `src/types/database.types.ts` are automatically updated.
 - The agent must immediately build/update the Next.js UI or API calls with 100% type safety.
 
 ---
 
-### Rule 7: Plain-English Non-Technical Delivery Report
+### Rule 9: Plain-English Non-Technical Delivery Report
 Whenever presenting completed backend work to the user:
 1. Provide a plain-English explanation of the feature (e.g., *"Added a user favorites system where logged-in users can save decks confidentially"*).
 2. Detail how privacy/security was enforced (e.g., *"Locked table with Row Level Security so User A cannot read or write User B's saved decks"*).
 3. Confirm automated test verification passed (0 lint warnings, clean local reset, types synced).
 4. Provide the exact 1-command instruction for cloud deployment when the user is ready (`npm run db:deploy`).
+
 
 
 
