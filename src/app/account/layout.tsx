@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LumiUrlSchema } from '@/lib/lumi/url-schema';
-import { LayoutDashboard, User, Package, ShieldCheck, ExternalLink, LogIn } from 'lucide-react';
+import { LayoutDashboard, User, Package, ShieldCheck, ExternalLink, LogIn, ChevronRight, Home } from 'lucide-react';
 import { useAuth } from '@/components/auth/AuthProvider';
 
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
@@ -40,8 +40,28 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
     },
   ];
 
+  const activeItem = navItems.find((i) => (i.exact ? pathname === i.href : pathname?.startsWith(i.href)));
+
   return (
     <div className="min-h-screen bg-[#08090C] text-slate-100 p-4 sm:p-8 max-w-7xl mx-auto space-y-8">
+      {/* Breadcrumbs Bar */}
+      <nav className="flex items-center gap-2 text-xs font-semibold text-slate-400">
+        <Link href="/" className="hover:text-amber-400 flex items-center gap-1 transition-colors">
+          <Home className="w-3.5 h-3.5" />
+          <span>Home</span>
+        </Link>
+        <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+        <Link href="/account" className="hover:text-amber-400 transition-colors">
+          Account
+        </Link>
+        {activeItem && !activeItem.exact && (
+          <>
+            <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+            <span className="text-amber-400 font-bold">{activeItem.label}</span>
+          </>
+        )}
+      </nav>
+
       {/* Top Header Bar */}
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-800/80 pb-6">
         <div>

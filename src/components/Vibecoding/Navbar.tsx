@@ -1,15 +1,17 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 import { UserMenu } from '@/components/auth/UserMenu';
 import { useAuth } from '@/components/auth/AuthProvider';
+import { Menu, X, Plus, LogIn, Sparkles, Home, Compass, LayoutDashboard, User } from 'lucide-react';
 
 export function Navbar() {
   const pathname = usePathname();
   const { user, profile } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const currentUsername = profile?.username || user?.user_metadata?.username || user?.email?.split('@')[0];
 
@@ -17,19 +19,19 @@ export function Navbar() {
   const createAppTarget = user ? LumiUrlSchema.getCreateAppUrl() : LumiUrlSchema.getSignupUrl(LumiUrlSchema.getCreateAppUrl());
 
   const navLinks = [
-    { href: '/', label: 'Home', icon: '🏠' },
-    { href: createAppTarget, label: 'New App', icon: '✨' },
-    { href: '/explore', label: 'Explore', icon: '🚀' },
-    { href: LumiUrlSchema.getAccountUrl('overview'), label: 'Dashboard', icon: '⚙️' },
-    { href: profileUrl, label: 'My Profile', icon: '👤' },
+    { href: '/', label: 'Home', icon: Home },
+    { href: createAppTarget, label: 'New App', icon: Sparkles },
+    { href: '/explore', label: 'Explore', icon: Compass },
+    { href: LumiUrlSchema.getAccountUrl('overview'), label: 'Dashboard', icon: LayoutDashboard },
+    { href: profileUrl, label: 'My Profile', icon: User },
   ];
 
   return (
-    <header className="w-full bg-[#08090c]/85 backdrop-blur-xl border-b border-slate-800/80 sticky top-0 z-40 px-4 sm:px-8 py-3 transition-all">
+    <header className="w-full bg-[#08090c]/90 backdrop-blur-xl border-b border-slate-800/80 sticky top-0 z-40 px-4 sm:px-8 py-3 transition-all">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
         {/* Brand Logo */}
         <div className="flex items-center gap-6">
-          <Link href="/" className="flex items-center gap-2 group">
+          <Link href="/" className="flex items-center gap-2.5 group">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-amber-500 via-orange-500 to-sky-500 flex items-center justify-center text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 group-hover:scale-105 transition-transform">
               ⚡
             </div>
@@ -37,13 +39,14 @@ export function Navbar() {
               <span className="text-lg font-black text-slate-100 tracking-tight group-hover:text-amber-400 transition-colors font-mono">
                 galx.ai
               </span>
-              <span className="text-[9px] font-bold text-amber-500 uppercase tracking-widest -mt-1">Vibecoding Studio</span>
+              <span className="text-[9px] font-extrabold text-amber-500 uppercase tracking-widest -mt-1">Vibecoding Studio</span>
             </div>
           </Link>
 
-          {/* Navigation Links */}
+          {/* Desktop Navigation Links */}
           <nav className="hidden md:flex items-center gap-1">
             {navLinks.map((link) => {
+              const Icon = link.icon;
               const isActive =
                 pathname === link.href ||
                 (link.href === '/account' && pathname?.startsWith('/account')) ||
@@ -52,13 +55,13 @@ export function Navbar() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-2 transition-all ${
                     isActive
-                      ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-md shadow-amber-500/5'
-                      : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
+                      ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30 shadow-md shadow-amber-500/10'
+                      : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent'
                   }`}
                 >
-                  <span>{link.icon}</span>
+                  <Icon className="w-3.5 h-3.5" />
                   <span>{link.label}</span>
                 </Link>
               );
@@ -66,20 +69,78 @@ export function Navbar() {
           </nav>
         </div>
 
-        {/* Right Section: User Profile & Account Switcher Dropdown */}
+        {/* Right Action Bar */}
         <div className="flex items-center gap-3">
           <Link
             href={createAppTarget}
-            className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-extrabold text-xs shadow-md shadow-amber-500/20 hover:brightness-110 transition-all"
+            className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-slate-950 font-black text-xs shadow-md shadow-amber-500/20 hover:brightness-110 active:scale-95 transition-all"
           >
-            <span>+</span>
+            <Plus className="w-4 h-4 stroke-[3]" />
             <span>Create App</span>
           </Link>
 
-          {/* Supabase Auth & User Dropdown */}
+          {!user && (
+            <Link
+              href={LumiUrlSchema.getLoginUrl(pathname)}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-900/90 text-slate-200 hover:text-amber-400 hover:border-amber-500/40 text-xs font-bold transition-all"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Sign In</span>
+            </Link>
+          )}
+
+          {/* User Menu / Avatar */}
           <UserMenu />
+
+          {/* Mobile Hamburger Toggle */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="md:hidden p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-slate-100 transition-colors"
+            aria-label="Toggle Navigation Menu"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Responsive Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="md:hidden mt-3 pt-3 border-t border-slate-800/80 space-y-1 animate-in slide-in-from-top-2 duration-200">
+          {navLinks.map((link) => {
+            const Icon = link.icon;
+            const isActive =
+              pathname === link.href ||
+              (link.href === '/account' && pathname?.startsWith('/account')) ||
+              (link.href !== '/' && link.href.startsWith('/u/') && pathname?.startsWith('/u/'));
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`w-full px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-3 transition-all ${
+                  isActive
+                    ? 'bg-amber-500/15 text-amber-400 border border-amber-500/30'
+                    : 'text-slate-300 hover:bg-slate-900 border border-transparent'
+                }`}
+              >
+                <Icon className="w-4 h-4 text-amber-400" />
+                <span>{link.label}</span>
+              </Link>
+            );
+          })}
+
+          <div className="pt-2">
+            <Link
+              href={createAppTarget}
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shadow-md"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Create New App</span>
+            </Link>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

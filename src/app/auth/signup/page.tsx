@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { createClient } from '@/lib/supabase/client';
 import { LumiUrlSchema } from '@/lib/lumi/url-schema';
-import { Shield, Mail, Lock, UserPlus, Sparkles, AlertCircle, User, AtSign, Eye, EyeOff, CheckCircle2, LogIn, KeyRound } from 'lucide-react';
+import { Shield, Mail, Lock, UserPlus, Sparkles, AlertCircle, User, AtSign, Eye, EyeOff, CheckCircle2, LogIn, KeyRound, ArrowLeft } from 'lucide-react';
 
 function SignupForm() {
   const router = useRouter();
@@ -258,8 +258,18 @@ function SignupForm() {
 
 export default function NativeSignupPage() {
   return (
-    <div className="min-h-screen bg-[#08090C] text-slate-100 flex items-center justify-center p-4 sm:p-8 relative overflow-hidden">
+    <div className="min-h-screen bg-[#08090C] text-slate-100 flex flex-col items-center justify-center p-4 sm:p-8 relative overflow-hidden">
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1f29370f_1px,transparent_1px),linear-gradient(to_bottom,#1f29370f_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_50%,#000_70%,transparent_100%)] pointer-events-none" />
+
+      <div className="w-full max-w-md mb-4 flex items-center justify-between z-10">
+        <Link
+          href="/"
+          className="flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-amber-400 transition-colors bg-slate-900/80 border border-slate-800 px-3.5 py-2 rounded-xl backdrop-blur-md shadow-sm"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Studio</span>
+        </Link>
+      </div>
 
       <Suspense fallback={<div className="w-full max-w-md h-[450px] bg-[#0d1017] rounded-3xl animate-pulse" />}>
         <SignupForm />
