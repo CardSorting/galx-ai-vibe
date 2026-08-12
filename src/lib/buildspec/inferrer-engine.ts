@@ -262,7 +262,22 @@ export class DynamicBuildSpecInferrer {
   }
 
   public static extractPrimaryConcept(userText: string): string {
-    const clean = userText
+    let input = userText || '';
+    if (input.includes('LIVING AGENCY BUILD BRIEF:')) {
+      const match = input.match(/LIVING AGENCY BUILD BRIEF:\s*([^\n]+)/i);
+      if (match && match[1]) {
+        input = match[1].trim();
+      }
+    }
+    if (input.includes('BUILD MANDATE') || input.includes('PROJECT SIGNAL')) {
+      const match = input.match(/Concept:\s*([^\n]+)/i);
+      if (match && match[1]) {
+        input = match[1].trim();
+      }
+    }
+
+    const clean = input
+      .replace(/={3,}/g, '')
       .replace(/^(?:please\s+)?(?:build|create|make|generate|design)\s+(?:me\s+)?/i, '')
       .replace(/^(?:i\s+want|i'd\s+like|we\s+need)\s+(?:an?\s+)?/i, '')
       .replace(/[*_`#]/g, '')
