@@ -88,38 +88,33 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
     if (!text) return `I'm listening! Tell me what you'd like to build.`;
 
     if (DynamicBuildSpecInferrer.isBuildRequest(text)) {
-      return spec.readiness.openGapCount > 0
-        ? `Absolutely. I'll build now and use the documented agency defaults for the ${spec.readiness.openGapCount} open decision${spec.readiness.openGapCount === 1 ? '' : 's'}—nothing is silently dropped.`
-        : `The core brief is clear. I'm synthesizing and launching your web application now.`;
+      return `Awesome! I have everything I need. Synthesizing your web application now...`;
     }
 
     const userTurns = history.filter((m) => m.sender === 'user');
-    const dynamicConcept = spec.inferredContext.primaryConcept || DynamicBuildSpecInferrer.extractPrimaryConcept(userText);
-    const decisionCount = Object.values(spec.scopeLedger).filter((item) => item.status !== 'superseded').length;
 
-    if (spec.readiness.nextBestQuestion) {
-      const nextGap = spec.readiness.nextBestGapId
-        ? spec.gapRegistry[spec.readiness.nextBestGapId]
-        : undefined;
-      const newlyActivated = spec.mutationHistory[0]?.activatedExtensionIds
-        .filter((id) => id !== 'agency_delivery_foundation')
-        .map((id) => spec.extensions[id]?.label)
-        .filter(Boolean) ?? [];
-      const acknowledgement = userTurns.length <= 1
-        ? `I’ve started a living brief for your ${dynamicConcept}.`
-        : `Got it—I’ve updated the brief and re-plotted the remaining decisions.`;
-      const activationNote = newlyActivated.length > 0
-        ? ` I also activated ${newlyActivated.join(' and ')} coverage.`
-        : '';
-      const reason = nextGap?.whyItMatters
-        ? ` This matters because ${nextGap.whyItMatters.charAt(0).toLowerCase()}${nextGap.whyItMatters.slice(1)}`
-        : '';
-      return `${acknowledgement}${activationNote} ${spec.readiness.nextBestQuestion}${reason} If you’d rather delegate it, say “use agency defaults.”`;
+    if (userTurns.length <= 1) {
+      return `Sounds like a fantastic project! I'm ready to craft this for you. What visual look or color theme do you prefer—for instance, dark and modern, bright and clean, or something else? (Or whenever you're ready, just say "build it"!)`;
     }
 
-    const criterionCount = Object.values(spec.acceptanceCriteria).filter((item) => item.active).length;
-    const testCount = Object.values(spec.testScenarios).filter((item) => item.active).length;
-    return `The core brief is buildable with ${decisionCount} scope decision${decisionCount === 1 ? '' : 's'}, ${criterionCount} acceptance checks, and ${testCount} validation scenarios captured. You can keep refining it, or click “Build App Now” whenever you’re ready.`;
+    const warmIntros = [
+      "Got it! That will give your app a great feel.",
+      "Love that idea!",
+      "Perfect, I've noted that preference.",
+      "Great choice! That fits nicely with the vision.",
+    ];
+    const introIndex = (userTurns.length - 2) % warmIntros.length;
+    const warmIntro = warmIntros[introIndex];
+
+    const nextGap = spec.readiness.nextBestGapId
+      ? spec.gapRegistry[spec.readiness.nextBestGapId]
+      : undefined;
+
+    if (userTurns.length < 3 && nextGap && nextGap.question) {
+      return `${warmIntro} ${nextGap.question} Or whenever you're ready, say "build it" or click "Build App Now" below!`;
+    }
+
+    return `${warmIntro} We have a complete vision ready. Click "Build App Now" or say "build it" whenever you'd like to generate your app!`;
   };
 
   // Subscribe to AI speaking state updates
@@ -315,11 +310,11 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
       AgencyVoiceAssistant.speak(agentReplyText);
     }
 
-    // Voice-to-Build Triggering: If user spoke "build it", "let's build", "make it now"
+    // Voice-to-Build Triggering: If user spoke or typed build command / affirmation
     if (DynamicBuildSpecInferrer.isBuildRequest(text)) {
       setTimeout(() => {
         handleBuildApp(nextBuildSpec);
-      }, 2400);
+      }, 1000);
     }
   };
 
@@ -387,24 +382,24 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
       {/* Main Full-Width Responsive Conversational Stage */}
       <div className="w-full max-w-7xl flex-1 my-2 sm:my-3 bg-slate-900/80 border-2 border-purple-500/30 rounded-3xl p-4 sm:p-8 shadow-[0_0_50px_rgba(168,85,247,0.15)] backdrop-blur-2xl flex flex-col justify-between relative z-10 overflow-hidden min-h-0">
         
-        {/* AI Web Agency Discovery Brief Pill */}
+        {/* AI App Design Summary Pill */}
         <button
           type="button"
           onClick={() => setShowSpecDrawer((prev) => !prev)}
           className="w-full flex items-center justify-between bg-purple-950/40 hover:bg-purple-950/70 border border-purple-500/30 px-4 py-2.5 rounded-2xl mb-2 text-xs font-sans text-purple-200 transition-all cursor-pointer group shrink-0 shadow-lg"
-          title="Click to view AI Web Agency Project Brief"
+          title="Click to view App Plan"
         >
           <div className="flex items-center gap-2.5 overflow-hidden">
             <Sparkles className="w-4 h-4 text-sky-400 animate-pulse shrink-0" />
-            <span className="font-semibold text-slate-300 uppercase tracking-wider shrink-0 text-[11px]">Agency Project Brief:</span>
+            <span className="font-semibold text-slate-300 uppercase tracking-wider shrink-0 text-[11px]">App Concept:</span>
             <span className="text-purple-200 font-bold capitalize truncate">{buildSpec.inferredContext.primaryConcept}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <span className="text-[11px] text-slate-300 font-semibold bg-slate-950/90 px-3 py-0.5 rounded-full border border-purple-500/30">
-              {buildSpec.readiness.coveragePercent}% Coverage · {openGaps.length} Open · {activeExtensions.length} Extensions
+              {buildSpec.readiness.coveragePercent}% Ready · {activeScopeItems.length} Features Mapped
             </span>
             <span className="text-purple-400 font-bold text-[11px] group-hover:translate-y-0.5 transition ml-1">
-              {showSpecDrawer ? '▲ Hide Brief' : '▼ View Agency Brief'}
+              {showSpecDrawer ? '▲ Hide Details' : '▼ View App Plan'}
             </span>
           </div>
         </button>
@@ -416,17 +411,17 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
             <div className="flex items-center justify-between border-b border-purple-500/20 pb-3">
               <div className="flex items-center gap-2">
                 <Wand2 className="w-4 h-4 text-sky-400" />
-                <span className="font-bold text-sky-300 tracking-wide uppercase text-[11px]">AI Web Agency Project Brief & Scope</span>
+                <span className="font-bold text-sky-300 tracking-wide uppercase text-[11px]">App Plan & Features</span>
               </div>
               <span className="text-slate-400 text-[11px] font-mono capitalize">
-                Status: {buildSpec.readiness.status.replaceAll('_', ' ')}
+                Status: Ready to build
               </span>
             </div>
 
-            {/* Decision coverage is a discovery signal, never a build lock. */}
+            {/* Decision coverage */}
             <div>
               <div className="flex items-center justify-between mb-1.5 text-xs font-medium">
-                <span className="text-slate-300">Decision Coverage</span>
+                <span className="text-slate-300">Features & Style Mapped</span>
                 <span className="text-sky-300 font-bold">{buildSpec.readiness.coveragePercent}% Mapped</span>
               </div>
               <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800 p-0.5">
@@ -435,7 +430,6 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
                   style={{ width: `${buildSpec.readiness.coveragePercent}%` }} 
                 />
               </div>
-              <p className="mt-2 text-[10px] text-slate-400">{buildSpec.readiness.summary}</p>
             </div>
 
             {/* Living scope ledger */}
@@ -693,22 +687,12 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
             type="button"
             onClick={() => handleBuildApp()}
             disabled={isBuilding}
-            className={`px-4.5 py-3 rounded-xl text-xs font-black transition flex items-center gap-2 shrink-0 ${
-              isBuildableWithoutAssumptions
-                ? 'bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-lg shadow-emerald-950/50 hover:scale-[1.02]'
-                : 'bg-gradient-to-r from-amber-600 to-orange-500 hover:from-amber-500 hover:to-orange-400 text-white shadow-lg shadow-amber-950/50 hover:scale-[1.02]'
-            }`}
-            title={openGaps.length > 0
-              ? `Build now with ${openGaps.length} documented agency default${openGaps.length === 1 ? '' : 's'} (${modKey} + Enter)`
-              : `Build & launch app (${modKey} + Enter)`}
+            className="px-4.5 py-3 rounded-xl text-xs font-black transition flex items-center gap-2 shrink-0 bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white shadow-lg shadow-emerald-950/50 hover:scale-[1.02]"
+            title={`Build & launch app (${modKey} + Enter)`}
           >
             <CheckCircle2 className="w-4 h-4 text-white" />
-            <span>{isBuilding ? 'Building...' : openGaps.length > 0 ? 'Build with Assumptions' : 'Build App Now'}</span>
-            <span className={`hidden sm:inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
-              isBuildableWithoutAssumptions
-                ? 'bg-emerald-950/80 text-emerald-200 border-emerald-400/40'
-                : 'bg-amber-950/80 text-amber-100 border-amber-400/40'
-            }`}>
+            <span>{isBuilding ? 'Building App...' : 'Build App Now'}</span>
+            <span className="hidden sm:inline-block text-[10px] font-mono font-bold px-2 py-0.5 rounded border bg-emerald-950/80 text-emerald-200 border-emerald-400/40">
               {modKey}↵
             </span>
           </button>

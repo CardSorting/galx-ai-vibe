@@ -143,18 +143,18 @@ const ARCHETYPE_IDENTITY_PATTERNS: Record<string, RegExp> = {
 };
 
 const FACET_LABELS: Record<ScopeFacet, string> = {
-  intent: 'Project intent',
-  audience: 'Primary audience',
-  experience: 'Core experience',
-  features: 'Feature scope',
-  structure: 'Pages and structure',
-  visual_direction: 'Visual direction',
-  content: 'Content plan',
-  data: 'Data source',
-  integrations: 'Integrations',
-  operations: 'Operational workflow',
-  constraints: 'Delivery constraints',
-  success_criteria: 'Success criteria',
+  intent: 'Main Goal',
+  audience: 'Target Audience',
+  experience: 'Core Action',
+  features: 'Features & Functions',
+  structure: 'Layout & Pages',
+  visual_direction: 'Visual Theme',
+  content: 'Content & Copy',
+  data: 'Data & Storage',
+  integrations: 'Integrations & Services',
+  operations: 'User Flow & Confirmations',
+  constraints: 'Design Constraints',
+  success_criteria: 'Key Success Criteria',
 };
 
 const SEVERITY_WEIGHT: Record<BriefGapSeverity, number> = {
@@ -273,7 +273,19 @@ export class DynamicBuildSpecInferrer {
   }
 
   public static isBuildRequest(text: string): boolean {
-    return /\b(?:build\s+(?:it|now|the app|app now)|let['’]?s\s+build|make\s+it\s+now|launch\s+(?:it|the app)|proceed\s+with\s+the\s+build)\b/i.test(text);
+    const clean = text.trim().toLowerCase();
+    if (!clean) return false;
+
+    // Explicit build commands or triggers
+    const buildKeywords = /\b(?:build|build\s+it|build\s+now|build\s+app|build\s+the\s+app|let['’]?s\s+build|make\s+it|create\s+it|launch\s+it|ship\s+it|start\s+building|proceed|generate|create\s+app|make\s+the\s+app)\b/i;
+
+    // Conversational affirmations / approvals
+    const affirmationKeywords = /\b(?:go\s+ahead|looks?\s+good|looks?\s+great|sounds?\s+good|sounds?\s+great|perfect|that\s+works?|let['’]?s\s+do\s+it|let['’]?s\s+go|ready|i['’]?m\s+ready|that['’]?s\s+all|done|finish)\b/i;
+
+    // Short positive user responses
+    const shortAffirmations = /^(?:yes|yeah|sure|ok|okay|do\s+it|build|make\s+it|start|go)[!.]*$/i;
+
+    return buildKeywords.test(clean) || affirmationKeywords.test(clean) || shortAffirmations.test(clean);
   }
 
   public static inferFromUserTurn(prevSpec: DynamicBuildSpec, userText: string): DynamicBuildSpec {
@@ -829,50 +841,50 @@ export class DynamicBuildSpecInferrer {
         'gap_project_intent',
         'intent',
         FACET_LABELS.intent,
-        'What are we building, and what should it help someone accomplish?',
-        'The team needs a stable product direction before choosing a useful experience.',
+        "What's the main goal of your app?",
+        'Helps shape the overall layout and core features.',
         'blocking',
-        'Create a focused, polished web experience around the stated concept with one obvious primary action.',
+        'Create a focused, polished web experience around the main goal.',
         intent?.id,
       ),
       this.makeGap(
         'gap_core_experience',
         'experience',
         FACET_LABELS.experience,
-        'What is the one core action or journey this first version must make excellent?',
-        'A strong first version needs a primary user loop; a long feature inventory is not required.',
+        'What main action should users take when they open the app?',
+        'Keeps the home screen clear and easy to navigate.',
         'blocking',
-        'Center the first version on the clearest action implied by the concept, with a useful happy path and empty state.',
+        'Center the app on the primary action with intuitive interaction.',
         experience?.id,
       ),
       this.makeGap(
         'gap_primary_audience',
         'audience',
         FACET_LABELS.audience,
-        'Who is the primary user, and what context are they in when they use this?',
-        'Audience context changes language, density, trust cues, and interaction choices.',
+        'Who is the main audience for this app?',
+        'Helps tailor the language, tone, and design density.',
         'important',
-        'Design for a general first-time user: plain language, guided hierarchy, and no assumed domain expertise.',
+        'Design for a general user with clean visual hierarchy.',
         audience?.id,
       ),
       this.makeGap(
         'gap_visual_direction',
         'visual_direction',
         FACET_LABELS.visual_direction,
-        'Do you have a visual direction or references, or should the agency establish one?',
-        'Visual direction should support the product and audience rather than satisfy an arbitrary style phase.',
+        'What look or theme do you prefer—like dark and modern, or light and clean?',
+        'Sets the visual feel and color scheme.',
         'important',
-        'Establish a distinctive, restrained visual system suited to the product, with strong hierarchy and accessible contrast.',
+        'Establish a sleek, balanced visual style with high contrast.',
         visual?.id,
       ),
       this.makeGap(
         'gap_success_criteria',
         'success_criteria',
         FACET_LABELS.success_criteria,
-        'What would make this first version feel successful?',
-        'A simple success signal helps the build favor outcomes over decorative scope.',
+        'What key feature will make this app feel complete for you?',
+        'Ensures the first build hits your main target.',
         'advisory',
-        'Optimize for a first-time user completing the primary journey without explanation.',
+        'Optimize for a seamless user experience.',
         success?.id,
       ),
     ];
@@ -885,10 +897,10 @@ export class DynamicBuildSpecInferrer {
           'gap_content_source',
           'content',
           FACET_LABELS.content,
-          'Will you provide production content and assets, or should the first build use realistic placeholders?',
-          'Content volume and quality determine layout fidelity.',
+          'Would you like me to include realistic sample content and images?',
+          'Populates the app so it looks great right away.',
           'advisory',
-          'Use concise, realistic placeholder copy and coherent royalty-free-style image placeholders that are easy to replace.',
+          'Use clear sample copy and high-quality placeholder images.',
           content?.id,
         ),
       );
@@ -902,10 +914,10 @@ export class DynamicBuildSpecInferrer {
           'gap_data_source',
           'data',
           FACET_LABELS.data,
-          'What data source should power this, and is real data available for the first build?',
-          'The answer determines whether to build a live integration or a replaceable prototype boundary.',
+          'Should I include sample data so you can test interactive features immediately?',
+          'Ensures lists and forms work out of the box.',
           'important',
-          'Use typed local seed data behind a small repository/service boundary so a real source can replace it later.',
+          'Use responsive sample data ready for user testing.',
           data?.id,
         ),
       );
@@ -918,10 +930,10 @@ export class DynamicBuildSpecInferrer {
           'gap_payment_flow',
           'integrations',
           'Payment flow',
-          'Should checkout connect to a payment provider now, and if so which one?',
-          'Payment behavior affects trust states, errors, and the boundary between demo and production.',
+          'Would you like a demo checkout process included?',
+          'Lets users experience purchasing without real charges.',
           'important',
-          'Build a clearly labeled simulated checkout with provider-ready interfaces; do not imply that real charges occur.',
+          'Build a simulated checkout modal with realistic confirmation states.',
           payments?.id,
         ),
       );
@@ -934,10 +946,10 @@ export class DynamicBuildSpecInferrer {
           'gap_operational_workflow',
           'operations',
           FACET_LABELS.operations,
-          'What happens behind the scenes after the user completes the main action?',
-          'Confirmations, moderation, and ownership states are easy to miss in front-stage discovery.',
+          'Should we show a confirmation message after an action is completed?',
+          'Gives instant visual feedback when actions succeed.',
           'important',
-          'Show a credible confirmation state and model the next operational step without inventing a full admin system.',
+          'Show clear success states and confirmation notices.',
           operations?.id,
         ),
       );

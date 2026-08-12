@@ -1,9 +1,8 @@
-'use client';
-
 import React, { useState } from 'react';
 import { HeroAppCanvas } from './HeroAppCanvas';
 import { QrShareModal } from './QrShareModal';
 import { FloatingAgentBubbleWidget } from './FloatingAgentBubbleWidget';
+import { BuildingTransitionOverlay } from './BuildingTransitionOverlay';
 import { CardSelectionState } from '@/lib/lumi/card-sorting-engine';
 import { DynamicBuildSpec } from '@/lib/buildspec';
 import Link from 'next/link';
@@ -35,17 +34,25 @@ export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
   passNumber = 1,
 }) => {
   const [isQrOpen, setIsQrOpen] = useState(false);
-  const appTitle = selections.concept?.title || 'Live Application';
+  const appTitle = selections.concept?.title || buildSpec?.inferredContext.primaryConcept || 'Live Application';
 
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans relative">
+      {/* High-Tech Building Transition Screen */}
+      {isBuilding && (
+        <BuildingTransitionOverlay
+          prompt={selections.concept?.title || buildSpec?.inferredContext.primaryConcept || 'Custom Application'}
+          isBuilding={isBuilding}
+        />
+      )}
+
       {/* Sleek Minimalist Top Header Navigation */}
       <header className="flex items-center justify-between px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 shrink-0 backdrop-blur-xl z-20">
         {/* Left App Identity */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-purple-200 text-xs font-black shadow">
             <Sparkles className="w-3.5 h-3.5 text-sky-400 animate-pulse" />
-            <span>{appTitle}</span>
+            <span className="capitalize">{appTitle}</span>
           </div>
 
           <span className="hidden sm:inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/20">

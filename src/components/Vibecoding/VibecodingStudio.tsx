@@ -45,7 +45,7 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
   } = useAgentSession(sessionId, fallbackPrompt);
 
   const [isBuilding, setIsBuilding] = useState(false);
-  const [serverUrl] = useState<string>('/api/lumi?file=/index.html');
+  const [serverUrl, setServerUrl] = useState<string>('/api/lumi?file=/index.html');
   const [currentPrompt, setCurrentPrompt] = useState<string>(fallbackPrompt);
 
   useEffect(() => {
@@ -77,20 +77,28 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
   ) => {
     setCurrentPrompt(finalDeliberatedPrompt);
     setIsBuilding(true);
+    // Switch to app_stage immediately so user sees the BuildingTransitionOverlay
+    setPhase('app_stage');
 
     try {
       recordPassCompilation(finalDeliberatedPrompt);
-      await fetch('/api/lumi', {
+      const res = await fetch('/api/lumi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'build', prompt: finalDeliberatedPrompt }),
       });
+
+      if (!res.ok) {
+        console.warn(`Build POST returned status ${res.status}`);
+      }
+
+      // Force iframe refresh with cache buster
+      setServerUrl(`/api/lumi?file=/index.html&t=${Date.now()}`);
       AudioFeedbackEngine.playBuildCompleteChime();
     } catch (err) {
       console.error('Build error:', err);
     } finally {
       setIsBuilding(false);
-      setPhase('app_stage');
     }
   };
 
@@ -105,11 +113,18 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
     setIsBuilding(true);
     try {
       recordPassCompilation(prompt);
-      await fetch('/api/lumi', {
+      const res = await fetch('/api/lumi', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'build', prompt }),
       });
+
+      if (!res.ok) {
+        console.warn(`Follow-up POST returned status ${res.status}`);
+      }
+
+      // Force iframe refresh with cache buster
+      setServerUrl(`/api/lumi?file=/index.html&t=${Date.now()}`);
       AudioFeedbackEngine.playBuildCompleteChime();
       incrementPass();
     } catch (err) {

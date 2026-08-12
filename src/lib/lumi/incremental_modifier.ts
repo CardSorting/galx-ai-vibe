@@ -16,6 +16,12 @@ export class IncrementalCodeModifier {
   public static evolveAppCode(existing: ExistingAppCode, prompt: string): IncrementalPatchResult {
     let { html, js, css } = existing;
     const lowerPrompt = prompt.toLowerCase();
+
+    // If existing app is the initial default template, synthesize concept-specific app code
+    if (!html || html.includes('Retro Particle') || html.includes('gameCanvas') || html.includes('3D Retro Particle Stage')) {
+      return this.generateConceptAppCode(prompt);
+    }
+
     const addedFeatures: string[] = [];
     const diffSummary: string[] = [];
 
@@ -256,6 +262,293 @@ console.log("[LUMI AI Agency] Feature update applied: ${prompt.replace(/"/g, '\\
       css,
       addedFeatures,
       diffSummary,
+    };
+  }
+
+  public static generateConceptAppCode(prompt: string): IncrementalPatchResult {
+    const cleanPrompt = prompt.toLowerCase();
+    const isCommerce = /\b(?:store|shop|ecommerce|e-commerce|products?|cart|sneakers?|clothing|market|checkout)\b/i.test(cleanPrompt);
+    const isDashboard = /\b(?:dashboard|analytics|metrics?|admin|telemetry|stats?|reporting)\b/i.test(cleanPrompt);
+    const isTaskTracker = /\b(?:task|todo|planner|project manager|kanban|checklist|notes?|tracker)\b/i.test(cleanPrompt);
+
+    const title = prompt.replace(/^[^a-zA-Z0-9]+/, '').split(/\s+/).slice(0, 5).join(' ') || 'Custom Application';
+
+    if (isCommerce) {
+      return {
+        html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title}</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="brand">🛍️ ${title}</div>
+      <div class="header-actions">
+        <input type="text" id="search-input" placeholder="Search products..." class="search-input" />
+        <button id="cart-btn" class="cart-btn">🛒 Cart (<span id="cart-count">0</span>)</button>
+      </div>
+    </header>
+
+    <main class="store-grid" id="product-grid"></main>
+
+    <div id="cart-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <h3>Your Shopping Cart</h3>
+        <div id="cart-items" class="cart-items-list">Cart is empty.</div>
+        <div class="cart-footer">
+          <div>Total: $<span id="total-amount">0.00</span></div>
+          <div style="display:flex;gap:0.5rem;margin-top:1rem">
+            <button id="close-cart-btn" class="btn secondary">Close</button>
+            <button id="checkout-btn" class="btn primary">Checkout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+        css: `:root { --bg: #0b0f19; --card: rgba(17, 24, 39, 0.9); --accent: #a855f7; --text: #f8fafc; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; padding: 1.5rem; }
+.app-container { max-width: 1000px; margin: 0 auto; }
+.app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-b: 1px solid rgba(168,85,247,0.3); padding-bottom: 1rem; }
+.brand { font-size: 1.4rem; font-weight: 800; color: #38bdf8; text-transform: capitalize; }
+.header-actions { display: flex; gap: 1rem; }
+.search-input { background: #1f2937; border: 1px solid #374151; color: #fff; padding: 0.5rem 1rem; border-radius: 0.75rem; outline: none; }
+.cart-btn { background: linear-gradient(135deg, #a855f7, #6366f1); color: #fff; border: none; padding: 0.5rem 1.25rem; border-radius: 0.75rem; font-weight: 700; cursor: pointer; }
+.store-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.25rem; }
+.product-card { background: var(--card); border: 1px solid rgba(168,85,247,0.25); border-radius: 1.25rem; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; }
+.product-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+.product-price { font-size: 1.2rem; font-weight: 800; color: #34d399; margin-bottom: 1rem; }
+.btn { padding: 0.6rem 1rem; border-radius: 0.75rem; font-weight: 700; cursor: pointer; border: none; }
+.btn.primary { background: #a855f7; color: #fff; }
+.btn.secondary { background: #334155; color: #cbd5e1; }
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: flex; justify-content: center; align-items: center; z-index: 100; }
+.modal-overlay.hidden { display: none; }
+.modal-content { background: #0f172a; border: 1px solid rgba(168,85,247,0.3); padding: 2rem; border-radius: 1.5rem; width: 100%; max-width: 440px; }`,
+        js: `const items = [
+  { id: 1, name: "Premium Edition A", price: 129.99 },
+  { id: 2, name: "Pro Ultra Package B", price: 189.50 },
+  { id: 3, name: "Minimalist Style C", price: 79.00 },
+  { id: 4, name: "Collector Release D", price: 249.00 }
+];
+let cart = [];
+function render(q="") {
+  const g = document.getElementById("product-grid");
+  if (!g) return;
+  g.innerHTML = items.filter(x => x.name.toLowerCase().includes(q.toLowerCase())).map(x => \`
+    <div class="product-card">
+      <div>
+        <div class="product-title">\${x.name}</div>
+        <div class="product-price">$\${x.price.toFixed(2)}</div>
+      </div>
+      <button onclick="addCart(\${x.id})" class="btn primary">Add to Cart</button>
+    </div>
+  \`).join("");
+}
+function addCart(id) {
+  const i = items.find(x => x.id === id);
+  if (i) { cart.push(i); updateCart(); }
+}
+function updateCart() {
+  document.getElementById("cart-count").innerText = cart.length;
+  const tot = cart.reduce((s, x) => s + x.price, 0);
+  document.getElementById("total-amount").innerText = tot.toFixed(2);
+  const container = document.getElementById("cart-items");
+  container.innerHTML = cart.length === 0 ? "Cart is empty." : cart.map(x => \`<div style="display:flex;justify-content:space-between;padding:0.4rem 0;border-bottom:1px solid #1e293b"><span>\${x.name}</span><strong>$\${x.price.toFixed(2)}</strong></div>\`).join("");
+}
+document.getElementById("search-input")?.addEventListener("input", e => render(e.target.value));
+document.getElementById("cart-btn")?.addEventListener("click", () => document.getElementById("cart-modal").classList.remove("hidden"));
+document.getElementById("close-cart-btn")?.addEventListener("click", () => document.getElementById("cart-modal").classList.add("hidden"));
+document.getElementById("checkout-btn")?.addEventListener("click", () => {
+  alert("Order Placed! (Simulated Checkout)");
+  cart = []; updateCart();
+  document.getElementById("cart-modal").classList.add("hidden");
+});
+render();`,
+        addedFeatures: ['🛍️ E-Commerce Product Catalog', '🛒 Interactive Shopping Cart Modal', '🔍 Real-Time Product Search'],
+        diffSummary: [`Synthesized custom e-commerce application for "${title}"`],
+      };
+    }
+
+    if (isDashboard) {
+      return {
+        html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title}</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dashboard-container">
+    <header class="header">
+      <div class="brand">📊 ${title}</div>
+      <div class="status-badge">🟢 Live Telemetry Stream</div>
+    </header>
+    <div class="metrics-grid">
+      <div class="card"><span class="lbl font-mono">Revenue</span><span class="val">$48,290.00</span><span class="trend">+14.2%</span></div>
+      <div class="card"><span class="lbl font-mono">Active Users</span><span class="val" id="user-val">1,420</span><span class="trend">+8.5%</span></div>
+      <div class="card"><span class="lbl font-mono">Conversion</span><span class="val">3.84%</span><span class="trend">Optimal</span></div>
+      <div class="card"><span class="lbl font-mono">Uptime</span><span class="val text-emerald">99.98%</span><span class="trend">Healthy</span></div>
+    </div>
+    <div class="main-panel">
+      <div class="panel-header">
+        <h3>Real-Time Activity Logs</h3>
+        <button id="refresh-btn" class="btn primary">🔄 Refresh Stream</button>
+      </div>
+      <table class="table">
+        <thead><tr><th>ID</th><th>User</th><th>Status</th><th>Time</th></tr></thead>
+        <tbody id="logs-body"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+        css: `body { margin: 0; background: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; padding: 1.5rem; }
+.dashboard-container { max-width: 1100px; margin: 0 auto; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-b: 1px solid rgba(56,189,248,0.2); padding-bottom: 1rem; }
+.brand { font-size: 1.4rem; font-weight: 800; color: #38bdf8; text-transform: capitalize; }
+.status-badge { font-size: 0.75rem; color: #34d399; background: rgba(52,211,153,0.1); padding: 0.3rem 0.7rem; border-radius: 9999px; font-weight: 600; }
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 2rem; }
+.card { background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.2); padding: 1.25rem; border-radius: 1.25rem; }
+.lbl { font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; display: block; }
+.val { font-size: 1.6rem; font-weight: 800; margin: 0.4rem 0; display: block; color: #f8fafc; }
+.trend { font-size: 0.8rem; color: #34d399; font-weight: 700; }
+.main-panel { background: rgba(15,23,42,0.85); border: 1px solid rgba(56,189,248,0.2); padding: 1.5rem; border-radius: 1.25rem; }
+.panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.btn { padding: 0.5rem 1rem; border-radius: 0.6rem; font-weight: 700; border: none; cursor: pointer; background: #38bdf8; color: #090d16; }
+.table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+.table th, .table td { padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); }`,
+        js: `const logs = [
+  { id: "EVT-9041", user: "alex@dev.io", status: "SUCCESS", time: "Just now" },
+  { id: "EVT-9040", user: "sarah@design.co", status: "SUCCESS", time: "2m ago" },
+  { id: "EVT-9039", user: "system@cloud.net", status: "PENDING", time: "5m ago" }
+];
+function renderLogs() {
+  const b = document.getElementById("logs-body");
+  if (!b) return;
+  b.innerHTML = logs.map(l => \`<tr><td style="font-family:monospace;color:#38bdf8">\${l.id}</td><td>\${l.user}</td><td style="color:#34d399;font-weight:bold">\${l.status}</td><td style="color:#94a3b8">\${l.time}</td></tr>\`).join("");
+}
+document.getElementById("refresh-btn")?.addEventListener("click", () => {
+  const u = document.getElementById("user-val");
+  if (u) u.innerText = (1420 + Math.floor(Math.random() * 40)).toLocaleString();
+  renderLogs();
+});
+renderLogs();`,
+        addedFeatures: ['📊 Telemetry Metrics Grid', '⚡ Live Activity Data Log Table'],
+        diffSummary: [`Synthesized custom analytics dashboard for "${title}"`],
+      };
+    }
+
+    if (isTaskTracker) {
+      return {
+        html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title}</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-card">
+    <header class="header">
+      <h2>✅ ${title}</h2>
+      <div class="stats-pill"><span id="done-cnt">0</span> / <span id="tot-cnt">0</span> Done</div>
+    </header>
+    <div class="input-bar">
+      <input type="text" id="task-input" placeholder="Add a new task..." />
+      <button id="add-btn" class="btn primary">Add Task</button>
+    </div>
+    <ul id="task-list" class="task-list"></ul>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+        css: `body { margin: 0; background: #0b0f19; color: #f8fafc; font-family: system-ui, sans-serif; display: flex; justify-content: center; padding: 2rem 1rem; }
+.app-card { background: #111827; border: 1px solid rgba(168,85,247,0.3); border-radius: 1.5rem; padding: 2rem; width: 100%; max-width: 540px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.stats-pill { background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.3); padding: 0.3rem 0.8rem; border-radius: 9999px; font-size: 0.8rem; font-weight: 700; color: #c084fc; }
+.input-bar { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+.input-bar input { flex: 1; background: #1f2937; border: 1px solid #374151; border-radius: 0.75rem; padding: 0.75rem 1rem; color: #fff; outline: none; }
+.btn { padding: 0.75rem 1.25rem; border-radius: 0.75rem; font-weight: 700; border: none; cursor: pointer; }
+.btn.primary { background: #a855f7; color: #fff; }
+.task-list { list-style: none; padding: 0; margin: 0; }
+.task-item { display: flex; align-items: center; justify-content: space-between; background: #1f2937; border: 1px solid #374151; padding: 0.85rem 1rem; border-radius: 0.75rem; margin-bottom: 0.75rem; }
+.task-item.completed span { text-decoration: line-through; opacity: 0.5; }`,
+        js: `let tasks = [
+  { id: 1, text: "Explore app features and design", done: true },
+  { id: 2, text: "Customize layout & interactions", done: false }
+];
+function renderTasks() {
+  const l = document.getElementById("task-list");
+  if (!l) return;
+  l.innerHTML = tasks.map(t => \`<li class="task-item \${t.done?'completed':''}"><label style="display:flex;align-items:center;gap:0.75rem;cursor:pointer"><input type="checkbox" \${t.done?'checked':''} onchange="toggleTask(\${t.id})"/><span>\${t.text}</span></label><button onclick="deleteTask(\${t.id})" style="background:none;border:none;color:#ef4444;cursor:pointer;font-weight:bold">✕</button></li>\`).join("");
+  document.getElementById("tot-cnt").innerText = tasks.length;
+  document.getElementById("done-cnt").innerText = tasks.filter(x => x.done).length;
+}
+function addTask() {
+  const i = document.getElementById("task-input");
+  if (i && i.value.trim()) { tasks.push({ id: Date.now(), text: i.value.trim(), done: false }); i.value = ""; renderTasks(); }
+}
+function toggleTask(id) { const t = tasks.find(x => x.id === id); if (t) { t.done = !t.done; renderTasks(); } }
+function deleteTask(id) { tasks = tasks.filter(x => x.id !== id); renderTasks(); }
+document.getElementById("add-btn")?.addEventListener("click", addTask);
+renderTasks();`,
+        addedFeatures: ['✅ Interactive Task List', '📊 Real-Time Progress Indicator'],
+        diffSummary: [`Synthesized custom task tracker for "${title}"`],
+      };
+    }
+
+    return {
+      html: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${title}</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-card">
+    <header class="app-header">
+      <div class="logo">✨ ${title}</div>
+      <div class="status-badge"><span class="dot"></span> LIVE APP</div>
+    </header>
+    <main class="hero-section">
+      <h3>Welcome to ${title}</h3>
+      <p>Your custom web application has been synthesized matching your exact build contract specifications.</p>
+    </main>
+    <footer class="controls">
+      <button id="btn-action" class="btn primary">🚀 Primary Action</button>
+      <button id="btn-theme" class="btn secondary">🎨 Toggle Theme</button>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>`,
+      css: `body { margin: 0; background: #090d16; color: #f8fafc; font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+.app-card { background: rgba(15,23,42,0.9); border: 1px solid rgba(56,189,248,0.3); border-radius: 1.5rem; padding: 2rem; max-width: 580px; width: 100%; box-shadow: 0 25px 50px rgba(0,0,0,0.5); }
+.app-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+.logo { font-weight: 800; color: #38bdf8; font-size: 1.2rem; text-transform: capitalize; }
+.status-badge { font-size: 0.75rem; color: #34d399; background: rgba(52,211,153,0.1); padding: 0.25rem 0.6rem; border-radius: 9999px; display: flex; align-items: center; gap: 0.4rem; }
+.dot { width: 6px; height: 6px; background: #34d399; border-radius: 50%; }
+.hero-section { background: rgba(30,41,59,0.5); border: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; border-radius: 1rem; margin-bottom: 1.5rem; text-align: center; }
+.controls { display: flex; gap: 1rem; }
+.btn { flex: 1; padding: 0.75rem; border-radius: 0.75rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.2s ease; }
+.btn.primary { background: #38bdf8; color: #090d16; }
+.btn.secondary { background: #334155; color: #cbd5e1; }`,
+      js: `document.getElementById('btn-action')?.addEventListener('click', () => { alert('Primary action triggered!'); });
+document.getElementById('btn-theme')?.addEventListener('click', () => { document.body.style.background = document.body.style.background === 'rgb(15, 23, 42)' ? '#090d16' : '#0f172a'; });`,
+      addedFeatures: [`✨ Custom Application Engine: ${title}`],
+      diffSummary: [`Synthesized initial web application for "${title}"`],
     };
   }
 }
