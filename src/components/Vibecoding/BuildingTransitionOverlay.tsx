@@ -82,7 +82,7 @@ export const BuildingTransitionOverlay: React.FC<BuildingTransitionOverlayProps>
 }) => {
   const [activeStepId, setActiveStepId] = useState(1);
   const [completedStepIds, setCompletedStepIds] = useState<number[]>([]);
-  const [viewMode, setViewMode] = useState<'friendly' | 'code'>('friendly');
+  const [viewMode, setViewMode] = useState<'friendly' | 'code'>('code');
   const [isPaused, setIsPaused] = useState(false);
   const [speedMultiplier, setSpeedMultiplier] = useState<1 | 2 | 4>(1);
   const [streamedLinesCount, setStreamedLinesCount] = useState(4);
@@ -389,39 +389,58 @@ export const BuildingTransitionOverlay: React.FC<BuildingTransitionOverlayProps>
           </div>
         ) : (
           /* Code Stream Inspector Mode for Technical Users */
-          <div className="bg-slate-950 border border-purple-500/30 rounded-2xl overflow-hidden flex flex-col shadow-2xl">
-            <div className="bg-slate-900/90 border-b border-slate-800 px-4 py-2 flex items-center justify-between text-xs font-mono">
-              <span className="text-purple-300 font-bold flex items-center gap-2">
-                <FileCode className="w-4 h-4 text-purple-400" />
-                <span>/{currentStep.fileName}</span>
-              </span>
-              <span className="text-slate-400">
-                {currentLinesStreamed.length} / {activeCodeLines.length} lines
-              </span>
+          <div className="space-y-4">
+            {/* Friendly LUMI Speech Bubble */}
+            <div className="w-full bg-purple-950/60 border border-purple-500/30 p-3.5 rounded-2xl flex items-start gap-3 text-left shadow-inner">
+              <div className="w-8 h-8 rounded-xl bg-purple-500/20 border border-purple-500/40 flex items-center justify-center text-sky-300 shrink-0 mt-0.5">
+                <Bot className="w-4.5 h-4.5 text-sky-400 animate-pulse" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="text-[10px] font-bold text-sky-400 uppercase tracking-wider block mb-0.5">
+                  LUMI Live Code Stream Engine
+                </span>
+                <p className="text-xs sm:text-sm text-purple-100 font-medium leading-relaxed">
+                  {isAllStepsFinished
+                    ? "✨ All set! Code stream complete. Launching your application now!"
+                    : currentStep.lumiSpeech}
+                </p>
+              </div>
             </div>
 
-            <div
-              ref={codeContainerRef}
-              className="p-4 font-mono text-xs leading-relaxed max-h-64 overflow-y-auto bg-slate-950 text-slate-200 select-text"
-            >
-              {currentLinesStreamed.map((line, idx) => (
-                <div key={idx} className="flex items-start hover:bg-purple-950/20 px-1 py-0.5 rounded">
-                  <span className="w-8 text-right text-slate-600 select-none shrink-0 pr-3 font-mono text-[11px]">
-                    {idx + 1}
-                  </span>
-                  <span className="flex-1 whitespace-pre-wrap break-all">
-                    {currentStep.fileName === 'index.html' && (
-                      line.includes('<') ? <span className="text-pink-300 font-semibold">{line}</span> : <span className="text-slate-300">{line}</span>
-                    )}
-                    {currentStep.fileName === 'style.css' && (
-                      line.includes('{') || line.includes('}') ? <span className="text-purple-300 font-bold">{line}</span> : line.includes(':') ? <span className="text-sky-300">{line}</span> : <span className="text-emerald-300">{line}</span>
-                    )}
-                    {currentStep.fileName === 'app.js' && (
-                      line.includes('function') || line.includes('const') || line.includes('let') ? <span className="text-amber-300 font-semibold">{line}</span> : line.includes('addEventListener') ? <span className="text-emerald-300">{line}</span> : <span className="text-slate-200">{line}</span>
-                    )}
-                  </span>
-                </div>
-              ))}
+            <div className="bg-slate-950 border border-purple-500/30 rounded-2xl overflow-hidden flex flex-col shadow-2xl">
+              <div className="bg-slate-900/90 border-b border-slate-800 px-4 py-2 flex items-center justify-between text-xs font-mono">
+                <span className="text-purple-300 font-bold flex items-center gap-2">
+                  <FileCode className="w-4 h-4 text-purple-400" />
+                  <span>/{currentStep.fileName}</span>
+                </span>
+                <span className="text-slate-400">
+                  {currentLinesStreamed.length} / {activeCodeLines.length} lines
+                </span>
+              </div>
+
+              <div
+                ref={codeContainerRef}
+                className="p-4 font-mono text-xs leading-relaxed max-h-64 overflow-y-auto bg-slate-950 text-slate-200 select-text"
+              >
+                {currentLinesStreamed.map((line, idx) => (
+                  <div key={idx} className="flex items-start hover:bg-purple-950/20 px-1 py-0.5 rounded">
+                    <span className="w-8 text-right text-slate-600 select-none shrink-0 pr-3 font-mono text-[11px]">
+                      {idx + 1}
+                    </span>
+                    <span className="flex-1 whitespace-pre-wrap break-all">
+                      {currentStep.fileName === 'index.html' && (
+                        line.includes('<') ? <span className="text-pink-300 font-semibold">{line}</span> : <span className="text-slate-300">{line}</span>
+                      )}
+                      {currentStep.fileName === 'style.css' && (
+                        line.includes('{') || line.includes('}') ? <span className="text-purple-300 font-bold">{line}</span> : line.includes(':') ? <span className="text-sky-300">{line}</span> : <span className="text-emerald-300">{line}</span>
+                      )}
+                      {currentStep.fileName === 'app.js' && (
+                        line.includes('function') || line.includes('const') || line.includes('let') ? <span className="text-amber-300 font-semibold">{line}</span> : line.includes('addEventListener') ? <span className="text-emerald-300">{line}</span> : <span className="text-slate-200">{line}</span>
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
