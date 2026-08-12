@@ -34,7 +34,7 @@ export const AstCodeDiffInspectorModal: React.FC<AstCodeDiffInspectorModalProps>
                   Sub-ms SessionVfs AST
                 </span>
               </h3>
-              <p className="text-xs text-slate-400 font-mono">
+              <p className="text-xs text-slate-400 font-mono truncate max-w-md">
                 Prompt: "{promptSummary}"
               </p>
             </div>
@@ -49,7 +49,7 @@ export const AstCodeDiffInspectorModal: React.FC<AstCodeDiffInspectorModalProps>
         </div>
 
         {/* Code Diff Display Container */}
-        <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 font-mono text-xs space-y-2 overflow-x-auto max-h-80">
+        <div className="rounded-2xl bg-slate-950 border border-slate-800 p-4 font-mono text-xs space-y-2 overflow-y-auto overflow-x-hidden max-h-72 leading-relaxed break-words whitespace-pre-wrap scrollbar-thin">
           <div className="flex items-center justify-between text-[11px] text-slate-500 border-b border-slate-900 pb-2">
             <span className="flex items-center gap-1">
               <Terminal className="w-3.5 h-3.5 text-purple-400" /> /app.js AST Mutations

@@ -27,7 +27,7 @@ export const CodeDiffModal: React.FC<CodeDiffModalProps> = ({ isOpen, onClose, d
         </div>
 
         {/* Diff Content */}
-        <div className="p-5 space-y-2 max-h-80 overflow-y-auto font-mono text-xs">
+        <div className="p-5 space-y-2 max-h-80 overflow-y-auto overflow-x-hidden font-mono text-xs scrollbar-thin">
           {diffSummary.length === 0 ? (
             <div className="text-center text-slate-500 py-6 text-xs">
               No code modifications detected in this turn.
@@ -36,7 +36,7 @@ export const CodeDiffModal: React.FC<CodeDiffModalProps> = ({ isOpen, onClose, d
             diffSummary.map((diff, i) => (
               <div key={i} className="flex items-start gap-2 p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300">
                 <PlusCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{diff}</span>
+                <span className="leading-relaxed break-words whitespace-pre-wrap flex-1">{diff}</span>
               </div>
             ))
           )}
