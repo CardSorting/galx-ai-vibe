@@ -70,7 +70,8 @@ The database migration DDL in [`supabase/schema.sql`](supabase/schema.sql) inclu
 
 0. 🗺️ **[docs/INDEX.md](docs/INDEX.md)** — Master Architecture & Documentation Index Table of Contents.
 1. 🚀 **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — System sequence & flowchart diagrams, handle normalizer, edge middleware, Supabase & R2 CAS sandbox architecture.
-2. ⚡ **[docs/ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md](docs/ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md)** — Architectural Decision Record for Multi-Turn Context Session Engine, Context Token DSL & DAG Branching.
+2. ⚡ **[docs/ADR-020_STRIPE_PAYMENT_RAILS_AND_SUBSCRIPTION_USAGE_ENGINE.md](docs/ADR-020_STRIPE_PAYMENT_RAILS_AND_SUBSCRIPTION_USAGE_ENGINE.md)** — Architectural Decision Record for Stripe Payment Rails, Subscription Metering, HMAC Signatures & Ergonomic Checkout.
+3. ⚡ **[docs/ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md](docs/ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md)** — Architectural Decision Record for Multi-Turn Context Session Engine, Context Token DSL & DAG Branching.
 3. 📖 **[docs/MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md](docs/MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md)** — Multi-turn context sessions, 3-tiered memory model, Context Token DSL, AST code compaction, and DAG branching developer guide.
 4. ⚡ **[docs/ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md](docs/ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md)** — Architectural Decision Record for Cloudflare R2 CAS Sandbox Engine, Speculative Branching & Agent Ergonomics.
 5. 📜 **[docs/ADR-017_CLOUDFLARE_R2_USER_CONTENT_STORAGE_STRATEGY.md](docs/ADR-017_CLOUDFLARE_R2_USER_CONTENT_STORAGE_STRATEGY.md)** — Architectural Decision Record for Cloudflare R2 Object Storage pipeline.
