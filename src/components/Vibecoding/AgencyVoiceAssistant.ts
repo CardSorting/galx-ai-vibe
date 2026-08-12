@@ -83,7 +83,18 @@ export class AgencyVoiceAssistant {
 
     this.stop(); // Stop active playback
 
-    const cleanText = text.trim();
+    const cleanText = text
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '')
+      .replace(/<scratchpad>[\s\S]*?<\/scratchpad>/gi, '')
+      .replace(/===================================================[\s\S]*?===================================================/g, '')
+      .replace(/LIVING AGENCY BUILD BRIEF:[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/BUILD MANDATE[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/```[\s\S]*?```/gi, '')
+      .trim();
+
+    if (!cleanText) return;
+
     const ttsUrl = `/api/tts?text=${encodeURIComponent(cleanText)}`;
 
     // Try HTML5 Web Audio Element streaming first (great browser support & autoplay permission compatibility)

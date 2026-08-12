@@ -115,10 +115,16 @@ export class CloudflareHandler {
     }
 
     const data = await response.json();
-    const content = data.choices?.[0]?.message?.content;
+    let content = data.choices?.[0]?.message?.content;
     if (!content) {
       throw new Error('Cloudflare AI API returned an empty response choices payload.');
     }
+    // Sanitize internal model reasoning (<think>...</think>, <reasoning>...</reasoning>)
+    content = content
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '')
+      .replace(/<scratchpad>[\s\S]*?<\/scratchpad>/gi, '')
+      .trim();
     return content;
   }
 

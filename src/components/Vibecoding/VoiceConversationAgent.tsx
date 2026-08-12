@@ -29,6 +29,25 @@ export interface ChatMessage {
   timestamp: string;
 }
 
+export function sanitizeDisplayMessage(text: string): string {
+  if (!text) return '';
+  let cleaned = text
+    .replace(/<think>[\s\S]*?<\/think>/gi, '')
+    .replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '')
+    .replace(/<scratchpad>[\s\S]*?<\/scratchpad>/gi, '');
+
+  if (cleaned.includes('LIVING AGENCY BUILD BRIEF') || cleaned.includes('BUILD MANDATE')) {
+    cleaned = cleaned
+      .replace(/===================================================[\s\S]*?===================================================/g, '')
+      .replace(/LIVING AGENCY BUILD BRIEF:[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/BUILD MANDATE[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .trim();
+  }
+
+  cleaned = cleaned.replace(/```[\s\S]*?```/gi, '').trim();
+  return cleaned || "Brief aligned! Synthesizing code and launching your web application.";
+}
+
 interface VoiceConversationAgentProps {
   initialPrompt: string;
   onBuildApp: (finalDeliberatedPrompt: string, spec?: DynamicBuildSpec, messages?: ChatMessage[]) => void;
@@ -572,7 +591,7 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
                 >
                   <div className="flex items-start justify-between gap-3">
                     <p className="text-base sm:text-lg font-medium leading-relaxed whitespace-pre-wrap flex-1">
-                      {msg.text}
+                      {sanitizeDisplayMessage(msg.text)}
                     </p>
                     {isAssistant && (
                       <button

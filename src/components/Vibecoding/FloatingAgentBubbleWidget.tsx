@@ -25,6 +25,7 @@ import {
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
 import { AstCodeDiffInspectorModal } from './AstCodeDiffInspectorModal';
+import { sanitizeDisplayMessage } from './VoiceConversationAgent';
 import { 
   DynamicBuildSpec, 
   DynamicBuildSpecInferrer, 
@@ -442,7 +443,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                         : 'bg-slate-800/90 border border-slate-700/80 text-slate-100 rounded-2xl rounded-tl-sm font-medium'
                     }`}
                   >
-                    <p>{msg.text}</p>
+                    <p>{sanitizeDisplayMessage(msg.text)}</p>
 
                     {/* Fin Pass Evolution Card Attachment */}
                     {msg.evolution && (
