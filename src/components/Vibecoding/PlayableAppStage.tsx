@@ -34,15 +34,24 @@ export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
   passNumber = 1,
 }) => {
   const [isQrOpen, setIsQrOpen] = useState(false);
+  const [showOverlay, setShowOverlay] = useState(isBuilding);
+
+  React.useEffect(() => {
+    if (isBuilding) {
+      setShowOverlay(true);
+    }
+  }, [isBuilding]);
+
   const appTitle = selections.concept?.title || buildSpec?.inferredContext.primaryConcept || 'Live Application';
 
   return (
     <div className="h-screen w-screen flex flex-col bg-slate-950 text-slate-100 overflow-hidden font-sans relative">
       {/* High-Tech Building Transition Screen */}
-      {isBuilding && (
+      {showOverlay && (
         <BuildingTransitionOverlay
           prompt={selections.concept?.title || buildSpec?.inferredContext.primaryConcept || 'Custom Application'}
-          isBuilding={isBuilding}
+          isBuilding={isBuilding || showOverlay}
+          onComplete={() => setShowOverlay(false)}
         />
       )}
 

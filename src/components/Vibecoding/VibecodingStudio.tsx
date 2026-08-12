@@ -75,7 +75,14 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
     finalDeliberatedPrompt: string,
     spec?: DynamicBuildSpec
   ) => {
-    setCurrentPrompt(finalDeliberatedPrompt);
+    const userFacingTitle = spec?.inferredContext?.primaryConcept
+      || (finalDeliberatedPrompt.includes('LIVING AGENCY BUILD BRIEF:')
+          ? finalDeliberatedPrompt.match(/LIVING AGENCY BUILD BRIEF:\s*([^\n]+)/i)?.[1]?.trim()
+          : finalDeliberatedPrompt)
+      || fallbackPrompt
+      || 'Custom Application';
+
+    setCurrentPrompt(userFacingTitle);
     setIsBuilding(true);
     // Switch to app_stage immediately so user sees the BuildingTransitionOverlay
     setPhase('app_stage');

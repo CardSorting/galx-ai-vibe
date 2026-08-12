@@ -403,7 +403,10 @@ canvas {
         this.setFile('/app.js', evolved.js);
         this.setFile('/style.css', evolved.css);
       } else {
-        this.initDefaultProject();
+        const initialConcept = IncrementalCodeModifier.generateConceptAppCode(prompt);
+        this.setFile('/index.html', initialConcept.html);
+        this.setFile('/app.js', initialConcept.js);
+        this.setFile('/style.css', initialConcept.css);
       }
     }
 
