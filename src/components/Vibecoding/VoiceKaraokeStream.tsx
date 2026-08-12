@@ -1,15 +1,17 @@
 'use client';
 
 import React from 'react';
+import { sanitizeDisplayMessage } from './VoiceConversationAgent';
 
 interface VoiceKaraokeStreamProps {
   text: string;
 }
 
 export const VoiceKaraokeStream: React.FC<VoiceKaraokeStreamProps> = ({ text }) => {
-  if (!text) return null;
+  const cleanText = sanitizeDisplayMessage(text);
+  if (!cleanText) return null;
 
-  const words = text.split(' ');
+  const words = cleanText.split(' ');
 
   return (
     <div className="flex flex-wrap gap-1.5 border-l-4 border-purple-500 pl-3 py-1 font-black text-base sm:text-lg italic">

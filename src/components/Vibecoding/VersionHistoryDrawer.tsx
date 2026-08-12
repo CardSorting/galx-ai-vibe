@@ -1,5 +1,6 @@
 import React from 'react';
 import { History, RotateCcw, Clock, Check, X, ShieldCheck, Sliders, Sparkles } from 'lucide-react';
+import { sanitizeDisplayMessage } from './VoiceConversationAgent';
 
 interface VersionHistoryDrawerProps {
   isOpen: boolean;
@@ -86,7 +87,7 @@ export const VersionHistoryDrawer: React.FC<VersionHistoryDrawerProps> = ({
                   </div>
 
                   <p className="text-slate-200 font-medium line-clamp-2 leading-relaxed">
-                    "{turn.text}"
+                    "{sanitizeDisplayMessage(turn.text)}"
                   </p>
 
                   <div className="flex items-center justify-between pt-1 border-t border-slate-800/80">
