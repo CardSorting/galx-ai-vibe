@@ -365,3 +365,69 @@ CLOUDFLARE_API_TOKEN="your_cf_api_token" npm run dns:setup
 
 Script reference: [`scripts/setup-cloudflare-dns.mjs`](file:///Users/bozoegg/Desktop/GALX-AI/scripts/setup-cloudflare-dns.mjs).
 
+---
+
+## 💳 Stripe Billing & Metered Usage API Reference
+
+### 1. Process Stripe Checkout Session (`POST /api/billing/checkout`)
+
+Creates a Stripe Checkout Session or activates inline subscription state.
+
+#### Request Payload:
+```json
+{
+  "planId": "pro",
+  "billingCycle": "annual"
+}
+```
+
+#### Response Example:
+```json
+{
+  "success": true,
+  "simulated": false,
+  "sessionId": "cs_test_a1b2c3d4",
+  "checkoutUrl": "https://checkout.stripe.com/c/pay/cs_test_a1b2c3d4"
+}
+```
+
+### 2. Stripe Webhook Listener (`POST /api/webhooks/stripe`)
+
+Processes incoming Stripe events (`checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`) with signature verification.
+
+#### Request Headers:
+```http
+stripe-signature: t=1620000000,v1=5257a869e7eceedd...
+```
+
+### 3. Subscription & Usage Ledger (`GET /api/account/usage`)
+
+Returns metered build credit counts, storage bytes used, active app slots, and quota limits.
+
+#### Response Example:
+```json
+{
+  "monthlyBuildCount": 12,
+  "monthlyBuildLimit": 500,
+  "storageUsedBytes": 1048576,
+  "storageLimitBytes": 10737418240,
+  "activeAppsCount": 3,
+  "activeAppsLimit": 10
+}
+```
+
+### 4. Security Health Diagnostic (`GET /api/account/usage/security`)
+
+Audits rate limit alerts, optimistic concurrency version locks, and HMAC event signatures.
+
+#### Response Example:
+```json
+{
+  "status": "healthy",
+  "alertsCount": 0,
+  "versionLocksVerified": true,
+  "signaturesVerified": true
+}
+```
+
+

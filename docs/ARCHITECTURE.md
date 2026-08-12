@@ -164,6 +164,44 @@ flowchart LR
 2. **Automated DNS Provisioning**: Provisioning script [`scripts/setup-cloudflare-dns.mjs`](file:///Users/bozoegg/Desktop/GALX-AI/scripts/setup-cloudflare-dns.mjs) updates DNS records idempotently via Cloudflare API.
 3. **Vercel Edge Routing & SSL**: Vercel handles Next.js App Router serverless execution, Edge Middleware header rewrites, and automatic SSL certificate generation for apex and wildcard hostnames.
 
+### 8. Stripe Payment Rails, Subscription Usage Metering & Cryptographic Security Engine
+
+```mermaid
+flowchart TD
+    subgraph Client & Inline Checkout
+        User["User Checkout Request"] --> CheckoutPage["/checkout Page Route"]
+        CheckoutPage --> StripeAPI["POST /api/billing/checkout"]
+    end
+
+    subgraph Security & Entitlement Engine
+        LumiRoute["POST /api/lumi"] --> Guard["SubscriptionEntitlementGuard"]
+        Guard --> CheckEntitlement["assertBuildEntitlement()"]
+        CheckEntitlement -- "Limit Exceeded" --> QuotaError["402 Payment Required"]
+        CheckEntitlement -- "Quota Available" --> AIExecution["LLM Code Synthesis"]
+        AIExecution --> RecordUsage["recordUsageEvent()"]
+    end
+
+    subgraph Supabase Database Engine & Security Locks
+        RecordUsage --> RPC["record_metered_usage_event() RPC"]
+        RPC --> VersionLock["Optimistic Version Lock (version = version + 1)"]
+        VersionLock --> HMAC["HMAC SHA-256 Signature (usage_signature)"]
+        HMAC --> SecurityAlerts["usage_security_alerts Audit Table"]
+        HMAC --> Ledger["user_usage_ledger Table"]
+    end
+
+    StripeAPI --> StripeSDK["Stripe SDK / Session Generator"]
+    StripeSDK --> WebhookListener["POST /api/webhooks/stripe"]
+    WebhookListener --> VerifySig["Verify Stripe Signature"]
+    VerifySig --> UserSubs["user_subscriptions & user_stripe_customers Tables"]
+```
+
+1. **User Subscriptions Matrix (`user_subscriptions`)**: Stores plan tier (`starter`, `pro`, `enterprise`), billing cycle (`monthly`, `annual`), current period start/end timestamps, and active status.
+2. **Metered Usage Ledger (`user_usage_ledger`)**: Stores monthly build counts, storage usage in bytes, active app counts, custom domain counts, and quota limits (`monthly_build_limit`, `storage_limit_bytes`).
+3. **Pre-Execution Entitlement Assertion (`SubscriptionEntitlementGuard`)**: Middleware assertion that validates user build credits before LLM code synthesis. Returns HTTP 402 with structured quota details if limits are exceeded.
+4. **Idempotency Deduplication & Burst Rate Limiting**: Deduplicates incoming event requests using unique `idempotency_key` headers and restricts request bursts to 60-second windows.
+5. **Optimistic Version Locking & HMAC Event Signatures**: Prevents concurrency race conditions using optimistic version locks (`version = version + 1`) and calculates SHA-256 HMAC event signatures (`usage_signature`) via PostgreSQL `pgcrypto.hmac`.
+6. **Dedicated Inline Checkout Page (`/checkout`)**: Step-by-step checkout pipeline with live card formatting, automatic card network detection (Visa, Mastercard, Amex), sticky order summaries, and PCI-DSS Level 1 compliance badges.
+
 ---
 
 ## 🛡️ Mechanical Sympathy & Zero-GC Principles
