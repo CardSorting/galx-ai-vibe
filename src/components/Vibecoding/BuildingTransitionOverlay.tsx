@@ -206,7 +206,7 @@ export const BuildingTransitionOverlay: React.FC<BuildingTransitionOverlayProps>
               <Sparkles className="w-4 h-4 text-sky-400 animate-pulse" />
             </h2>
             <p className="text-[11px] text-slate-400 capitalize truncate max-w-xs sm:max-w-md">
-              "{prompt || 'Custom Web Application'}"
+              "{IncrementalCodeModifier.extractCleanPrompt(prompt)}"
             </p>
           </div>
         </div>

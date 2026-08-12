@@ -265,13 +265,31 @@ console.log("[LUMI AI Agency] Feature update applied: ${prompt.replace(/"/g, '\\
     };
   }
 
+  public static extractCleanPrompt(prompt: string): string {
+    if (!prompt) return 'Custom Application';
+    if (prompt.includes('LIVING AGENCY BUILD BRIEF:')) {
+      const match = prompt.match(/LIVING AGENCY BUILD BRIEF:\s*([^\n]+)/i);
+      if (match && match[1]) {
+        return match[1].trim();
+      }
+    }
+    if (prompt.includes('BUILD MANDATE') || prompt.includes('PROJECT SIGNAL')) {
+      const match = prompt.match(/Concept:\s*([^\n]+)/i);
+      if (match && match[1]) {
+        return match[1].trim();
+      }
+    }
+    return prompt.trim();
+  }
+
   public static generateConceptAppCode(prompt: string): IncrementalPatchResult {
-    const cleanPrompt = prompt.toLowerCase();
+    const cleanUserPrompt = IncrementalCodeModifier.extractCleanPrompt(prompt);
+    const cleanPrompt = cleanUserPrompt.toLowerCase();
     const isCommerce = /\b(?:store|shop|ecommerce|e-commerce|products?|cart|sneakers?|clothing|market|checkout)\b/i.test(cleanPrompt);
     const isDashboard = /\b(?:dashboard|analytics|metrics?|admin|telemetry|stats?|reporting)\b/i.test(cleanPrompt);
     const isTaskTracker = /\b(?:task|todo|planner|project manager|kanban|checklist|notes?|tracker)\b/i.test(cleanPrompt);
 
-    const title = prompt.replace(/^[^a-zA-Z0-9]+/, '').split(/\s+/).slice(0, 5).join(' ') || 'Custom Application';
+    const title = cleanUserPrompt.replace(/^[^a-zA-Z0-9]+/, '').split(/\s+/).slice(0, 5).join(' ') || 'Custom Application';
 
     if (isCommerce) {
       return {
