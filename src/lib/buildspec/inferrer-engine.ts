@@ -304,7 +304,20 @@ export class DynamicBuildSpecInferrer {
   }
 
   public static inferFromUserTurn(prevSpec: DynamicBuildSpec, userText: string): DynamicBuildSpec {
-    const text = compact(userText);
+    let cleanInput = userText || '';
+    if (cleanInput.includes('LIVING AGENCY BUILD BRIEF:')) {
+      const match = cleanInput.match(/LIVING AGENCY BUILD BRIEF:\s*([^\n]+)/i);
+      if (match && match[1]) {
+        cleanInput = match[1].trim();
+      }
+    }
+    if (cleanInput.includes('BUILD MANDATE') || cleanInput.includes('PROJECT SIGNAL')) {
+      const match = cleanInput.match(/Concept:\s*([^\n]+)/i);
+      if (match && match[1]) {
+        cleanInput = match[1].trim();
+      }
+    }
+    const text = compact(cleanInput);
     if (!text) return prevSpec;
 
     const turnIndex = prevSpec.rawDialogueHistory.length + 1;
