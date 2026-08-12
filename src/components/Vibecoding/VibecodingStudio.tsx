@@ -76,9 +76,9 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
     spec?: DynamicBuildSpec
   ) => {
     const userFacingTitle = spec?.inferredContext?.primaryConcept
-      || (finalDeliberatedPrompt.includes('LIVING AGENCY BUILD BRIEF:')
-          ? finalDeliberatedPrompt.match(/LIVING AGENCY BUILD BRIEF:\s*([^\n]+)/i)?.[1]?.trim()
-          : finalDeliberatedPrompt)
+      || (typeof window !== 'undefined'
+          ? (await import('@/lib/lumi/incremental_modifier')).IncrementalCodeModifier.extractCleanPrompt(finalDeliberatedPrompt)
+          : fallbackPrompt)
       || fallbackPrompt
       || 'Custom Application';
 

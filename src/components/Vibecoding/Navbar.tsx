@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 import { UserMenu } from '@/components/auth/UserMenu';
 import { useAuth } from '@/components/auth/AuthProvider';
-import { Menu, X, Plus, LogIn, Sparkles, Home, Compass, LayoutDashboard, User } from 'lucide-react';
+import { Menu, X, Plus, LogIn, Sparkles, Home, Compass, Bookmark, Upload, LayoutDashboard, User, Code } from 'lucide-react';
 
 export function Navbar() {
   const pathname = usePathname();
@@ -14,16 +14,17 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const currentUsername = profile?.username || user?.user_metadata?.username || user?.email?.split('@')[0];
+  const isAdmin = profile?.role === 'admin' || user?.user_metadata?.role === 'admin';
 
   const profileUrl = currentUsername ? LumiUrlSchema.getUserProfileUrl(currentUsername) : LumiUrlSchema.getLoginUrl();
-  const createAppTarget = user ? LumiUrlSchema.getCreateAppUrl() : LumiUrlSchema.getSignupUrl(LumiUrlSchema.getCreateAppUrl());
 
   const navLinks = [
     { href: '/', label: 'Home', icon: Home },
-    { href: createAppTarget, label: 'New App', icon: Sparkles },
     { href: '/explore', label: 'Explore', icon: Compass },
-    { href: LumiUrlSchema.getAccountUrl('overview'), label: 'Dashboard', icon: LayoutDashboard },
-    { href: profileUrl, label: 'My Profile', icon: User },
+    { href: '/bookmarks', label: 'My Bookmarks', icon: Bookmark },
+    { href: '/developer', label: 'Developers', icon: Code },
+    ...(isAdmin ? [{ href: '/admin/ship', label: 'Ship Portal', icon: Upload }] : []),
+    { href: profileUrl, label: 'Profile', icon: User },
   ];
 
   return (
@@ -39,7 +40,7 @@ export function Navbar() {
               <span className="text-lg font-black text-slate-100 tracking-tight group-hover:text-amber-400 transition-colors font-mono">
                 galx.ai
               </span>
-              <span className="text-[9px] font-extrabold text-amber-500 uppercase tracking-widest -mt-1">Vibecoding Studio</span>
+              <span className="text-[9px] font-extrabold text-amber-500 uppercase tracking-widest -mt-1">Curated Experiments</span>
             </div>
           </Link>
 
@@ -49,8 +50,7 @@ export function Navbar() {
               const Icon = link.icon;
               const isActive =
                 pathname === link.href ||
-                (link.href === '/account' && pathname?.startsWith('/account')) ||
-                (link.href !== '/' && link.href.startsWith('/u/') && pathname?.startsWith('/u/'));
+                (link.href !== '/' && pathname?.startsWith(link.href));
               return (
                 <Link
                   key={link.href}
@@ -61,7 +61,7 @@ export function Navbar() {
                       : 'text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 border border-transparent'
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 text-amber-400" />
                   <span>{link.label}</span>
                 </Link>
               );
@@ -71,13 +71,23 @@ export function Navbar() {
 
         {/* Right Action Bar */}
         <div className="flex items-center gap-3">
-          <Link
-            href={createAppTarget}
-            className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-slate-950 font-black text-xs shadow-md shadow-amber-500/20 hover:brightness-110 active:scale-95 transition-all"
-          >
-            <Plus className="w-4 h-4 stroke-[3]" />
-            <span>Create App</span>
-          </Link>
+          {isAdmin ? (
+            <Link
+              href="/admin/ship"
+              className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 via-amber-400 to-amber-500 text-slate-950 font-black text-xs shadow-md shadow-amber-500/20 hover:brightness-110 active:scale-95 transition-all"
+            >
+              <Upload className="w-4 h-4 stroke-[3]" />
+              <span>Ship App</span>
+            </Link>
+          ) : (
+            <Link
+              href="/explore"
+              className="hidden sm:flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-amber-400 hover:border-amber-500/50 font-bold text-xs shadow-md transition-all"
+            >
+              <Compass className="w-4 h-4" />
+              <span>Browse Showcase</span>
+            </Link>
+          )}
 
           {!user && (
             <Link
@@ -110,8 +120,7 @@ export function Navbar() {
             const Icon = link.icon;
             const isActive =
               pathname === link.href ||
-              (link.href === '/account' && pathname?.startsWith('/account')) ||
-              (link.href !== '/' && link.href.startsWith('/u/') && pathname?.startsWith('/u/'));
+              (link.href !== '/' && pathname?.startsWith(link.href));
             return (
               <Link
                 key={link.href}
@@ -130,17 +139,29 @@ export function Navbar() {
           })}
 
           <div className="pt-2">
-            <Link
-              href={createAppTarget}
-              onClick={() => setMobileMenuOpen(false)}
-              className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shadow-md"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Create New App</span>
-            </Link>
+            {isAdmin ? (
+              <Link
+                href="/admin/ship"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-500 text-slate-950 font-black text-xs shadow-md"
+              >
+                <Upload className="w-4 h-4" />
+                <span>Ship New Sandbox App</span>
+              </Link>
+            ) : (
+              <Link
+                href="/explore"
+                onClick={() => setMobileMenuOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-800 text-amber-400 font-bold text-xs shadow-md border border-slate-700"
+              >
+                <Compass className="w-4 h-4" />
+                <span>Explore Showcase</span>
+              </Link>
+            )}
           </div>
         </div>
       )}
     </header>
   );
 }
+

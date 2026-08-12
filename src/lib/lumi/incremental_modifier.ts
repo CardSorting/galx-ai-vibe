@@ -267,19 +267,37 @@ console.log("[LUMI AI Agency] Feature update applied: ${prompt.replace(/"/g, '\\
 
   public static extractCleanPrompt(prompt: string): string {
     if (!prompt) return 'Custom Application';
-    if (prompt.includes('LIVING AGENCY BUILD BRIEF:')) {
-      const match = prompt.match(/LIVING AGENCY BUILD BRIEF:\s*([^\n]+)/i);
+    let text = prompt;
+
+    if (text.includes('LIVING AGENCY BUILD BRIEF:')) {
+      const match = text.match(/LIVING AGENCY BUILD BRIEF:\s*([^\n]+)/i);
       if (match && match[1]) {
         return match[1].trim();
       }
     }
-    if (prompt.includes('BUILD MANDATE') || prompt.includes('PROJECT SIGNAL')) {
-      const match = prompt.match(/Concept:\s*([^\n]+)/i);
+    if (text.includes('BUILD MANDATE') || text.includes('PROJECT SIGNAL')) {
+      const match = text.match(/Concept:\s*([^\n]+)/i);
       if (match && match[1]) {
         return match[1].trim();
       }
     }
-    return prompt.trim();
+
+    // Strip internal agency section dividers, mandates, and scope headers
+    text = text
+      .replace(/={3,}[\s\S]*?={3,}/g, '')
+      .replace(/LIVING AGENCY BUILD BRIEF:[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/BUILD MANDATE[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/PROJECT SIGNAL[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/CONFIRMED SCOPE[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/SCOPED REQUIREMENTS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/AGENCY INFERENCES[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/EXPLICIT NON-GOALS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/OPEN DECISIONS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/VERIFIABLE ACCEPTANCE[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/DISCOVERY RECORD[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .trim();
+
+    return text || 'Custom Application';
   }
 
   public static generateConceptAppCode(prompt: string): IncrementalPatchResult {

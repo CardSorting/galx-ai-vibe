@@ -28,6 +28,7 @@ export const RESERVED_HANDLES = new Set([
   'signup',
   'explore',
   'trending',
+  'developer',
   'dashboard',
   'help',
   'docs',
@@ -199,6 +200,26 @@ export class LumiUrlSchema {
 
   static getAccountSecurityUrl(): string {
     return '/account/security';
+  }
+
+  static getDeveloperKeysUrl(): string {
+    return '/account/developer';
+  }
+
+  static getAdminShipPortalUrl(): string {
+    return '/admin/ship';
+  }
+
+  static getOpenApiSchemaUrl(): string {
+    return '/api/admin/ship/schema';
+  }
+
+  static getExperimentRunnerUrl(appSlug: string): string {
+    return `/v/${this.slugifyAppSlug(appSlug)}`;
+  }
+
+  static getCategoryExploreUrl(category: string): string {
+    return `/explore?category=${encodeURIComponent(category)}`;
   }
 
   /**

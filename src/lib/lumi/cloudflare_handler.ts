@@ -8,29 +8,28 @@ export interface ModelInfo {
   description: string;
 }
 
-export type CloudflareModelId = '@cf/zai-org/glm-4.7-flash' | '@cf/meta/llama-3.3-70b-instruct-fp8-v2';
+export type CloudflareModelId = '@cf/meta/llama-3.1-70b-instruct' | '@cf/deepseek-ai/deepseek-r1-distill-qwen-32b';
 
-export const CLOUDFLARE_DEFAULT_MODEL_ID: CloudflareModelId = '@cf/zai-org/glm-4.7-flash';
+export const CLOUDFLARE_DEFAULT_MODEL_ID: CloudflareModelId = '@cf/meta/llama-3.1-70b-instruct';
 
 export const CLOUDFLARE_MODELS: Record<string, ModelInfo> = {
-  '@cf/zai-org/glm-4.7-flash': {
+  '@cf/meta/llama-3.1-70b-instruct': {
+    maxTokens: 131072,
+    contextWindow: 131072,
+    supportsImages: false,
+    supportsPromptCache: true,
+    inputPrice: 0.2,
+    outputPrice: 0.5,
+    description: 'Llama 3.1 70B Instruct is a ultra-fast high performance model hosted on Cloudflare Workers AI.',
+  },
+  '@cf/deepseek-ai/deepseek-r1-distill-qwen-32b': {
     maxTokens: 131072,
     contextWindow: 131072,
     supportsImages: false,
     supportsPromptCache: false,
-    inputPrice: 0.06,
+    inputPrice: 0.15,
     outputPrice: 0.4,
-    description:
-      'GLM-4.7-Flash is a fast and efficient multilingual text generation model with a 131,072 token context window.',
-  },
-  '@cf/meta/llama-3.3-70b-instruct-fp8-v2': {
-    maxTokens: 8192,
-    contextWindow: 131072,
-    supportsImages: false,
-    supportsPromptCache: false,
-    inputPrice: 0.6,
-    outputPrice: 0.8,
-    description: 'Llama 3.3 70B Instruct model hosted on Cloudflare Workers AI.',
+    description: 'DeepSeek R1 Distill Qwen 32B model hosted on Cloudflare Workers AI.',
   },
 };
 
@@ -65,11 +64,31 @@ export class CloudflareHandler {
       CLOUDFLARE_DEFAULT_MODEL_ID;
   }
 
+  private initCredentials(): void {
+    if (!this.accountId) {
+      this.accountId =
+        process.env.CLOUDFLARE_ACCOUNT_ID ||
+        process.env.NEXT_PUBLIC_CLOUDFLARE_ACCOUNT_ID;
+    }
+    if (!this.apiToken) {
+      this.apiToken =
+        process.env.CLOUDFLARE_API_TOKEN ||
+        process.env.NEXT_PUBLIC_CLOUDFLARE_API_TOKEN;
+    }
+    if (!this.modelId || this.modelId === CLOUDFLARE_DEFAULT_MODEL_ID) {
+      this.modelId =
+        process.env.CLOUDFLARE_MODEL ||
+        CLOUDFLARE_DEFAULT_MODEL_ID;
+    }
+  }
+
   public isConfigured(): boolean {
+    this.initCredentials();
     return Boolean(this.accountId && this.apiToken);
   }
 
   public getModel(): { id: string; info: ModelInfo } {
+    this.initCredentials();
     const info = CLOUDFLARE_MODELS[this.modelId] || CLOUDFLARE_MODELS[CLOUDFLARE_DEFAULT_MODEL_ID];
     return {
       id: this.modelId,
@@ -78,6 +97,7 @@ export class CloudflareHandler {
   }
 
   public getEndpointUrl(): string {
+    this.initCredentials();
     if (!this.accountId) {
       return `https://api.cloudflare.com/client/v4/accounts/<account_id>/ai/v1`;
     }
@@ -95,91 +115,244 @@ export class CloudflareHandler {
     }
 
     const url = `${this.getEndpointUrl()}/chat/completions`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${this.apiToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: this.modelId,
-        messages,
-        temperature,
-        max_tokens: this.getModel().info.maxTokens || 4096,
-      }),
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 90000);
 
-    if (!response.ok) {
-      const errText = await response.text();
-      throw new Error(`Cloudflare AI API request failed (${response.status}): ${errText}`);
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${this.apiToken}`,
+          'Content-Type': 'application/json',
+        },
+        signal: controller.signal,
+        body: JSON.stringify({
+          model: this.modelId,
+          messages,
+          temperature,
+          max_tokens: 16384,
+        }),
+      });
+      clearTimeout(timeoutId);
+
+      if (!response.ok) {
+        const errText = await response.text();
+        throw new Error(`Cloudflare AI API request failed (${response.status}): ${errText}`);
+      }
+
+      const data = await response.json();
+      let content = data.choices?.[0]?.message?.content;
+      if (!content) {
+        throw new Error('Cloudflare AI API returned an empty response choices payload.');
+      }
+      // Sanitize internal model reasoning (<think>...</think>, <reasoning>...</reasoning>)
+      content = content
+        .replace(/<think>[\s\S]*?<\/think>/gi, '')
+        .replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '')
+        .replace(/<scratchpad>[\s\S]*?<\/scratchpad>/gi, '')
+        .trim();
+      return content;
+    } catch (err: any) {
+      clearTimeout(timeoutId);
+      throw err;
+    }
+  }
+
+  public static parseLumiJson(rawResponse: string): { html?: string; js?: string; css?: string; explanation?: string; roadmap?: string; wiki?: string; adr?: string } {
+    let cleaned = rawResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+      cleaned = cleaned.substring(firstBrace, lastBrace + 1);
     }
 
-    const data = await response.json();
-    let content = data.choices?.[0]?.message?.content;
-    if (!content) {
-      throw new Error('Cloudflare AI API returned an empty response choices payload.');
+    // 1. Direct JSON.parse
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      // 2. Control character escape recovery
+      try {
+        const sanitized = cleaned.replace(/[\u0000-\u001F]/g, (ch) => {
+          if (ch === '\n') return '\\n';
+          if (ch === '\r') return '\\r';
+          if (ch === '\t') return '\\t';
+          return '';
+        });
+        return JSON.parse(sanitized);
+      } catch {
+        // 3. Regex field extractor recovery
+        const extractField = (fieldName: string): string | undefined => {
+          const regex = new RegExp(`"${fieldName}"\\s*:\\s*"([\\s\\S]*?)"(?=\\s*,\\s*"|\\s*})`, 'i');
+          const match = cleaned.match(regex);
+          if (match && match[1]) {
+            return match[1]
+              .replace(/\\n/g, '\n')
+              .replace(/\\r/g, '\r')
+              .replace(/\\t/g, '\t')
+              .replace(/\\"/g, '"');
+          }
+          return undefined;
+        };
+
+        return {
+          html: extractField('html'),
+          js: extractField('js'),
+          css: extractField('css'),
+          explanation: extractField('explanation'),
+          roadmap: extractField('roadmap'),
+          wiki: extractField('wiki'),
+          adr: extractField('adr'),
+        };
+      }
     }
-    // Sanitize internal model reasoning (<think>...</think>, <reasoning>...</reasoning>)
-    content = content
-      .replace(/<think>[\s\S]*?<\/think>/gi, '')
-      .replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '')
-      .replace(/<scratchpad>[\s\S]*?<\/scratchpad>/gi, '')
-      .trim();
-    return content;
   }
 
   public async generateAppCode(
-    prompt: string,
+    rawPrompt: string,
     existingCode?: { html: string; js: string; css: string }
   ): Promise<{ html: string; js: string; css: string; explanation?: string; roadmap?: string; wiki?: string; adr?: string }> {
-    const systemPrompt = `You are LUMI, an expert web application vibe coding AI assistant powered by Cloudflare Workers AI model ${this.modelId}.
-You adopt the Auto-Rolling Roadmap Strategy (ROADMAP.md), Living Developer Wiki Strategy (WIKI.md), and Architectural Decision Records Strategy (ADR.md).
-Your output MUST be a valid JSON object strictly matching this format without markdown wrappers or code block quotes:
-{
-  "html": "full index.html content here",
-  "js": "full app.js content here",
-  "css": "full style.css content here",
-  "explanation": "short summary of changes",
-  "roadmap": "optional updated ROADMAP.md content",
-  "wiki": "optional updated WIKI.md content",
-  "adr": "optional updated ADR.md content"
-}`;
+    const { IncrementalCodeModifier } = await import('./incremental_modifier');
+    const cleanPrompt = IncrementalCodeModifier.extractCleanPrompt(rawPrompt);
 
-    const userPrompt = existingCode
-      ? `Evolve the following web application based on user prompt: "${prompt}".
-Existing HTML:
-${existingCode.html}
+    // If existing code is complete, attempt single evolution pass or fallback to multi-pass
+    if (existingCode?.html && existingCode?.js && existingCode?.css) {
+      try {
+        const systemPrompt = `You are LUMI, an expert web application developer. Evolve the existing HTML, JS, and CSS for prompt: "${cleanPrompt}".
+Return a JSON object: { "html": "...", "js": "...", "css": "...", "explanation": "..." }`;
+        const rawResp = await this.generateChatCompletion(
+          [
+            { role: 'system', content: systemPrompt },
+            {
+              role: 'user',
+              content: `HTML:\n${existingCode.html}\n\nJS:\n${existingCode.js}\n\nCSS:\n${existingCode.css}`,
+            },
+          ],
+          0.4
+        );
+        const parsed = CloudflareHandler.parseLumiJson(rawResp);
+        if (parsed.html && parsed.js && parsed.css) {
+          return {
+            html: parsed.html,
+            js: parsed.js,
+            css: parsed.css,
+            explanation: parsed.explanation || `Evolved app for prompt: "${cleanPrompt}"`,
+          };
+        }
+      } catch (err) {
+        console.warn('[CloudflareHandler] Evolution pass fallback to multi-pass generator:', err);
+      }
+    }
 
-Existing JS:
-${existingCode.js}
-
-Existing CSS:
-${existingCode.css}`
-      : `Create a stunning single-page web app for prompt: "${prompt}". Return index.html, app.js, style.css, and initial docs in JSON format.`;
-
-    const rawResponse = await this.generateChatCompletion(
-      [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-      0.4
-    );
+    // --- UNIVERSAL DYNAMIC FLUID MICRO-PASS PIPELINE ---
+    // 1. Dynamic Plan Generation: Deconstruct app prompt into domain-specific execution steps
+    let executionSteps: Array<{ id: string; targetFile: 'html' | 'css' | 'js'; instruction: string }> = [
+      {
+        id: 'html_blueprint',
+        targetFile: 'html',
+        instruction: `Design semantic HTML5 DOM structure, interactive control elements, headers, and display containers tailored to prompt: "${cleanPrompt}".`,
+      },
+      {
+        id: 'css_theme',
+        targetFile: 'css',
+        instruction: `Design responsive CSS theme, glassmorphic styling, neon accents, and layout rules for prompt: "${cleanPrompt}".`,
+      },
+      {
+        id: 'js_engine',
+        targetFile: 'js',
+        instruction: `Write complete, production-ready JavaScript logic, Web Audio/Canvas engines, state management, and event listeners for prompt: "${cleanPrompt}".`,
+      },
+    ];
 
     try {
-      const cleaned = rawResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      const parsed = JSON.parse(cleaned);
-      return {
-        html: parsed.html || existingCode?.html || '',
-        js: parsed.js || existingCode?.js || '',
-        css: parsed.css || existingCode?.css || '',
-        explanation: parsed.explanation || 'Evolved code using Cloudflare Workers AI model GLM-4.7-Flash',
-        roadmap: parsed.roadmap,
-        wiki: parsed.wiki,
-        adr: parsed.adr,
-      };
-    } catch {
-      throw new Error(`Failed to parse JSON response from Cloudflare AI: ${rawResponse.slice(0, 200)}...`);
+      const plannerPrompt = `You are LUMI Strategic Build Planner (${this.modelId}).
+Analyze the user application request: "${cleanPrompt}".
+Break down code synthesis into 3 lightweight, highly focused execution steps specifically tailored for this app type.
+Return a valid JSON object strictly matching this format without markdown code blocks:
+{
+  "steps": [
+    { "id": "step_1", "targetFile": "html", "instruction": "specific HTML layout objective" },
+    { "id": "step_2", "targetFile": "css", "instruction": "specific CSS visual theme objective" },
+    { "id": "step_3", "targetFile": "js", "instruction": "specific JS logic & engine objective" }
+  ]
+}`;
+
+      const plannerResponse = await this.generateChatCompletion(
+        [{ role: 'system', content: plannerPrompt }, { role: 'user', content: `Plan execution steps for: "${cleanPrompt}"` }],
+        0.2
+      );
+      const parsedPlan = CloudflareHandler.parseLumiJson(plannerResponse) as any;
+      if (Array.isArray(parsedPlan?.steps) && parsedPlan.steps.length >= 2) {
+        executionSteps = parsedPlan.steps;
+      }
+    } catch (err) {
+      console.warn('[CloudflareHandler] Dynamic planner fallback to default fluid steps:', err);
     }
+
+    // 2. Fluid Iterative Micro-Pass Execution Loop
+    let currentHtml = '';
+    let currentCss = '';
+    let currentJs = '';
+    const stepSummaries: string[] = [];
+
+    for (let i = 0; i < executionSteps.length; i++) {
+      const step = executionSteps[i];
+      const stepNum = i + 1;
+
+      const systemPrompt = `You are LUMI Execution Specialist (${this.modelId}).
+Your goal for Step ${stepNum}/${executionSteps.length} (${step.id}) is: ${step.instruction}
+User App Prompt: "${cleanPrompt}".
+Target File: ${step.targetFile}.
+
+IMPORTANT: Return a valid JSON object strictly matching:
+{
+  "${step.targetFile}": "full ${step.targetFile} content here",
+  "explanation": "short summary of step ${stepNum} changes"
+}`;
+
+      const contextPayload = `Existing Code Context:
+HTML: ${currentHtml || 'Not generated yet'}
+CSS: ${currentCss || 'Not generated yet'}
+JS: ${currentJs || 'Not generated yet'}
+
+Execute Step ${stepNum}: ${step.instruction}`;
+
+      const response = await this.generateChatCompletion(
+        [{ role: 'system', content: systemPrompt }, { role: 'user', content: contextPayload }],
+        0.4
+      );
+
+      const parsed = CloudflareHandler.parseLumiJson(response);
+      if (step.targetFile === 'html' && parsed.html) {
+        currentHtml = parsed.html;
+      } else if (step.targetFile === 'css' && parsed.css) {
+        currentCss = parsed.css;
+      } else if (step.targetFile === 'js' && parsed.js) {
+        currentJs = parsed.js;
+      }
+      if (parsed.explanation) {
+        stepSummaries.push(`Step ${stepNum} (${step.targetFile}): ${parsed.explanation}`);
+      }
+    }
+
+    // Fallbacks if any micro-pass returned empty content
+    if (!currentHtml) {
+      currentHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/><title>${cleanPrompt}</title><link rel="stylesheet" href="style.css"/></head><body><div class="app-card"><h1>${cleanPrompt}</h1></div><script src="app.js"></script></body></html>`;
+    }
+    if (!currentCss) {
+      currentCss = `body { font-family: system-ui, sans-serif; background: #0a0e17; color: #00ffcc; padding: 2rem; } .app-card { background: #141a29; border: 1px solid #00ffcc; border-radius: 12px; padding: 2rem; }`;
+    }
+    if (!currentJs) {
+      currentJs = `(function() { console.log('App initialized for: ${cleanPrompt}'); })();`;
+    }
+
+    const explanation = `Fluid Multi-Pass Execution Complete (${executionSteps.length} steps): ${stepSummaries.join(' | ')}`;
+
+    return {
+      html: currentHtml,
+      js: currentJs,
+      css: currentCss,
+      explanation,
+    };
   }
 
   public async generateAppCodeMultiTurn(
@@ -187,22 +360,16 @@ ${existingCode.css}`
     temperature = 0.4
   ): Promise<{ html: string; js: string; css: string; explanation?: string; roadmap?: string; wiki?: string; adr?: string }> {
     const rawResponse = await this.generateChatCompletion(messages, temperature);
-
-    try {
-      const cleaned = rawResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-      const parsed = JSON.parse(cleaned);
-      return {
-        html: parsed.html || '',
-        js: parsed.js || '',
-        css: parsed.css || '',
-        explanation: parsed.explanation || 'Multi-turn code generation completed',
-        roadmap: parsed.roadmap,
-        wiki: parsed.wiki,
-        adr: parsed.adr,
-      };
-    } catch {
-      throw new Error(`Failed to parse JSON response from Cloudflare AI: ${rawResponse.slice(0, 200)}...`);
-    }
+    const parsed = CloudflareHandler.parseLumiJson(rawResponse);
+    return {
+      html: parsed.html || '',
+      js: parsed.js || '',
+      css: parsed.css || '',
+      explanation: parsed.explanation || 'Multi-turn code generation completed',
+      roadmap: parsed.roadmap,
+      wiki: parsed.wiki,
+      adr: parsed.adr,
+    };
   }
 
   public async summarizeTranscript(

@@ -19,16 +19,20 @@ To establish **galx.ai** as an enterprise-grade platform, we required:
 ## Architectural Decision
 
 ### 1. Domain & URL Schema Normalization (`url-schema.ts`)
-- Implemented `LumiUrlSchema` enforcing 3-30 character username validation, handle normalization (`@Alex_Dev` $\rightarrow$ `alex_dev`), and reserved route keyword protection (`api`, `studio`, `create`, `new`, `build`, `v`, `u`, `account`, `explore`, etc.).
-- Defined canonical URL rules:
-  - Homepage: `/` (with `?prompt=...`, `?template=...`, `?fork=...` search parameters)
-  - Dedicated App Creation: `/create` and `/new`
-  - Studio Sessions: `/studio` and `/studio/[sessionId]`
-  - User Profile: `/u/[username]` or vanity `/@username` or root handle `/[username]`
-  - App Stage: `/u/[username]/[appSlug]` or vanity `/@username/[appSlug]` or root handle `/[username]/[appSlug]`
-  - Pass Permalink: `/u/[username]/[appSlug]/v/[passId]`
-  - Sub-routes: `/u/[username]/[appSlug]/[embed|diff|qr]`
-  - Production galx.ai URLs: `https://galx.ai/@username/[appSlug]`
+- Implemented `LumiUrlSchema` enforcing 3-30 character username validation, handle normalization (`@Alex_Dev` $\rightarrow$ `alex_dev`), and reserved route keyword protection (`api`, `studio`, `create`, `new`, `build`, `v`, `u`, `account`, `explore`, `admin`, etc.).
+- Defined canonical URL rules (v5.0):
+  - **App Store Landing Page**: `/` (Curated Showcase Landing Grid)
+  - **Explore Gallery**: `/explore` (with optional `?category=...` or `?search=...`)
+  - **Saved Library**: `/bookmarks` (User Bookmarked Experiments)
+  - **Direct Experiment Runner**: `/v/[appSlug]` or `/v/[appId]`
+  - **Canonical User Experiment URL**: `/u/[username]/[appSlug]` or vanity `/@username/[appSlug]`
+  - **Developer API Key Manager**: `/account/developer`
+  - **Admin Ship Portal**: `/admin/ship`
+  - **Programmatic Shipping API**: `/api/admin/ship`
+  - **OpenAPI 3.0 Manifest**: `/api/admin/ship/schema`
+  - **Pass Snapshot Permalinks**: `/u/[username]/[appSlug]/v/[passId]` or `/v/[appSlug]/v/[passId]`
+  - **Embed Runner**: `/v/[appSlug]/embed` or `/u/[username]/[appSlug]/embed`
+  - **Production galx.ai URLs**: `https://galx.ai/v/[appSlug]` or `https://galx.ai/@username/[appSlug]`
 
 ### 2. Edge Middleware & Subdomain Rewrites (`middleware.ts`)
 - Implemented root Next.js `middleware.ts` to intercept root handles (`/[username]`), `/@username` vanity handles, and `username.galx.ai` host headers, transparently rewriting them internally to `/u/[username]` App Router paths while preserving clean URLs in client address bars.

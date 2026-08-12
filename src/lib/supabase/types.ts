@@ -186,6 +186,59 @@ export type Database = {
           },
         ]
       }
+      app_bookmarks: {
+        Row: {
+          app_id: string
+          created_at: string
+          id: string
+          notes: string | null
+          user_id: string
+        }
+        Insert: {
+          app_id: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          user_id: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          id?: string
+          notes?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "app_bookmarks_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "apps"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_bookmarks_app_id_fkey"
+            columns: ["app_id"]
+            isOneToOne: false
+            referencedRelation: "trending_apps_view"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_bookmarks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "app_bookmarks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       app_collaborators: {
         Row: {
           added_at: string
@@ -581,17 +634,21 @@ export type Database = {
           app_slug: string
           blob_count: number
           cas_root_hash: string | null
+          category: string
           context_dsl_policy: string
           context_telemetry: Json
           context_window: Json
+          cover_image_url: string | null
           created_at: string
           current_pass_id: number
           description: string | null
           forked_from: Json | null
           forks_count: number
           hierarchical_memory: Json
+          html_content: string | null
           id: string
           integrity_status: string
+          is_featured: boolean
           last_agent_checkpoint: string | null
           last_branch_merged_at: string | null
           last_gc_run_at: string | null
@@ -605,7 +662,10 @@ export type Database = {
           sandbox_lease_expires_at: string | null
           sandbox_lease_token: string | null
           sandbox_manifest: Json | null
+          sandbox_type: string
+          sandbox_url: string | null
           sandbox_version: number
+          shipped_via: string | null
           stars_count: number
           storage_bytes_count: number
           storage_quota_bytes: number
@@ -627,17 +687,21 @@ export type Database = {
           app_slug: string
           blob_count?: number
           cas_root_hash?: string | null
+          category?: string
           context_dsl_policy?: string
           context_telemetry?: Json
           context_window?: Json
+          cover_image_url?: string | null
           created_at?: string
           current_pass_id?: number
           description?: string | null
           forked_from?: Json | null
           forks_count?: number
           hierarchical_memory?: Json
+          html_content?: string | null
           id?: string
           integrity_status?: string
+          is_featured?: boolean
           last_agent_checkpoint?: string | null
           last_branch_merged_at?: string | null
           last_gc_run_at?: string | null
@@ -651,7 +715,10 @@ export type Database = {
           sandbox_lease_expires_at?: string | null
           sandbox_lease_token?: string | null
           sandbox_manifest?: Json | null
+          sandbox_type?: string
+          sandbox_url?: string | null
           sandbox_version?: number
+          shipped_via?: string | null
           stars_count?: number
           storage_bytes_count?: number
           storage_quota_bytes?: number
@@ -673,17 +740,21 @@ export type Database = {
           app_slug?: string
           blob_count?: number
           cas_root_hash?: string | null
+          category?: string
           context_dsl_policy?: string
           context_telemetry?: Json
           context_window?: Json
+          cover_image_url?: string | null
           created_at?: string
           current_pass_id?: number
           description?: string | null
           forked_from?: Json | null
           forks_count?: number
           hierarchical_memory?: Json
+          html_content?: string | null
           id?: string
           integrity_status?: string
+          is_featured?: boolean
           last_agent_checkpoint?: string | null
           last_branch_merged_at?: string | null
           last_gc_run_at?: string | null
@@ -697,7 +768,10 @@ export type Database = {
           sandbox_lease_expires_at?: string | null
           sandbox_lease_token?: string | null
           sandbox_manifest?: Json | null
+          sandbox_type?: string
+          sandbox_url?: string | null
           sandbox_version?: number
+          shipped_via?: string | null
           stars_count?: number
           storage_bytes_count?: number
           storage_quota_bytes?: number
@@ -720,6 +794,205 @@ export type Database = {
           {
             foreignKeyName: "apps_owner_id_fkey"
             columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      developer_api_keys: {
+        Row: {
+          created_at: string
+          id: string
+          key_hash: string
+          key_name: string
+          key_prefix: string
+          last_used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          key_hash: string
+          key_name?: string
+          key_prefix: string
+          last_used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          key_hash?: string
+          key_name?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "developer_api_keys_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "developer_api_keys_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      developer_rate_limits: {
+        Row: {
+          id: string
+          key_prefix: string
+          request_count: number
+          user_id: string
+          window_start_at: string
+        }
+        Insert: {
+          id?: string
+          key_prefix: string
+          request_count?: number
+          user_id: string
+          window_start_at?: string
+        }
+        Update: {
+          id?: string
+          key_prefix?: string
+          request_count?: number
+          user_id?: string
+          window_start_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "developer_rate_limits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "developer_rate_limits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      developer_webhook_logs: {
+        Row: {
+          delivered_at: string
+          delivery_latency_ms: number | null
+          error_message: string | null
+          event_type: string
+          id: string
+          payload: Json
+          response_body: string | null
+          response_status: number | null
+          success: boolean
+          target_url: string
+          user_id: string
+          webhook_id: string
+        }
+        Insert: {
+          delivered_at?: string
+          delivery_latency_ms?: number | null
+          error_message?: string | null
+          event_type: string
+          id?: string
+          payload: Json
+          response_body?: string | null
+          response_status?: number | null
+          success?: boolean
+          target_url: string
+          user_id: string
+          webhook_id: string
+        }
+        Update: {
+          delivered_at?: string
+          delivery_latency_ms?: number | null
+          error_message?: string | null
+          event_type?: string
+          id?: string
+          payload?: Json
+          response_body?: string | null
+          response_status?: number | null
+          success?: boolean
+          target_url?: string
+          user_id?: string
+          webhook_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "developer_webhook_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "developer_webhook_logs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "user_stats_view"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "developer_webhook_logs_webhook_id_fkey"
+            columns: ["webhook_id"]
+            isOneToOne: false
+            referencedRelation: "developer_webhooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      developer_webhooks: {
+        Row: {
+          created_at: string
+          event_types: string[]
+          id: string
+          is_active: boolean
+          last_triggered_at: string | null
+          secret_token: string
+          target_url: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_types?: string[]
+          id?: string
+          is_active?: boolean
+          last_triggered_at?: string | null
+          secret_token: string
+          target_url: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_types?: string[]
+          id?: string
+          is_active?: boolean
+          last_triggered_at?: string | null
+          secret_token?: string
+          target_url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "developer_webhooks_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "developer_webhooks_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "user_stats_view"
             referencedColumns: ["user_id"]
@@ -783,6 +1056,7 @@ export type Database = {
           display_name: string
           github: string | null
           id: string
+          role: string
           updated_at: string
           username: string
           website: string | null
@@ -795,6 +1069,7 @@ export type Database = {
           display_name: string
           github?: string | null
           id: string
+          role?: string
           updated_at?: string
           username: string
           website?: string | null
@@ -807,6 +1082,7 @@ export type Database = {
           display_name?: string
           github?: string | null
           id?: string
+          role?: string
           updated_at?: string
           username?: string
           website?: string | null
@@ -1297,6 +1573,12 @@ export type Database = {
           p_app_id: string
         }
         Returns: undefined
+      }
+      toggle_app_bookmark: {
+        Args: {
+          p_app_id: string
+        }
+        Returns: boolean
       }
       unstar_app: {
         Args: {

@@ -50,6 +50,8 @@ export interface AppOwnership {
   ownerDisplayName: string;
   ownerAvatarUrl: string;
   visibility: AppVisibility;
+  category?: string;
+  coverImageUrl?: string;
   themeConfig?: AppThemeConfig;
   forkedFrom?: {
     ownerUsername: string;

@@ -45,13 +45,13 @@ The `<galx-app>` Web Component isolates styles inside a Shadow DOM, auto-resizes
 
 ---
 
-## ⚡ Option 2: HTML `<iframe>` Embed
+## ⚡ Option 2: Direct Short Runner HTML `<iframe>` Embed
 
-For platforms that disallow custom Web Component scripts (e.g. Notion, Medium, or restricted CMSs), use full-bleed responsive `<iframe>` tags:
+For experiments shipped via the Developer SDK or Programmatic API, embed directly using short runner routes (`/v/[appSlug]/embed`) or canonical creator handle routes (`/@username/[appSlug]/embed`):
 
 ```html
 <iframe
-  src="https://galx.ai/u/alex_dev/retro-canvas-game/embed"
+  src="https://galx.ai/v/3d-webgl-glitch-synth/embed"
   width="100%"
   height="600px"
   style="border: none; border-radius: 16px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.5);"

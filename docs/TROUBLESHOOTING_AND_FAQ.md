@@ -31,10 +31,14 @@ This guide resolves common questions, diagnostic scenarios, and edge-case behavi
 ### Q8: How does the Context Token DSL prevent LLM token budget exhaustion?
 **A**: When context window token usage approaches the model maximum (131,072 tokens), the `ContextTokenDslCompiler` applies declarative section rules (e.g. `CODE(35%, ast_outline_fallback)`). Under high context pressure, the AST Code Compactor extracts HTML element IDs, CSS selector rules, and JS function signatures—reducing code context token overhead by up to 70% while preserving essential structural context for the model.
 
-### Q9: How do Context Session DAG Tree Branches (`forkBranch` / `mergeBranch`) work?
-**A**: `forkBranch` creates a new child session context node at turn $K$ with inherited message history and VFS snapshots. The user can speculatively test alternative prompts (e.g., "explore cyberpunk theme") on the child branch without mutating the main session context timeline. When confirmed, `mergeBranch` merges confirmed requirements and VFS state back into the primary timeline.
+### Q10: How do Developer API Keys (`galx_dev_...`) work?
+**A**: Logged-in developers generate API Keys at `/account/developer`. Plaintext secret keys are displayed once and stored exclusively as SHA-256 hashes (`key_hash`) in `public.developer_api_keys`. Pass your key in requests as `x-developer-api-key: galx_dev_...` to ship experiments programmatically under your handle.
 
----
+### Q11: How does zero-config `galx.config.json` CLI shipping work?
+**A**: Running `npx tsx scripts/ship-app.ts` in any folder containing `galx.config.json` auto-detects `title`, `dir`, `category`, and `apiKey`, shipping the experiment without needing manual command-line flags.
+
+### Q12: What happens if a Developer API Key hits the rate limit (HTTP 429)?
+**A**: Developer API keys are limited to 60 requests per 60-second window by the Token Bucket Rate Limiter (`rate-limiter.ts`). If exceeded, endpoints return `HTTP 429 Too Many Requests` with reset headers (`X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`). Simply pause script execution until `X-RateLimit-Reset` seconds elapse.
 
 ## 🛠️ Common Diagnostic Scenarios
 

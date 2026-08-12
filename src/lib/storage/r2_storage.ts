@@ -50,7 +50,24 @@ export class R2StorageService {
       process.env.NEXT_PUBLIC_R2_PUBLIC_DOMAIN ||
       'https://pub-r2.galx.ai';
 
-    if (this.accessKeyId && this.secretAccessKey) {
+    this.initClient();
+  }
+
+  private initClient(): void {
+    if (!this.accessKeyId) {
+      this.accessKeyId = process.env.R2_ACCESS_KEY_ID || process.env.NEXT_PUBLIC_R2_ACCESS_KEY_ID;
+    }
+    if (!this.secretAccessKey) {
+      this.secretAccessKey = process.env.R2_SECRET_ACCESS_KEY || process.env.NEXT_PUBLIC_R2_SECRET_ACCESS_KEY;
+    }
+    if (!this.accountId) {
+      this.accountId =
+        process.env.R2_ACCOUNT_ID ||
+        process.env.CLOUDFLARE_ACCOUNT_ID ||
+        process.env.NEXT_PUBLIC_CLOUDFLARE_ACCOUNT_ID;
+    }
+
+    if (!this.client && this.accessKeyId && this.secretAccessKey) {
       try {
         this.client = new AwsClient({
           accessKeyId: this.accessKeyId,
@@ -65,6 +82,7 @@ export class R2StorageService {
   }
 
   public isConfigured(): boolean {
+    this.initClient();
     return Boolean(this.client && (this.accountId || this.endpoint) && this.bucket);
   }
 
@@ -201,17 +219,23 @@ export class R2StorageService {
     return response.ok || response.status === 204;
   }
 
+  public getProxyUrl(key: string): string {
+    const cleanKey = key.startsWith('/') ? key.slice(1) : key;
+    return `/api/r2?action=getFile&key=${cleanKey}`;
+  }
+
   public async uploadWebapp(
     username: string,
     appSlug: string,
     passNumber: number,
     files: WebappFileEntry[]
-  ): Promise<{ passKey: string; fileUrls: Record<string, string> }> {
+  ): Promise<{ passKey: string; fileUrls: Record<string, string>; proxyUrls: Record<string, string> }> {
     const cleanUsername = username.toLowerCase().replace(/[^a-z0-9_]/g, '');
     const cleanAppSlug = appSlug.toLowerCase().replace(/[^a-z0-9_-]/g, '');
     const passPrefix = `webapps/${cleanUsername}/${cleanAppSlug}/v${passNumber}`;
 
     const fileUrls: Record<string, string> = {};
+    const proxyUrls: Record<string, string> = {};
 
     for (const file of files) {
       const cleanPath = file.path.startsWith('/') ? file.path.slice(1) : file.path;
@@ -228,11 +252,13 @@ export class R2StorageService {
 
       const publicUrl = await this.uploadFile(key, file.content, mime);
       fileUrls[cleanPath] = publicUrl;
+      proxyUrls[cleanPath] = this.getProxyUrl(key);
     }
 
     return {
       passKey: passPrefix,
       fileUrls,
+      proxyUrls,
     };
   }
 }

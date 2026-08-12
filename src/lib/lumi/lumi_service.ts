@@ -361,9 +361,11 @@ canvas {
   }
 
   public async buildAppPrompt(
-    prompt: string,
+    rawPrompt: string,
     context?: { username?: string; appSlug?: string; passNumber?: number }
   ): Promise<{ entries: VfsEntry[]; steps: SwarmThoughtStep[]; guidedSpec?: GuidedSpecState; sandboxSynced?: boolean }> {
+    const cleanPrompt = IncrementalCodeModifier.extractCleanPrompt(rawPrompt);
+
     if (context?.username && context?.appSlug && this.vfsMap.size === 0) {
       await this.loadProjectSandbox(context.username, context.appSlug);
     }
@@ -378,7 +380,7 @@ canvas {
     if (this.cfHandler.isConfigured()) {
       try {
         const evolved = await this.cfHandler.generateAppCode(
-          prompt,
+          rawPrompt,
           existingHtml && existingJs && existingCss
             ? { html: existingHtml, js: existingJs, css: existingCss }
             : undefined
@@ -397,13 +399,13 @@ canvas {
       if (existingHtml && existingJs && existingCss) {
         const evolved = IncrementalCodeModifier.evolveAppCode(
           { html: existingHtml, js: existingJs, css: existingCss },
-          prompt
+          cleanPrompt
         );
         this.setFile('/index.html', evolved.html);
         this.setFile('/app.js', evolved.js);
         this.setFile('/style.css', evolved.css);
       } else {
-        const initialConcept = IncrementalCodeModifier.generateConceptAppCode(prompt);
+        const initialConcept = IncrementalCodeModifier.generateConceptAppCode(cleanPrompt);
         this.setFile('/index.html', initialConcept.html);
         this.setFile('/app.js', initialConcept.js);
         this.setFile('/style.css', initialConcept.css);
@@ -417,9 +419,9 @@ canvas {
     const turnIndex = context?.passNumber || 1;
 
     const evolvedDocs = AppDocsEngine.evolveAppDocs({
-      userPrompt: prompt,
+      userPrompt: cleanPrompt,
       turnIndex,
-      explanation: isCloudflareUsed ? cfExplanation : `Incremental evolution for "${prompt}"`,
+      explanation: isCloudflareUsed ? cfExplanation : `Incremental evolution for "${cleanPrompt}"`,
       code: { html: updatedHtml, js: updatedJs, css: updatedCss },
       existingDocs: {
         roadmap: this.getFile('/ROADMAP.md') || undefined,
@@ -466,8 +468,6 @@ canvas {
       }
     }
 
-
-    const cleanConcept = IncrementalCodeModifier.extractCleanPrompt(prompt);
     const modelInfo = this.cfHandler.getModel();
     const steps: SwarmThoughtStep[] = [
       {
@@ -476,7 +476,7 @@ canvas {
         title: 'Architecting Project Structure & Knowledge Graph',
         detail: isCloudflareUsed
           ? `Executed Cloudflare Workers AI endpoint [${modelInfo.id}] (${modelInfo.info.contextWindow.toLocaleString()} context tokens)`
-          : `Analyzing prompt: "${cleanConcept}". Evolving 10-pillar documentation suite & symbol knowledge graph...`,
+          : `Analyzing prompt: "${cleanPrompt}". Evolving 10-pillar documentation suite & symbol knowledge graph...`,
         timestamp: Date.now(),
         status: 'completed',
       },
@@ -492,7 +492,7 @@ canvas {
       },
     ];
 
-    const guidedSpec = synthesizeRecursiveBuildBrief(prompt, []);
+    const guidedSpec = synthesizeRecursiveBuildBrief(cleanPrompt, []);
 
     return {
       entries: this.getVfsEntries(),

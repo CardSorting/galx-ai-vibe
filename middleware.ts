@@ -18,6 +18,7 @@ const RESERVED_HANDLES = new Set([
   'signup',
   'explore',
   'trending',
+  'developer',
   'dashboard',
   'help',
   'docs',

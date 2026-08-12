@@ -50,7 +50,7 @@ export const PlayableAppStage: React.FC<PlayableAppStageProps> = ({
       {showOverlay && (
         <BuildingTransitionOverlay
           prompt={selections.concept?.title || buildSpec?.inferredContext.primaryConcept || 'Custom Application'}
-          isBuilding={isBuilding || showOverlay}
+          isBuilding={isBuilding}
           onComplete={() => setShowOverlay(false)}
         />
       )}

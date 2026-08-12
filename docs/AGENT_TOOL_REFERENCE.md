@@ -4,6 +4,46 @@ This document defines the formal Tool & REST API surface for autonomous AI agent
 
 ---
 
+## 🚢 Programmatic Admin Shipping API (`POST /api/admin/ship`)
+
+Autonomous agents can ship HTML/JS code bundles, single files, or directory trees to galx.ai sandboxes programmatically.
+
+### Zero-Config Manifest Shipping (`galx.config.json`):
+Autonomous agents can place a `galx.config.json` file in their working directory and run `npx tsx scripts/ship-app.ts` without flags:
+```json
+{
+  "name": "ai-generated-synth",
+  "title": "AI Autonomous WebGL Synth",
+  "category": "Interactive Art",
+  "dir": "./dist",
+  "apiKey": "galx_dev_YOUR_DEVELOPER_KEY"
+}
+```
+
+### CLI Agent Invocation:
+```bash
+# Auto-detects galx.config.json in current directory
+npx tsx scripts/ship-app.ts
+
+# Explicit flags with Developer API Key
+npx tsx scripts/ship-app.ts --title "AI Agent App" --dir "./dist" --api-key "galx_dev_..."
+
+# Revert app to previous revision pass
+npx tsx scripts/ship-app.ts --slug "ai-generated-synth" --rollback 1
+```
+
+### TypeScript SDK Invocation:
+```typescript
+import { AdminShipClient } from '@/lib/admin/ship-client';
+
+const client = new AdminShipClient({ apiKey: process.env.GALX_DEV_API_KEY });
+const result = await client.shipVfsBundle('Autonomous Agent Experiment', {
+  'index.html': '<html><body><h1>Agent App</h1></body></html>'
+});
+```
+
+---
+
 ## 📌 Public User Apps REST API (`GET /api/u/[username]/apps`)
 
 Query public user profile details, app catalogs, star counts, and fork metadata.

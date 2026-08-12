@@ -43,28 +43,20 @@ export function sanitizeDisplayMessage(text: string): string {
     cleaned.includes('BUILD MANDATE') ||
     cleaned.includes('PROJECT SIGNAL') ||
     cleaned.includes('SCOPED REQUIREMENTS') ||
+    cleaned.includes('CONFIRMED SCOPE') ||
+    cleaned.includes('EXPLICIT NON-GOALS') ||
+    cleaned.includes('OPEN DECISIONS') ||
+    cleaned.includes('VERIFIABLE ACCEPTANCE') ||
+    cleaned.includes('DISCOVERY RECORD') ||
     cleaned.includes('Decision coverage') ||
-    cleaned.includes('===================================================')
+    cleaned.includes('================================')
   ) {
-    cleaned = cleaned
-      .replace(/={3,}[\s\S]*?={3,}/g, '')
-      .replace(/LIVING AGENCY BUILD BRIEF:[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/BUILD MANDATE[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/PROJECT SIGNAL[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/SCOPED REQUIREMENTS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/OPEN DECISIONS & REVERSIBLE AGENCY ASSUMPTIONS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/ACCEPTANCE & QUALITY CRITERIA[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/TEST SCENARIOS & CRITICAL RISKS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/DISCOVERY DELIBERATION HISTORY[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/- Preserve confirmed requirements[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .replace(/- Build a coherent, usable first version now[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
-      .trim();
+    return "Brief aligned! Synthesizing code and launching your web application.";
   }
 
   // Strip code blocks or remaining raw markdown fences
   cleaned = cleaned.replace(/```[\s\S]*?```/gi, '').trim();
 
-  // If cleaning stripped everything (because prompt compiler was passed verbatim), return a warm reassuring message
   return cleaned || "Brief aligned! Synthesizing code and launching your web application.";
 }
 

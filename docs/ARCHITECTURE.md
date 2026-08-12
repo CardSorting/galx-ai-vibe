@@ -1,7 +1,7 @@
 # System Architecture & Technical Specification — galx.ai
 
 ## Executive Summary
-This document details the complete end-to-end technical architecture for **galx.ai**, including **Pure Voice Studio** execution loops, **Supabase 13-Table PostgreSQL Backend**, **User Accounts & App Ownership Data Service**, **Dynamic URL Routing Schema**, **Middleware Handle & Subdomain Rewriter**, **Visual Provenance Trees**, and **Web Component Embed Engines**.
+This document details the complete end-to-end technical architecture for **galx.ai**, including the **Curated Sandbox Showcase Platform**, **Native Inline App Runner**, **Bookmarks & Favorites Hub**, **Programmatic Admin Shipping Engine (v4.0)**, **Supabase 14-Table PostgreSQL Backend**, **Multi-File VFS Inlining**, **Automated Health Checks**, **HMAC Signed Webhook Dispatcher**, and **OpenAPI 3.0 Manifest Generator**.
 
 ---
 
@@ -11,66 +11,55 @@ This document details the complete end-to-end technical architecture for **galx.
 flowchart TD
     subgraph Client Layer
         Browser["User Browser / Client"]
-        VanityURL["Vanity URL: /@username/appSlug"]
-        SubdomainURL["Subdomain: username.galx.ai"]
-        EmbedWidget["<galx-app> Web Component Widget"]
+        InlineRunner["Native Inline Viewer: /v/[appSlug]"]
+        BookmarksHub["Saved Collection: /bookmarks"]
+        ExploreHub["Curation Showcase: /explore"]
     end
 
-    subgraph Edge Middleware & Routing
-        Middleware["Next.js middleware.ts"]
-        SupaSession["Supabase SSR updateSession()"]
-        Parser["LumiUrlSchema (Handle Normalizer & Validator)"]
+    subgraph Admin Control & Programmatic API
+        AdminPortal["Admin Ship Portal: /admin/ship"]
+        AdminAPI["Programmatic Shipping API: /api/admin/ship"]
+        BatchAPI["Batch Shipping: /api/admin/ship/batch"]
+        RollbackAPI["Rollback API: /api/admin/ship/rollback"]
+        StatusAPI["Status & Health API: /api/admin/ship/status"]
+        SchemaAPI["OpenAPI 3.0 Schema: /api/admin/ship/schema"]
+        CLIClient["CLI Tool: scripts/ship-app.ts"]
+        SDKClient["TypeScript SDK: AdminShipClient"]
     end
 
-    subgraph Native Auth & Pages
-        LoginPage["/login (Sign In Page)"]
-        SignupPage["/signup (Sign Up Page)"]
-        ProfilePage["/u/[username] (User Profile Showcase)"]
-        AppPage["/u/[username]/[appSlug] (Playable App Stage)"]
-        AccountPage["/account (Account Dashboard)"]
-        ExplorePage["/explore (Community Discovery Hub)"]
+    subgraph Core Utilities & Dispatchers
+        VfsInliner["VFS Multi-File Bundle Compiler (vfs-inliner.ts)"]
+        HealthInspector["Automated Reachability Inspector (health-check.ts)"]
+        AuthGuard["Admin Security Guard (auth.ts)"]
+        WebhookDispatcher["HMAC-SHA256 Signed Webhook Dispatcher"]
     end
 
-    subgraph Core Ownership & Database Services
-        SupabaseDB["Supabase PostgreSQL (13-Table Enterprise Schema)"]
-        UserOwnership["UserOwnershipService (Profiles, Transfers, Forks, Stars, Passes)"]
-        DomainMapping["DomainMappingService (CNAME & Subdomain Engine)"]
-        SessionVFS["SessionVfs / LumiService (In-Memory VFS Engine)"]
-        AgentSessionStore["AgentSessionStore (BuildSpec Persistence)"]
+    subgraph Database & Persistence Layer
+        SupabaseDB["Supabase PostgreSQL (14-Table Enterprise Schema)"]
+        AppBookmarks["public.app_bookmarks"]
+        AppDeployments["public.app_deployments"]
+        AppPasses["public.app_passes"]
+        UserActivity["public.user_activity_logs"]
     end
 
-    subgraph Interactive Modals & Visualizers
-        OwnershipHeader["UserOwnershipHeader"]
-        LineageModal["ForkLineageModal (Visual Provenance Tree)"]
-        CollabModal["CollaboratorsModal (Co-Creators RBAC)"]
-        EmbedModal["EmbedWidgetModal (Iframe & Web Component Synthesizer)"]
-        ToastEngine["ToastHUD (Glass Notification Engine)"]
-    end
+    Browser --> InlineRunner
+    Browser --> BookmarksHub
+    Browser --> ExploreHub
 
-    subgraph Public APIs
-        AppsAPI["GET /api/u/[username]/apps (Queries Supabase DB)"]
-        OgAPI["GET /api/og (SVG Social Card Synthesizer)"]
-        CallbackAPI["GET /auth/callback (PKCE Code Exchange)"]
-    end
+    CLIClient --> AdminAPI
+    SDKClient --> AdminAPI
+    AdminPortal --> AdminAPI
 
-    Browser --> VanityURL
-    Browser --> SubdomainURL
-    Browser --> EmbedWidget
+    AdminAPI --> AuthGuard
+    AuthGuard --> VfsInliner
+    AuthGuard --> HealthInspector
 
-    VanityURL --> Middleware
-    SubdomainURL --> Middleware
-    Middleware --> SupaSession
-    SupaSession --> Parser
-    Parser --> ProfilePage
-    Parser --> AppPage
+    AdminAPI --> SupabaseDB
+    AdminAPI --> WebhookDispatcher
 
-    ProfilePage --> UserOwnership
-    AppPage --> UserOwnership
-    AccountPage --> UserOwnership
-    UserOwnership --> SupabaseDB
-
-    AppsAPI --> SupabaseDB
-    CallbackAPI --> SupabaseDB
+    VfsInliner --> AppPasses
+    HealthInspector --> AppDeployments
+    SupabaseDB --> AppBookmarks
 ```
 
 ---
@@ -93,21 +82,23 @@ flowchart TD
 - **`/auth/reset-password`**: Password update page for users arriving from reset link email callbacks.
 - **`/auth/callback/route.ts`**: Server-side PKCE code exchange handler.
 
-### 4. 13-Table Enterprise Supabase Database Schema (`supabase/schema.sql`)
+### 4. 16-Table Enterprise Supabase Database Schema (`supabase/schema.sql`)
 1. `profiles`: Primary user profile table tied to `auth.users(id)` with auto-profile trigger `handle_new_user()`.
-2. `apps`: Core application registry storing owner metadata, visibility controls, JSONB theme configs, fork lineage, and engagement metrics.
-3. `app_stars`: Relational table for user app stars/favorites with unique `(app_id, user_id)` constraint.
-4. `app_collaborators`: Multi-user access control table (`editor`, `viewer`, `admin`).
-5. `app_transfers`: Audit log for app ownership transfers.
-6. `app_domains`: Subdomain and custom domain mapping registry.
-7. `app_passes`: Pass progressions and buildspec snapshots.
-8. `agent_sessions`: LUMI AI Agent chat session state, context window history, hierarchical memory (Short/Medium/Long-Term), Context Token DSL policies (`context_dsl_policy`), AST code compaction metrics (`dsl_execution_metrics`), Zero-Egress SHA-256 CAS code pointers (`cas_code_pointers`), VFS diff logs (`vfs_diff_ledger`), context telemetry (`context_telemetry`), DAG tree branches (`branch_id`, `parent_session_id`), and turn snapshots.
-9. `user_discovery_selections`: Persistence table for Card Sorting Engine choice state and compiled prompts.
-10. `guided_spec_history`: Persistence table for Auto Agency Engine breadboard specs and living build briefs.
-11. `app_comments`: Social community discussion table for published apps.
-12. `app_deployments`: Deployment build logs and hosting status table.
-13. `user_activity_logs`: Forensic audit feed recording account actions, app updates, domain changes, transfers, and pass publishes.
-14. `apps` (R2 Sandbox & CAS Extensions): Added `r2_sandbox_path`, `sandbox_last_synced_at`, `cas_root_hash`, `sandbox_version`, `parent_template_id`, `storage_bytes_count`, `blob_count`, `integrity_status`, `sync_ledger_version`, `storage_quota_bytes`, `last_gc_run_at`, `active_swarm_locks`, `active_speculative_branches`, and `agent_symbol_map`.
+2. `apps`: Core application registry storing owner metadata, visibility controls, JSONB theme configs, fork lineage, engagement metrics, and `shipped_via` provenance.
+3. `developer_api_keys`: Developer API Keys table storing SHA-256 hashed secret keys (`galx_dev_...`).
+4. `developer_webhooks`: Developer Webhook endpoints table storing target URLs, secret signing tokens, and event subscriptions.
+5. `developer_rate_limits`: Token bucket window rate limiter ledger tracking request rates per developer key prefix.
+6. `developer_webhook_logs`: Stripe & GitHub style webhook delivery logs table capturing HTTP status codes, payload JSON, and round-trip latency.
+7. `app_bookmarks`: Relational table storing user app bookmarks and notes with RLS policies (`auth.uid() = user_id`).
+8. `app_stars`: Relational table for user app stars/favorites with unique `(app_id, user_id)` constraint.
+9. `app_collaborators`: Multi-user access control table (`editor`, `viewer`, `admin`).
+10. `app_transfers`: Audit log for app ownership transfers.
+11. `app_domains`: Subdomain and custom domain mapping registry.
+12. `app_passes`: Pass progressions and buildspec snapshots.
+13. `agent_sessions`: LUMI AI Agent chat session state, context window history, hierarchical memory, and turn snapshots.
+14. `user_discovery_selections`: Persistence table for Card Sorting Engine choice state and compiled prompts.
+15. `guided_spec_history`: Persistence table for Auto Agency Engine breadboard specs and living build briefs.
+16. `app_deployments`: Deployment build logs, health check audits, and hosting status table.
 
 ---
 

@@ -30,14 +30,32 @@ All 13 PostgreSQL tables in `supabase/schema.sql` are secured with Row Level Sec
 - **UPDATE**: Authenticated user self-update check (`auth.uid() = id`).
 
 ### 2. Apps RLS:
-- **SELECT**: `visibility IN ('public', 'unlisted') OR auth.uid() = owner_id`.
-- **INSERT**: Owner check (`auth.uid() = owner_id`).
-- **UPDATE**: Owner check (`auth.uid() = owner_id`).
-- **DELETE**: Owner check (`auth.uid() = owner_id`).
+- **SELECT**: `visibility IN ('public', 'unlisted') OR auth.uid() = owner_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = (SELECT auth.uid()) AND role = 'admin')`.
+- **INSERT**: `auth.uid() = owner_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = (SELECT auth.uid()) AND role = 'admin')`.
+- **UPDATE**: `auth.uid() = owner_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = (SELECT auth.uid()) AND role = 'admin')`.
+- **DELETE**: `auth.uid() = owner_id OR EXISTS (SELECT 1 FROM public.profiles WHERE id = (SELECT auth.uid()) AND role = 'admin')`.
 
-### 3. App Collaborators RLS:
-- **SELECT**: Allowed if parent app is viewable by user.
-- **ALL**: Owner check (`EXISTS (SELECT 1 FROM apps WHERE apps.id = app_collaborators.app_id AND apps.owner_id = auth.uid())`).
+### 2b. App Bookmarks RLS:
+- **SELECT / INSERT / UPDATE / DELETE**: Strict owner isolation (`user_id = (SELECT auth.uid())`).
+
+---
+
+## 🔑 Programmatic Developer & Admin Security Model
+
+The Programmatic Shipping Engine implements a zero-trust triple authentication guard ([`auth.ts`](file:///Users/bozoegg/Desktop/GALX-AI/src/lib/admin/auth.ts)):
+
+1. **Secret Admin API Key Header (`x-admin-api-key`)**:
+   - Compares header token against `ADMIN_API_KEY` or `SUPABASE_SERVICE_ROLE_KEY` environment secrets using timing-safe comparisons.
+2. **Developer API Key Header (`x-developer-api-key`)**:
+   - Compares SHA-256 hash of incoming `galx_dev_...` tokens against `key_hash` entries in `public.developer_api_keys`.
+   - Resolves owner `user_id` and handle (`@username`) and sets `shipped_via = 'developer_sdk'`.
+3. **Token Bucket Window Rate Limiter**:
+   - Developer keys are rate-limited to 60 requests per 60-second window. Exceeding limits returns `HTTP 429 Too Many Requests` with reset headers.
+4. **Session JWT Verification**:
+   - Verifies user JWT session via `supabase.auth.getUser()` and checks `public.profiles.role` for admin actions.
+5. **Developer Webhook Delivery Inspector & Signed HMAC Signatures**:
+   - Webhook events compute HMAC-SHA256 signatures (`x-galx-signature`) using secret tokens (`whsec_...`).
+   - Every delivery attempt is logged in `public.developer_webhook_logs` with RLS isolation (`user_id = auth.uid()`).
 
 ---
 

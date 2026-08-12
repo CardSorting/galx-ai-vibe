@@ -42,6 +42,24 @@ export async function GET() {
 
 ## 🚀 REST Endpoints
 
+### 0. Programmatic Admin Shipping Engine (`/api/admin/ship/*`)
+
+Enterprise REST API for programmatically shipping, batch deploying, health checking, and rolling back sandbox experiments.
+
+> 📖 **Full Integration Guide:** See **[docs/PROGRAMMATIC_ADMIN_SHIPPING_GUIDE.md](PROGRAMMATIC_ADMIN_SHIPPING_GUIDE.md)** for complete cURL examples, TypeScript SDK usage (`AdminShipClient`), CLI commands, and HMAC-SHA256 signed webhooks.
+
+* **`POST /api/admin/ship`**: Ship a single experiment or multi-file VFS bundle (accepts `x-admin-api-key` or `x-developer-api-key`).
+* **`POST /api/admin/ship/batch`**: Atomic bulk deployment of multiple sandboxes.
+* **`POST /api/admin/ship/rollback`**: Revert live app to any previous pass snapshot.
+* **`GET /api/admin/ship/status`**: Inspect VFS bundle byte size, pass trajectory, and health latency audit.
+* **`GET /api/admin/ship/schema`**: Returns self-documenting OpenAPI 3.0 specification.
+* **`GET / POST / DELETE /api/account/developer-keys`**: Generate, list, or revoke Developer API Keys (`galx_dev_...`).
+* **`GET / POST / DELETE /api/account/developer-webhooks`**: Register, query, or delete developer webhook endpoint subscriptions.
+* **`GET /api/account/developer-webhooks/deliveries`**: Query HTTP delivery inspector logs, status codes (`200 OK`, `500 ERR`), and latency in ms.
+* **`POST /api/account/developer-webhooks/redeliver`**: Manually trigger test ping or redeliver event payload.
+
+---
+
 ### 1. Fetch User Catalog & Profile (`GET /api/u/[username]/apps`)
 
 Returns public user profile statistics and published application catalogs directly from Supabase PostgreSQL tables when connected.

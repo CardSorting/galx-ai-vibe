@@ -11,11 +11,11 @@ VALUES
 ON CONFLICT (id) DO NOTHING;
 
 -- 2. Mock Profiles
-INSERT INTO public.profiles (id, username, display_name, avatar_url, bio, badges)
+INSERT INTO public.profiles (id, username, display_name, avatar_url, bio, badges, role)
 VALUES
-  ('00000000-0000-0000-0000-000000000001', 'useralpha', 'User Alpha', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb', 'Founder & Builder', ARRAY['PRO', 'VIBECODER']::TEXT[]),
-  ('00000000-0000-0000-0000-000000000002', 'userbeta', 'User Beta', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d', 'Design Strategist', ARRAY['VIBECODER']::TEXT[])
-ON CONFLICT (id) DO NOTHING;
+  ('00000000-0000-0000-0000-000000000001', 'useralpha', 'User Alpha (Admin)', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb', 'Platform Admin & Lead Curator', ARRAY['ADMIN', 'CURATOR']::TEXT[], 'admin'),
+  ('00000000-0000-0000-0000-000000000002', 'userbeta', 'User Beta', 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d', 'Design Explorer & Reviewer', ARRAY['EXPLORER']::TEXT[], 'user')
+ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role;
 
 -- 3. Mock Multi-Turn & Branched Agent Sessions
 INSERT INTO public.agent_sessions (
@@ -212,6 +212,129 @@ VALUES
     'active'
   )
 ON CONFLICT (user_id) DO NOTHING;
+
+-- 9. Mock Curated Apps Shipped by Admin
+INSERT INTO public.apps (
+  id, app_slug, owner_id, owner_username, title, description, visibility, category, is_featured, sandbox_url, sandbox_type, cover_image_url, stars_count, views_count, tags
+)
+VALUES
+  (
+    'a0000000-0000-0000-0000-000000000001',
+    '3d-glitch-canvas-synth',
+    '00000000-0000-0000-0000-000000000001',
+    'useralpha',
+    '3D WebGL Glitch Audio Visualizer',
+    'Interactive WebGL shader canvas driven by real-time Web Audio API frequency spectrum analyzer.',
+    'public',
+    'Sound & Audio',
+    true,
+    'https://threejs.org/examples/webgl_geometry_cube.html',
+    'iframe_url',
+    'https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80',
+    24,
+    480,
+    ARRAY['ThreeJS', 'WebAudio', 'WebGL', 'Experimental']::TEXT[]
+  ),
+  (
+    'a0000000-0000-0000-0000-000000000002',
+    'quantum-ai-prompt-studio',
+    '00000000-0000-0000-0000-000000000001',
+    'useralpha',
+    'Quantum AI Matrix Laboratory',
+    'A high-performance interactive sandbox exploring latent vector space interpolations.',
+    'public',
+    'AI Tools',
+    true,
+    'https://example.com',
+    'iframe_url',
+    'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=800&q=80',
+    19,
+    312,
+    ARRAY['AI', 'Vectors', 'Embeddings']::TEXT[]
+  ),
+  (
+    'a0000000-0000-0000-0000-000000000003',
+    'retro-arcade-physics-engine',
+    '00000000-0000-0000-0000-000000000001',
+    'useralpha',
+    'Retro Arcade Physics Simulation',
+    'Custom 2D rigid body physics engine simulation written in TypeScript and rendered on Canvas.',
+    'public',
+    'Games',
+    false,
+    'https://example.com',
+    'iframe_url',
+    'https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=80',
+    12,
+    195,
+    ARRAY['Physics', '2D Engine', 'Canvas']::TEXT[]
+  )
+ON CONFLICT (id) DO NOTHING;
+
+-- 10. Mock Bookmarks for Standard User
+INSERT INTO public.app_bookmarks (
+  id, app_id, user_id, notes
+)
+VALUES
+  (
+    'b0000000-0000-0000-0000-000000000001',
+    'a0000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000002',
+    'Incredible visualizer effect!'
+  )
+ON CONFLICT (app_id, user_id) DO NOTHING;
+
+-- 11. Mock Developer API Keys
+INSERT INTO public.developer_api_keys (
+  id, user_id, key_name, key_hash, key_prefix
+)
+VALUES
+  (
+    'c0000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000002',
+    'User Beta CLI Key',
+    'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    'galx_dev_test'
+  )
+ON CONFLICT (id) DO NOTHING;
+
+-- 12. Mock Developer Webhooks
+INSERT INTO public.developer_webhooks (
+  id, user_id, target_url, secret_token, event_types, is_active
+)
+VALUES
+  (
+    'd0000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000002',
+    'https://example.com/webhooks/galx',
+    'whsec_test_secret_123',
+    ARRAY['app.shipped', 'app.failed']::TEXT[],
+    true
+  )
+ON CONFLICT (id) DO NOTHING;
+
+-- 13. Mock Developer Webhook Logs
+INSERT INTO public.developer_webhook_logs (
+  id, webhook_id, user_id, event_type, target_url, payload, response_status, response_body, delivery_latency_ms, success
+)
+VALUES
+  (
+    'e0000000-0000-0000-0000-000000000001',
+    'd0000000-0000-0000-0000-000000000001',
+    '00000000-0000-0000-0000-000000000002',
+    'app.shipped',
+    'https://example.com/webhooks/galx',
+    '{"event":"app.shipped","app_slug":"test-app","timestamp":"2026-08-12T10:00:00Z"}'::jsonb,
+    200,
+    '{"status":"received"}',
+    142,
+    true
+  )
+ON CONFLICT (id) DO NOTHING;
+
+
+
+
 
 
 

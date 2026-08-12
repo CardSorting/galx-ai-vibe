@@ -1,10 +1,10 @@
 <div align="center">
 
-# ⚡ galx.ai — Voice AI Web App Engine & Supabase Backend
+# ⚡ galx.ai — Curated Web Apps & Programmatic Sandbox Platform
 
-### **Deterministic Voice Application Synthesis, Supabase Auth & 13-Table PostgreSQL Architecture**
+### **Admin-Curated Experiments Showcase, Native Inline Sandbox Viewer & Programmatic API Engine**
 
-*An enterprise Next.js Vibecoding Platform featuring pure spoken voice orb interactions, native inline Supabase Auth (`/login`, `/signup`), 13-table PostgreSQL schema, canonical user account routing (`/u/[username]/[appSlug]`), `@username` vanity handles, `username.galx.ai` subdomain engines, visual fork provenance trees, and Web Component embed widgets.*
+*An enterprise Next.js Platform where admin curators ship web applications, WebGL sandboxes, and AI experiments. Standard users consume apps inside native inline viewers (`/v/[appSlug]`), favorite, and bookmark into personal libraries. Features a world-class Programmatic Admin API (`/api/admin/ship`), TypeScript SDK, CLI directory bundler (`npx tsx scripts/ship-app.ts`), and HMAC-SHA256 signed webhooks.*
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Next.js](https://img.shields.io/badge/Next.js-16+-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
@@ -15,10 +15,10 @@
 
 | **Core Navigation** | **Documentation & Specs** | **Subsystem Source Code** |
 |---|---|---|
-| 📌 [Executive Brief](#-executive-brief) | 🗄️ [Supabase DDL Migration](supabase/schema.sql) | 🔮 [Voice Orb Engine](src/components/Vibecoding/VoiceOrbCanvas.tsx) |
-| 🔑 [Supabase Auth & Pages](#-supabase-authentication--inline-pages) | 🚀 [Architecture Spec](docs/ARCHITECTURE.md) | 🎴 [Dynamic A/B Overlay](src/components/Vibecoding/VoiceAbDecisionOverlay.tsx) |
-| 🗄️ [13-Table Database Schema](#%EF%B8%8F-enterprise-supabase-13-table-database-schema) | 📚 [14-File Documentation Suite](#-complete-14-file-documentation-suite) | 🎮 [Playable App Stage](src/components/Vibecoding/PlayableAppStage.tsx) |
-| 🌐 [URL Schema & Ownership](#-url-schema--native-routes) | 📜 [Database ADR-015](docs/ADR-015_SUPABASE_ENTERPRISE_DATABASE_MIGRATION_AND_AUTH.md) | ⚡ [Monolithic VFS API](src/app/api/lumi/route.ts) |
+| 📌 [Executive Brief](#-executive-brief) | 🚀 [Programmatic API Guide](docs/PROGRAMMATIC_ADMIN_SHIPPING_GUIDE.md) | ⚡ [Admin Shipping API](src/app/api/admin/ship/route.ts) |
+| 🔑 [Supabase Auth & Pages](#-supabase-authentication--inline-pages) | 📜 [Architectural Decision ADR-022](docs/ADR-022_PROGRAMMATIC_ADMIN_SHIPPING_AND_CURATION_PLATFORM.md) | 🖥️ [Native Inline Viewer](src/components/AppRunner/NativeInlineRunner.tsx) |
+| 🗄️ [14-Table Database Schema](#%EF%B8%8F-enterprise-supabase-14-table-database-schema) | 📚 [21-File Documentation Suite](docs/INDEX.md) | 📦 [CLI Shipping Tool](scripts/ship-app.ts) |
+| 🌐 [Bookmarks & Favorites](#-bookmarks--favorites-hub) | 📡 [Developer REST Reference](docs/DEVELOPER_API_AND_REST_REFERENCE.md) | 🚢 [Admin Ship Portal](src/components/Admin/AdminShipPortal.tsx) |
 
 ---
 
@@ -26,11 +26,12 @@
 
 ## 📌 Executive Brief
 
-**galx.ai** is an enterprise-grade Voice-to-Web Application Builder powered by Next.js App Router and Supabase Backend. It replaces complex visual toolbars with a **Zen 3D Glowing Voice Orb Stage**. Users synthesize web applications purely through natural spoken voice dialogue.
+**galx.ai** is an enterprise-grade **Curated Experiments Showcase & Programmatic Sandbox Engine** built with Next.js App Router and Supabase Backend.
 
-When design decisions arise, galx.ai presents **two luminous choice cards** (`[ Option A ]` vs `[ Option B ]`). Once resolved, the application compiles in real time into an **Infinite Pass Evolution Loop**.
-
-Each application is backed by a 13-table PostgreSQL Supabase database, owned by a user account, published with canonical routing (`/u/[username]/[appSlug]`), accessible via vanity handles (`/@username/appSlug`) or subdomains (`username.galx.ai`), and embeddable anywhere using standalone Web Components (`<galx-app>`).
+* 🚢 **Admin Ship Portal (`/admin/ship`)**: Admin curators upload, register, and manage sandbox experiments with category tagging, feature flags, cover art, and real-time live previewing.
+* ⚡ **Programmatic API Engine (`/api/admin/ship`)**: CI/CD pipelines, CLI tools, and automated Node scripts ship apps via API Key authorization (`x-admin-api-key`), complete with multi-file Virtual File System (VFS) auto-inlining, automated HTTP reachability health checks, pass revision history, and instant rollbacks (`/api/admin/ship/rollback`).
+* 🖥️ **Native Inline App Viewer (`/v/[appSlug]`)**: Standard users experience apps inside an integrated native frame runner with controls for favoriting (stars), bookmarking, refreshing, full-screen viewing, and social discussions.
+* 🔖 **Bookmarks & Favorites Hub (`/bookmarks`)**: Standard users organize, search, and launch their saved sandbox collection from a personal library.
 
 ---
 
@@ -40,29 +41,32 @@ galx.ai includes dedicated, native inline authentication pages with full Supabas
 
 - 🔐 **`/login`**: Native Sign In page with email/password authentication, GitHub OAuth, error HUD, and return redirect handling.
 - 📝 **`/signup`**: Native Sign Up page with automatic `@username` vanity preview and GitHub OAuth registration.
-- 🔑 **`/auth/forgot-password`**: Dedicated password reset request page utilizing Supabase `resetPasswordForEmail`.
-- 🔄 **`/auth/reset-password`**: Password update page for users arriving from reset link email callbacks.
+- 🔖 **`/bookmarks`**: Standard user saved library for bookmarked and favorited experiments.
+- 🚢 **`/admin/ship`**: Admin dispatch portal for shipping and managing sandbox experiments.
 - ⚡ **`/auth/callback/route.ts`**: Server-side PKCE code exchange handler.
 
 ---
 
-## 🗄️ Enterprise Supabase 13-Table Database Schema
+## 🗄️ Enterprise Supabase 16-Table Database Schema
 
-The database migration DDL in [`supabase/schema.sql`](supabase/schema.sql) includes 13 normalized tables, analytical SQL Views, PL/pgSQL triggers, and atomic RPC functions:
+The database schema includes 16 normalized tables, analytical SQL Views, PL/pgSQL triggers, and atomic RPC functions:
 
-1. **`public.profiles`**: Primary user profile table tied to `auth.users(id)`.
-2. **`public.apps`**: Core application registry storing owner metadata, visibility, theme config, fork lineage, and metrics.
-3. **`public.app_stars`**: Relational table for user app stars/favorites with unique `(app_id, user_id)` constraint.
-4. **`public.app_collaborators`**: Multi-user role-based access control (`editor`, `viewer`, `admin`).
-5. **`public.app_transfers`**: Audit log for app ownership transfers.
-6. **`public.app_domains`**: Subdomain and custom domain mapping registry.
-7. **`public.app_passes`**: Pass progressions and buildspec snapshots.
-8. **`public.agent_sessions`**: LUMI AI Agent chat session state, context window history, hierarchical memory (Short/Medium/Long-Term), Context Token DSL policies (`context_dsl_policy`), AST code compaction metrics (`dsl_execution_metrics`), context telemetry (`context_telemetry`), DAG tree branches (`branch_id`, `parent_session_id`), and turn snapshots.
-9. **`public.user_discovery_selections`**: Persistence table for Card Sorting Engine choices.
-10. **`public.guided_spec_history`**: Persistence table for Auto Agency Engine build briefs.
-11. **`public.app_comments`**: Social community discussion table for published apps.
-12. **`public.app_deployments`**: Deployment build logs and hosting status table.
-13. **`public.user_activity_logs`**: Activity audit feed table for user creations, forks, stars, and transfers.
+1. **`public.profiles`**: Profile table extending `auth.users(id)` with `role` column (`admin` | `user`).
+2. **`public.apps`**: Application registry with sandbox metadata (`sandbox_url`, `sandbox_type`, `category`, `cover_image_url`, `html_content`, `is_featured`, `visibility`, `shipped_via`).
+3. **`public.developer_api_keys`**: Developer API Keys table storing SHA-256 hashed `galx_dev_...` secrets.
+4. **`public.developer_webhooks`**: Developer Webhook subscriptions table storing target URLs and secret tokens.
+5. **`public.developer_rate_limits`**: Window rate limiter ledger table tracking requests per key prefix.
+6. **`public.developer_webhook_logs`**: Stripe & GitHub style webhook delivery logs table capturing HTTP status codes, payload JSON, and round-trip latency.
+7. **`public.app_bookmarks`**: Relational table storing user app bookmarks and notes with RLS policies (`auth.uid() = user_id`).
+8. **`public.app_stars`**: User app star favorites with unique `(app_id, user_id)` constraint.
+9. **`public.app_collaborators`**: Multi-user role-based access control (`editor`, `viewer`, `admin`).
+10. **`public.app_transfers`**: Audit log for app ownership transfers.
+11. **`public.app_domains`**: Subdomain and custom domain mapping registry.
+12. **`public.app_passes`**: Pass progressions, buildspec snapshots, and revision history.
+13. **`public.agent_sessions`**: Agent chat session state and context windows.
+14. **`public.user_discovery_selections`**: Persistence table for Card Sorting Engine choices.
+15. **`public.guided_spec_history`**: Persistence table for Auto Agency Engine build briefs.
+16. **`public.app_deployments`**: Deployment build logs, health check audits, and hosting status table.
 
 ---
 

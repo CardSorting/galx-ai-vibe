@@ -353,28 +353,13 @@ export class MultiTurnAgentHarness {
     // 6. Execute LLM Call or AST patch fallback
     if (this.cfHandler.isConfigured()) {
       try {
-        const llmMessages = [
-          { role: 'system' as const, content: systemPrompt },
-          ...windowResult.slidingWindow.map((m) => ({
-            role: m.role as 'system' | 'user' | 'assistant',
-            content: m.content,
-          })),
-        ];
-
-        const rawResponse = await this.cfHandler.generateChatCompletion(
-          llmMessages,
-          options?.temperature ?? 0.4
-        );
-
-        const cleaned = rawResponse.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
-        const parsed = JSON.parse(cleaned);
-
+        const evolved = await this.cfHandler.generateAppCode(userPrompt, existingCode);
         finalCode = {
-          html: parsed.html || existingCode?.html || '',
-          js: parsed.js || existingCode?.js || '',
-          css: parsed.css || existingCode?.css || '',
+          html: evolved.html || existingCode?.html || '',
+          js: evolved.js || existingCode?.js || '',
+          css: evolved.css || existingCode?.css || '',
         };
-        explanation = parsed.explanation || `Executed turn ${turnIndex} via Cloudflare Workers AI model ${modelInfo.id}`;
+        explanation = evolved.explanation || `Executed turn ${turnIndex} via Cloudflare Workers AI model ${modelInfo.id}`;
         isCloudflareUsed = true;
       } catch (err) {
         console.warn(`[MultiTurnHarness] Cloudflare multi-turn execution fallback to AST patcher:`, err);

@@ -65,6 +65,7 @@ flowchart TD
 | **[ADR-019](ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md)** | Multi-Turn Context Sessions, Token DSL & Zero-Egress CAS Pointers | Lumi Agent Harness (`src/lib/lumi/`) | Accepted |
 | **[ADR-020](ADR-020_STRIPE_PAYMENT_RAILS_AND_SUBSCRIPTION_USAGE_ENGINE.md)** | Stripe Payment Rails, Subscription Usage Metering & Security Engine | Billing & Subscriptions (`src/lib/subscriptions/`) | Accepted |
 | **[ADR-021](ADR-021_LUMI_10_PILLAR_DOCUMENTATION_AND_KNOWLEDGE_GRAPH_STRATEGY.md)** | LUMI 10-Pillar Enterprise Docs Suite, AST Knowledge Graph & Health Telemetry Engine | Lumi Agent Harness (`src/lib/lumi/app-docs-engine.ts`) | Accepted |
+| **[ADR-022](ADR-022_PROGRAMMATIC_ADMIN_SHIPPING_AND_CURATION_PLATFORM.md)** | Programmatic Admin Shipping Engine & Curated Experiments Platform | Admin API & Sandboxes (`src/app/api/admin/ship/`) | Accepted |
 
 ---
 
@@ -73,6 +74,7 @@ flowchart TD
 | Guide | Description | Primary Target Audience |
 | :--- | :--- | :--- |
 | **[ARCHITECTURE.md](ARCHITECTURE.md)** | System flowchart, edge middleware, 13-table schema, and R2 CAS sandbox engine. | Architects & Engineers |
+| **[PROGRAMMATIC_ADMIN_SHIPPING_GUIDE.md](PROGRAMMATIC_ADMIN_SHIPPING_GUIDE.md)** | Programmatic Admin API, VFS auto-inlining, batch shipping, health pings, rollbacks, webhooks, CLI & SDK guide. | Platform Engineers & Admins |
 | **[DEVELOPER_API_AND_REST_REFERENCE.md](DEVELOPER_API_AND_REST_REFERENCE.md)** | Public REST APIs, `/api/sandbox`, Supabase SDK client usage. | Full-Stack Developers |
 | **[MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md](MULTI_TURN_CONTEXT_SESSION_AND_TOKEN_DSL_GUIDE.md)** | Multi-turn context sessions, 3-tiered memory, Token DSL, AST code compaction, and DAG branching. | Agent Developers & Architects |
 | **[AGENT_TOOL_REFERENCE.md](AGENT_TOOL_REFERENCE.md)** | AI Agent tool surface (Gemma 4, Antigravity, Claude, Cursor) & CAS sandbox briefs. | AI Agent Developers |
@@ -99,6 +101,9 @@ flowchart TD
 | `/api/account/subscription` | `GET`, `POST` | User subscription matrix state and tier synchronization route. |
 | `/api/account/usage` | `GET`, `POST` | Metered build credit and storage ledger usage tracking route. |
 | `/api/account/usage/security` | `GET` | Diagnostic health endpoint auditing rate limits, optimistic version locks, and HMAC event signatures. |
+| `/api/admin/ship` | `POST`, `GET`, `PATCH`, `DELETE`, `batch`, `rollback`, `status`, `schema`, `webhooks` | Programmatic Admin Shipping Engine for multi-file VFS bundling, health pings, rollbacks, and OpenAPI generation. |
+| `/api/account/developer-keys` | `GET`, `POST`, `DELETE` | Developer API Keys (`galx_dev_...`) management endpoint. |
+| `/api/account/developer-webhooks` | `GET`, `POST`, `DELETE`, `deliveries`, `redeliver` | Developer Webhooks subscriptions, HTTP delivery inspector logs, and manual redelivery test engine. |
 | `/api/u/[username]/apps` | Standard `GET` | Queries user public app catalog, stars, forks, and badges directly from Supabase DB. |
 | `/api/og` | `username`, `slug` | Dynamically renders SVG social preview cards for social link sharing. |
 | `/api/tts` | Standard `POST` | Text-To-Speech voice synthesis audio stream provider. |
