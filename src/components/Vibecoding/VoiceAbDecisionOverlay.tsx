@@ -133,7 +133,7 @@ export const VoiceAbDecisionOverlay: React.FC<VoiceAbDecisionOverlayProps> = ({
               </button>
 
               {isBriefExpanded && (
-                <pre className="mt-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-x-auto max-h-36 whitespace-pre-wrap">
+                <pre className="mt-2 p-3 rounded-xl bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300 overflow-y-auto overflow-x-hidden max-h-36 whitespace-pre-wrap break-words scrollbar-thin">
                   {recursiveBrief.livingMarkdown}
                 </pre>
               )}

@@ -23,7 +23,7 @@ export const AppSpecInventoryTray: React.FC<AppSpecInventoryTrayProps> = ({ sele
         <span className="text-[11px] uppercase tracking-wider">Collected App Spec:</span>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+      <div className="flex items-center gap-1.5 flex-wrap">
         {items.map((item, idx) => (
           <span
             key={idx}
