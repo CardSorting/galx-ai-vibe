@@ -1,4 +1,5 @@
 import { LumiUrlSchema } from './url-schema';
+import { IncrementalCodeModifier } from './incremental_modifier';
 
 export interface UserProfile {
   id: string;
@@ -315,14 +316,18 @@ class UserOwnershipService {
     tags?: string[];
   }): AppOwnership {
     const owner = this.getUser(params.ownerUsername || this.activeUsername) || this.getActiveUser();
-    const appSlug = LumiUrlSchema.slugifyAppSlug(params.title);
+    const cleanTitle = IncrementalCodeModifier.extractCleanPrompt(params.title);
+    const cleanDesc = params.description
+      ? IncrementalCodeModifier.extractCleanPrompt(params.description)
+      : `Playable ${cleanTitle} created by @${owner.username}`;
+    const appSlug = LumiUrlSchema.slugifyAppSlug(cleanTitle);
     const appId = `app_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
     const newApp: AppOwnership = {
       appId,
       appSlug,
-      title: params.title,
-      description: params.description || `Playable ${params.title} created by @${owner.username}`,
+      title: cleanTitle,
+      description: cleanDesc,
       ownerUsername: owner.username,
       ownerDisplayName: owner.displayName,
       ownerAvatarUrl: owner.avatarUrl,
