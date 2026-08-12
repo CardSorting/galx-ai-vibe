@@ -34,12 +34,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [configured] = useState<boolean>(isSupabaseConfigured());
+  const [configured, setConfigured] = useState<boolean>(false);
 
   const supabase = createClient();
 
   const fetchProfile = async (userId: string) => {
-    if (!configured) return;
+    if (!configured && !isSupabaseConfigured()) return;
     try {
       const { data, error } = await supabase
         .from('profiles')
@@ -56,7 +56,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   useEffect(() => {
-    if (!configured) {
+    const isLive = isSupabaseConfigured();
+    setConfigured(isLive);
+
+    if (!isLive) {
       setIsLoading(false);
       return;
     }
