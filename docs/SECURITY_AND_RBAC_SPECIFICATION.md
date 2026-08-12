@@ -39,6 +39,14 @@ All 13 PostgreSQL tables in `supabase/schema.sql` are secured with Row Level Sec
 - **SELECT**: Allowed if parent app is viewable by user.
 - **ALL**: Owner check (`EXISTS (SELECT 1 FROM apps WHERE apps.id = app_collaborators.app_id AND apps.owner_id = auth.uid())`).
 
+---
+
+## 🛡️ VFS Security Sandbox & Zero-Egress Client Invisibility (ADR-021)
+
+1. **Client Frame Sandbox Attributes**: Client application previews render inside sandboxed `<iframe sandbox="allow-scripts allow-same-origin">` to prevent parent window DOM access.
+2. **Zero-Trust Input Sanitization**: User inputs are sanitized against XSS vectors using HTML entity encoding.
+3. **Zero-Egress Shadow Ledger**: The 10-pillar documentation suite (`SECURITY.md`, `ADR.md`, etc.) and `.lumi/` AST symbol knowledge graph persist strictly in background VFS memory maps and SHA-256 CAS blob pointers. The client preview iframe loads `/index.html` exclusively.
+
 ### 4. App Stars RLS:
 - **SELECT**: Public read access (`true`).
 - **INSERT**: User self-star check (`auth.uid() = user_id`).

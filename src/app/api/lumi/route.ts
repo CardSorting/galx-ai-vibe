@@ -21,6 +21,39 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(history);
   }
 
+  if (action === 'docs') {
+    return NextResponse.json({
+      roadmap: lumiService.getFile('/ROADMAP.md'),
+      wiki: lumiService.getFile('/WIKI.md'),
+      architecture: lumiService.getFile('/ARCHITECTURE.md'),
+      requirements: lumiService.getFile('/REQUIREMENTS.md'),
+      adr: lumiService.getFile('/ADR.md'),
+      security: lumiService.getFile('/SECURITY.md'),
+      changelog: lumiService.getFile('/CHANGELOG.md'),
+      api: lumiService.getFile('/API.md'),
+      testing: lumiService.getFile('/TESTING.md'),
+      deployment: lumiService.getFile('/DEPLOYMENT.md'),
+    });
+  }
+
+  if (action === 'health') {
+    const rawReport = lumiService.getFile('/.lumi/health_report.json');
+    try {
+      return NextResponse.json(JSON.parse(rawReport || '{}'));
+    } catch {
+      return NextResponse.json({ raw: rawReport });
+    }
+  }
+
+  if (action === 'knowledge_graph') {
+    const rawKg = lumiService.getFile('/.lumi/knowledge_graph.json');
+    try {
+      return NextResponse.json(JSON.parse(rawKg || '{}'));
+    } catch {
+      return NextResponse.json({ raw: rawKg });
+    }
+  }
+
   const content = lumiService.getFile(file);
   if (!content) {
     return new NextResponse('File Not Found', { status: 404 });
@@ -32,7 +65,11 @@ export async function GET(req: NextRequest) {
     ? 'application/javascript; charset=utf-8'
     : file.endsWith('.css')
     ? 'text/css; charset=utf-8'
-    : 'text/plain';
+    : file.endsWith('.md')
+    ? 'text/markdown; charset=utf-8'
+    : file.endsWith('.json')
+    ? 'application/json; charset=utf-8'
+    : 'text/plain; charset=utf-8';
 
   return new NextResponse(content, {
     headers: {

@@ -64,6 +64,7 @@ flowchart TD
 | **[ADR-018](ADR-018_R2_CAS_SANDBOX_AND_AGENT_ERGONOMICS_ENGINE.md)** | Cloudflare R2 CAS Sandbox Engine & Agent Ergonomics | CAS Sandboxing & AST Symbols | Accepted |
 | **[ADR-019](ADR-019_MULTI_TURN_CONTEXT_SESSION_ENGINE_AND_TOKEN_DSL.md)** | Multi-Turn Context Sessions, Token DSL & Zero-Egress CAS Pointers | Lumi Agent Harness (`src/lib/lumi/`) | Accepted |
 | **[ADR-020](ADR-020_STRIPE_PAYMENT_RAILS_AND_SUBSCRIPTION_USAGE_ENGINE.md)** | Stripe Payment Rails, Subscription Usage Metering & Security Engine | Billing & Subscriptions (`src/lib/subscriptions/`) | Accepted |
+| **[ADR-021](ADR-021_LUMI_10_PILLAR_DOCUMENTATION_AND_KNOWLEDGE_GRAPH_STRATEGY.md)** | LUMI 10-Pillar Enterprise Docs Suite, AST Knowledge Graph & Health Telemetry Engine | Lumi Agent Harness (`src/lib/lumi/app-docs-engine.ts`) | Accepted |
 
 ---
 

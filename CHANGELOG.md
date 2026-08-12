@@ -4,6 +4,20 @@ All notable changes to **galx.ai — Voice AI Web App Engine & Vibecoding Studio
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.2.0] - 2026-08-12
+
+### Added
+- **LUMI 10-Pillar Enterprise Documentation Suite (`src/lib/lumi/app-docs-engine.ts`)**:
+  - Implemented `AppDocsEngine` generating and auto-evolving a 10-pillar documentation matrix in background VFS (`/ROADMAP.md`, `/WIKI.md`, `/ARCHITECTURE.md`, `/REQUIREMENTS.md`, `/ADR.md`, `/SECURITY.md`, `/CHANGELOG.md`, `/API.md`, `/TESTING.md`, `/DEPLOYMENT.md`).
+  - Added compliance with OpenSSF / OWASP Security Standards (`SECURITY.md`), Keep a Changelog 1.1.0 (`CHANGELOG.md`), OpenAPI / JSDoc Specs (`API.md`), ISTQB QA Testing Specs (`TESTING.md`), and Edge Deployment Guides (`DEPLOYMENT.md`).
+- **AST Symbol Cross-Reference Knowledge Graph & Automated Health Telemetry (`.lumi/`)**:
+  - Implemented `.lumi/knowledge_graph.json` indexing DOM element selectors in `index.html` <-> JS event listeners in `app.js` <-> HSL CSS custom property tokens in `style.css` <-> ADR references.
+  - Implemented `.lumi/health_report.json` calculating dynamic maintainability scores (0-100), 60 FPS frame latency compliance, CSS token coverage, and security audit status.
+- **REST API Extensions (`/api/lumi`)**:
+  - Added REST action endpoints: `GET /api/lumi?action=docs` (returns 10-pillar documentation suite JSON), `GET /api/lumi?action=health` (returns health report JSON), and `GET /api/lumi?action=knowledge_graph` (returns AST symbol graph).
+- **Architectural Decision Record ADR-021 (`docs/ADR-021_LUMI_10_PILLAR_DOCUMENTATION_AND_KNOWLEDGE_GRAPH_STRATEGY.md`)**:
+  - Created ADR-021 documenting the background documentation engine, zero-egress client iframe isolation, and symbol cross-reference knowledge graph strategy.
+
 ## [3.1.0] - 2026-08-11
 
 ### Added

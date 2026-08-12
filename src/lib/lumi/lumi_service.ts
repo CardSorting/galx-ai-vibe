@@ -3,6 +3,7 @@ import { synthesizeRecursiveBuildBrief, GuidedSpecState } from './auto-agency-en
 import { CloudflareHandler, cloudflareHandler, CLOUDFLARE_DEFAULT_MODEL_ID } from './cloudflare_handler';
 import { r2StorageService, R2StorageService, r2SandboxManager } from '../storage/r2_storage';
 import { multiTurnAgentHarness, TurnExecutionResult } from './multi-turn-harness';
+import { AppDocsEngine } from './app-docs-engine';
 
 
 
@@ -293,6 +294,23 @@ canvas {
     this.setFile('/index.html', html);
     this.setFile('/app.js', js);
     this.setFile('/style.css', css);
+
+    const initialDocs = AppDocsEngine.generateInitialDocs('LUMI Vibecoded Retro Canvas Game', '3D Retro Particle Stage');
+    this.setFile('/ROADMAP.md', initialDocs.roadmap);
+    this.setFile('/WIKI.md', initialDocs.wiki);
+    this.setFile('/ARCHITECTURE.md', initialDocs.architecture);
+    this.setFile('/REQUIREMENTS.md', initialDocs.requirements);
+    this.setFile('/ADR.md', initialDocs.adr);
+    this.setFile('/SECURITY.md', initialDocs.security);
+    this.setFile('/CHANGELOG.md', initialDocs.changelog);
+    this.setFile('/API.md', initialDocs.api);
+    this.setFile('/TESTING.md', initialDocs.testing);
+    this.setFile('/DEPLOYMENT.md', initialDocs.deployment);
+    this.setFile('/.lumi/health_report.json', initialDocs.healthReportJson);
+    this.setFile('/.lumi/knowledge_graph.json', initialDocs.knowledgeGraphJson);
+    this.setFile('/.lumi/decision_tree.json', initialDocs.decisionTreeJson);
+    this.setFile('/.lumi/audit_trail.log', initialDocs.auditTrailLog);
+
     this.saveSnapshot();
   }
 
@@ -389,6 +407,50 @@ canvas {
       }
     }
 
+    // Auto-evolve 10-Pillar Docs Suite, Health Telemetry & Symbol Knowledge Graph
+    const updatedHtml = this.getFile('/index.html') || '';
+    const updatedJs = this.getFile('/app.js') || '';
+    const updatedCss = this.getFile('/style.css') || '';
+    const turnIndex = context?.passNumber || 1;
+
+    const evolvedDocs = AppDocsEngine.evolveAppDocs({
+      userPrompt: prompt,
+      turnIndex,
+      explanation: isCloudflareUsed ? cfExplanation : `Incremental evolution for "${prompt}"`,
+      code: { html: updatedHtml, js: updatedJs, css: updatedCss },
+      existingDocs: {
+        roadmap: this.getFile('/ROADMAP.md') || undefined,
+        wiki: this.getFile('/WIKI.md') || undefined,
+        architecture: this.getFile('/ARCHITECTURE.md') || undefined,
+        requirements: this.getFile('/REQUIREMENTS.md') || undefined,
+        adr: this.getFile('/ADR.md') || undefined,
+        security: this.getFile('/SECURITY.md') || undefined,
+        changelog: this.getFile('/CHANGELOG.md') || undefined,
+        api: this.getFile('/API.md') || undefined,
+        testing: this.getFile('/TESTING.md') || undefined,
+        deployment: this.getFile('/DEPLOYMENT.md') || undefined,
+        healthReportJson: this.getFile('/.lumi/health_report.json') || undefined,
+        knowledgeGraphJson: this.getFile('/.lumi/knowledge_graph.json') || undefined,
+        decisionTreeJson: this.getFile('/.lumi/decision_tree.json') || undefined,
+        auditTrailLog: this.getFile('/.lumi/audit_trail.log') || undefined,
+      },
+    });
+
+    this.setFile('/ROADMAP.md', evolvedDocs.roadmap);
+    this.setFile('/WIKI.md', evolvedDocs.wiki);
+    this.setFile('/ARCHITECTURE.md', evolvedDocs.architecture);
+    this.setFile('/REQUIREMENTS.md', evolvedDocs.requirements);
+    this.setFile('/ADR.md', evolvedDocs.adr);
+    this.setFile('/SECURITY.md', evolvedDocs.security);
+    this.setFile('/CHANGELOG.md', evolvedDocs.changelog);
+    this.setFile('/API.md', evolvedDocs.api);
+    this.setFile('/TESTING.md', evolvedDocs.testing);
+    this.setFile('/DEPLOYMENT.md', evolvedDocs.deployment);
+    this.setFile('/.lumi/health_report.json', evolvedDocs.healthReportJson);
+    this.setFile('/.lumi/knowledge_graph.json', evolvedDocs.knowledgeGraphJson);
+    this.setFile('/.lumi/decision_tree.json', evolvedDocs.decisionTreeJson);
+    this.setFile('/.lumi/audit_trail.log', evolvedDocs.auditTrailLog);
+
     this.saveSnapshot();
 
     let sandboxSynced = false;
@@ -407,20 +469,20 @@ canvas {
       {
         id: `step_1_${Date.now()}`,
         role: 'Architect',
-        title: 'Architecting Project Structure',
+        title: 'Architecting Project Structure & Knowledge Graph',
         detail: isCloudflareUsed
           ? `Executed Cloudflare Workers AI endpoint [${modelInfo.id}] (${modelInfo.info.contextWindow.toLocaleString()} context tokens)`
-          : `Analyzing prompt: "${prompt}". Incremental AST code evolution...`,
+          : `Analyzing prompt: "${prompt}". Evolving 10-pillar documentation suite & symbol knowledge graph...`,
         timestamp: Date.now(),
         status: 'completed',
       },
       {
         id: `step_2_${Date.now()}`,
         role: 'Builder',
-        title: 'Synthesizing Code via LUMI Agent',
+        title: 'Synthesizing Code & Evolving Documentation Suite',
         detail: isCloudflareUsed
           ? `Cloudflare @cf/zai-org/glm-4.7-flash: ${cfExplanation}`
-          : 'Updating index.html, app.js, and style.css in SessionVfs...',
+          : 'Updating index.html, app.js, style.css, ROADMAP.md, WIKI.md, ARCHITECTURE.md, REQUIREMENTS.md, ADR.md, SECURITY.md, CHANGELOG.md, API.md, TESTING.md, DEPLOYMENT.md in SessionVfs...',
         timestamp: Date.now(),
         status: 'completed',
       },
@@ -465,6 +527,46 @@ canvas {
     this.setFile('/index.html', turnResult.code.html);
     this.setFile('/app.js', turnResult.code.js);
     this.setFile('/style.css', turnResult.code.css);
+
+    // Auto-evolve 10-Pillar Docs Suite, Health Telemetry & Symbol Knowledge Graph for multi-turn execution
+    const evolvedDocs = AppDocsEngine.evolveAppDocs({
+      userPrompt: prompt,
+      turnIndex: turnResult.turnIndex,
+      explanation: turnResult.explanation,
+      code: turnResult.code,
+      existingDocs: {
+        roadmap: this.getFile('/ROADMAP.md') || undefined,
+        wiki: this.getFile('/WIKI.md') || undefined,
+        architecture: this.getFile('/ARCHITECTURE.md') || undefined,
+        requirements: this.getFile('/REQUIREMENTS.md') || undefined,
+        adr: this.getFile('/ADR.md') || undefined,
+        security: this.getFile('/SECURITY.md') || undefined,
+        changelog: this.getFile('/CHANGELOG.md') || undefined,
+        api: this.getFile('/API.md') || undefined,
+        testing: this.getFile('/TESTING.md') || undefined,
+        deployment: this.getFile('/DEPLOYMENT.md') || undefined,
+        healthReportJson: this.getFile('/.lumi/health_report.json') || undefined,
+        knowledgeGraphJson: this.getFile('/.lumi/knowledge_graph.json') || undefined,
+        decisionTreeJson: this.getFile('/.lumi/decision_tree.json') || undefined,
+        auditTrailLog: this.getFile('/.lumi/audit_trail.log') || undefined,
+      },
+    });
+
+    this.setFile('/ROADMAP.md', evolvedDocs.roadmap);
+    this.setFile('/WIKI.md', evolvedDocs.wiki);
+    this.setFile('/ARCHITECTURE.md', evolvedDocs.architecture);
+    this.setFile('/REQUIREMENTS.md', evolvedDocs.requirements);
+    this.setFile('/ADR.md', evolvedDocs.adr);
+    this.setFile('/SECURITY.md', evolvedDocs.security);
+    this.setFile('/CHANGELOG.md', evolvedDocs.changelog);
+    this.setFile('/API.md', evolvedDocs.api);
+    this.setFile('/TESTING.md', evolvedDocs.testing);
+    this.setFile('/DEPLOYMENT.md', evolvedDocs.deployment);
+    this.setFile('/.lumi/health_report.json', evolvedDocs.healthReportJson);
+    this.setFile('/.lumi/knowledge_graph.json', evolvedDocs.knowledgeGraphJson);
+    this.setFile('/.lumi/decision_tree.json', evolvedDocs.decisionTreeJson);
+    this.setFile('/.lumi/audit_trail.log', evolvedDocs.auditTrailLog);
+
     this.saveSnapshot();
 
     let sandboxSynced = false;

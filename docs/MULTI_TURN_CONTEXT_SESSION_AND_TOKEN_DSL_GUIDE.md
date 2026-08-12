@@ -19,10 +19,12 @@ flowchart TD
         DslCompiler["ContextTokenDslCompiler (src/lib/lumi/context-token-dsl.ts)"]
         WindowManager["ContextWindowManager (src/lib/lumi/context-window-manager.ts)"]
         CFHandler["CloudflareHandler (@cf/zai-org/glm-4.7-flash)"]
+        DocsEngine["AppDocsEngine (src/lib/lumi/app-docs-engine.ts)"]
     end
 
-    subgraph Memory & Database Layer
+    subgraph Memory, Documentation & Database Layer
         HierarchicalMem["3-Tier Memory (Short-Term | Episodic | Systemic)"]
+        TenPillars["10-Pillar Enterprise Suite & Symbol Knowledge Graph (.lumi/)"]
         SupabaseDB["Supabase PostgreSQL (agent_sessions table)"]
     end
 
@@ -31,6 +33,8 @@ flowchart TD
     Harness --> DslCompiler
     Harness --> WindowManager
     Harness --> CFHandler
+    Harness --> DocsEngine
+    DocsEngine --> TenPillars
     WindowManager --> HierarchicalMem
     Harness --> SupabaseDB
 ```

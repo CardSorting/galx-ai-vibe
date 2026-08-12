@@ -57,7 +57,8 @@ export function synthesizeRecursiveBuildBrief(
   // Build living markdown specification from accumulated history
   let livingMarkdown = `# Living Build Brief — ${topic}\n\n`;
   livingMarkdown += `**Initial Concept**: "${prompt}"\n`;
-  livingMarkdown += `**Context Tokens**: ${tokenCount} | **Completeness**: ${completenessPercent}%\n\n`;
+  livingMarkdown += `**Context Tokens**: ${tokenCount} | **Completeness**: ${completenessPercent}%\n`;
+  livingMarkdown += `**Documentation Suite**: \`/ROADMAP.md\` (Auto-Rolling) | \`/WIKI.md\` (Living Wiki) | \`/ADR.md\` (Architectural Decision Records) | \`.lumi/decision_tree.json\` (Shadow Logs)\n\n`;
 
   if (history.length > 0) {
     livingMarkdown += `### 📐 Accumulated Specifications (${history.length} Passes):\n`;

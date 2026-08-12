@@ -125,14 +125,18 @@ export class CloudflareHandler {
   public async generateAppCode(
     prompt: string,
     existingCode?: { html: string; js: string; css: string }
-  ): Promise<{ html: string; js: string; css: string; explanation?: string }> {
+  ): Promise<{ html: string; js: string; css: string; explanation?: string; roadmap?: string; wiki?: string; adr?: string }> {
     const systemPrompt = `You are LUMI, an expert web application vibe coding AI assistant powered by Cloudflare Workers AI model ${this.modelId}.
+You adopt the Auto-Rolling Roadmap Strategy (ROADMAP.md), Living Developer Wiki Strategy (WIKI.md), and Architectural Decision Records Strategy (ADR.md).
 Your output MUST be a valid JSON object strictly matching this format without markdown wrappers or code block quotes:
 {
   "html": "full index.html content here",
   "js": "full app.js content here",
   "css": "full style.css content here",
-  "explanation": "short summary of changes"
+  "explanation": "short summary of changes",
+  "roadmap": "optional updated ROADMAP.md content",
+  "wiki": "optional updated WIKI.md content",
+  "adr": "optional updated ADR.md content"
 }`;
 
     const userPrompt = existingCode
@@ -145,7 +149,7 @@ ${existingCode.js}
 
 Existing CSS:
 ${existingCode.css}`
-      : `Create a stunning single-page web app for prompt: "${prompt}". Return index.html, app.js, and style.css in JSON format.`;
+      : `Create a stunning single-page web app for prompt: "${prompt}". Return index.html, app.js, style.css, and initial docs in JSON format.`;
 
     const rawResponse = await this.generateChatCompletion(
       [
@@ -163,6 +167,9 @@ ${existingCode.css}`
         js: parsed.js || existingCode?.js || '',
         css: parsed.css || existingCode?.css || '',
         explanation: parsed.explanation || 'Evolved code using Cloudflare Workers AI model GLM-4.7-Flash',
+        roadmap: parsed.roadmap,
+        wiki: parsed.wiki,
+        adr: parsed.adr,
       };
     } catch {
       throw new Error(`Failed to parse JSON response from Cloudflare AI: ${rawResponse.slice(0, 200)}...`);
@@ -172,7 +179,7 @@ ${existingCode.css}`
   public async generateAppCodeMultiTurn(
     messages: ChatMessage[],
     temperature = 0.4
-  ): Promise<{ html: string; js: string; css: string; explanation?: string }> {
+  ): Promise<{ html: string; js: string; css: string; explanation?: string; roadmap?: string; wiki?: string; adr?: string }> {
     const rawResponse = await this.generateChatCompletion(messages, temperature);
 
     try {
@@ -183,6 +190,9 @@ ${existingCode.css}`
         js: parsed.js || '',
         css: parsed.css || '',
         explanation: parsed.explanation || 'Multi-turn code generation completed',
+        roadmap: parsed.roadmap,
+        wiki: parsed.wiki,
+        adr: parsed.adr,
       };
     } catch {
       throw new Error(`Failed to parse JSON response from Cloudflare AI: ${rawResponse.slice(0, 200)}...`);

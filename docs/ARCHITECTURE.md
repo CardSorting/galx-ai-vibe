@@ -209,3 +209,12 @@ flowchart TD
 1. **Monomorphic TurboFan Shapes**: Key objects (`AppOwnership`, `UserProfile`, `Collaborator`, `TransferRecord`, `AgentSessionRecord`, `DynamicBuildSpec`) retain consistent property layouts to guarantee V8 inline cache optimizations.
 2. **Local Storage & Database Synchronization**: User ownership states and agent session records persist seamlessly in Supabase with fallback to `localStorage`.
 3. **Sub-Millisecond VFS Snapshot Compilation**: Virtual File System mutations execute in under $0.41\text{ ms}$ with $O(1)$ snapshot rewind latency ($0.04\text{ ms}$).
+
+---
+
+## 📚 LUMI 10-Pillar Enterprise Documentation & Knowledge Graph Engine (ADR-021)
+
+1. **Automated 10-Pillar Suite (`AppDocsEngine`)**: Generates and auto-evolves a complete enterprise documentation suite for every user application in background VFS (`ROADMAP.md`, `WIKI.md`, `ARCHITECTURE.md`, `REQUIREMENTS.md`, `ADR.md`, `SECURITY.md`, `CHANGELOG.md`, `API.md`, `TESTING.md`, `DEPLOYMENT.md`).
+2. **AST Symbol Cross-Reference Graph (`.lumi/knowledge_graph.json`)**: Indexes DOM element selectors in `index.html` <-> JS event handlers in `app.js` <-> HSL CSS tokens in `style.css` <-> ADR references in `symbolBindings`.
+3. **Automated Health Telemetry Report (`.lumi/health_report.json`)**: Computes real-time Maintainability Index (0-100), 60 FPS Frame Budget Compliance, CSS Token Coverage, and Security Vulnerability status.
+4. **Zero-Egress Client Invisibility**: The end-user preview UI iframe loads `/index.html` exclusively, keeping client preview UI fast and clean while the documentation suite persists in VFS, snapshot history, and R2 CAS storage.

@@ -80,6 +80,15 @@ curl -X POST "http://localhost:3000/api/lumi" \
 
 ---
 
+## 📚 Automatic 10-Pillar Enterprise Documentation & Knowledge Graph Evolution
+
+Upon receiving code generation responses from Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash`), `lumiService` triggers `AppDocsEngine.evolveAppDocs()` to automatically update:
+- **10-Pillar Documentation Suite**: `/ROADMAP.md`, `/WIKI.md`, `/ARCHITECTURE.md`, `/REQUIREMENTS.md`, `/ADR.md`, `/SECURITY.md`, `/CHANGELOG.md`, `/API.md`, `/TESTING.md`, `/DEPLOYMENT.md`.
+- **AST Symbol Cross-Reference Graph**: `/.lumi/knowledge_graph.json` linking HTML element selectors <-> JS listeners <-> CSS custom property tokens <-> ADR references.
+- **Automated Health Telemetry Report**: `/.lumi/health_report.json` computing Maintainability Index, 60 FPS compliance, and security vulnerability status.
+
+---
+
 ## 🔍 Troubleshooting & Common Errors
 
 | Issue / Error Message | Root Cause | Solution |

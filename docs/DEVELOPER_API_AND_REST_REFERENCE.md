@@ -204,30 +204,52 @@ Provides VFS file streaming, multi-turn context sessions, Context Token DSL poli
 }
 ```
 
-#### 4.2 Inspect Provider Configuration (`GET /api/lumi?action=config`)
+#### 4.3 Inspect 10-Pillar Enterprise Documentation Suite (`GET /api/lumi?action=docs`)
 ```http
-GET /api/lumi?action=config HTTP/1.1
+GET /api/lumi?action=docs HTTP/1.1
 Host: galx.ai
 ```
 
 #### Response (`200 OK`):
 ```json
 {
-  "isConfigured": true,
-  "model": {
-    "id": "@cf/zai-org/glm-4.7-flash",
-    "info": {
-      "maxTokens": 131072,
-      "contextWindow": 131072,
-      "supportsImages": false,
-      "supportsPromptCache": false,
-      "inputPrice": 0.06,
-      "outputPrice": 0.4,
-      "description": "GLM-4.7-Flash is a fast and efficient multilingual text generation model with a 131,072 token context window."
-    }
-  },
-  "endpoint": "https://api.cloudflare.com/client/v4/accounts/<account_id>/ai/v1"
+  "roadmap": "# 🚀 Auto-Rolling Product Roadmap...",
+  "wiki": "# 📚 Application Developer Wiki...",
+  "architecture": "# 🏛️ System Architecture Specification...",
+  "requirements": "# 📋 Software Requirements Specification...",
+  "adr": "# 🏛️ Architectural Decision Records...",
+  "security": "# 🛡️ Security Architecture & Threat Model...",
+  "changelog": "# 📜 Release Changelog...",
+  "api": "# 🔌 JS & DOM Event API Reference...",
+  "testing": "# 🧪 Automated QA Testing & Latency Spec...",
+  "deployment": "# 🚀 Edge Production Deployment Guide..."
 }
+```
+
+#### 4.4 Inspect Automated Health Telemetry Report (`GET /api/lumi?action=health`)
+```http
+GET /api/lumi?action=health HTTP/1.1
+Host: galx.ai
+```
+
+#### Response (`200 OK`):
+```json
+{
+  "appTitle": "LUMI Vibecoded Application",
+  "turnIndex": 2,
+  "healthScore": 99,
+  "maintainabilityIndex": 94,
+  "frameBudgetCompliance": "100% (60 FPS Target <= 16.6ms)",
+  "cssTokenCoverage": "100% HSL CSS Custom Property Tokenized",
+  "documentationCompleteness": "10/10 Pillars Fully Synchronized",
+  "securityAuditStatus": "0 Security Vulnerabilities (Sandboxed CSP)"
+}
+```
+
+#### 4.5 Inspect AST Symbol Cross-Reference Knowledge Graph (`GET /api/lumi?action=knowledge_graph`)
+```http
+GET /api/lumi?action=knowledge_graph HTTP/1.1
+Host: galx.ai
 ```
 
 ---

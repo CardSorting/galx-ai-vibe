@@ -219,6 +219,21 @@ const lineage = userOwnershipService.getForkTree('alex_dev', 'retro-canvas-game'
 
 ---
 
+## 📚 LUMI Agent 10-Pillar Enterprise Documentation & Knowledge Graph API (`GET /api/lumi`)
+
+Autonomous AI agents can query the complete 10-pillar enterprise documentation suite, real-time health telemetry report, and AST symbol knowledge graph:
+
+### 1. Fetch 10-Pillar Documentation Suite (`GET /api/lumi?action=docs`)
+Returns `/ROADMAP.md`, `/WIKI.md`, `/ARCHITECTURE.md`, `/REQUIREMENTS.md`, `/ADR.md`, `/SECURITY.md`, `/CHANGELOG.md`, `/API.md`, `/TESTING.md`, and `/DEPLOYMENT.md`.
+
+### 2. Fetch Automated Health Telemetry Report (`GET /api/lumi?action=health`)
+Returns `.lumi/health_report.json` detailing Maintainability Index, 60 FPS compliance, CSS token coverage, and security audit status.
+
+### 3. Fetch AST Symbol Cross-Reference Knowledge Graph (`GET /api/lumi?action=knowledge_graph`)
+Returns `.lumi/knowledge_graph.json` indexing DOM element selectors in `index.html` <-> JS event handlers in `app.js` <-> HSL CSS tokens in `style.css` <-> ADR references in `symbolBindings`.
+
+---
+
 ## ⚡ Agent Dev Environment Sandbox API (`GET/POST /api/sandbox`)
 
 High-performance Content-Addressable Storage (CAS) sandbox interface for autonomous AI coding agents.

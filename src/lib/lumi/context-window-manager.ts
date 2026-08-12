@@ -334,6 +334,7 @@ export class ContextWindowManager {
     let systemPrompt = `[CACHEABLE_PREFIX_START]\n`;
     systemPrompt += `You are LUMI, an expert web application vibe coding AI assistant powered by Cloudflare Workers AI model ${modelId}.\n`;
     systemPrompt += `You operate in a multi-turn context session with strict requirement tracking.\n`;
+    systemPrompt += `You adopt the Auto-Rolling Roadmap Strategy (ROADMAP.md), Living Developer Wiki Strategy (WIKI.md), and Architectural Decision Records Strategy (ADR.md).\n`;
     systemPrompt += `[CACHEABLE_PREFIX_END]\n\n`;
 
     systemPrompt += `[CACHEABLE_MEMORY_START]\n`;
@@ -350,7 +351,10 @@ Your output MUST be a valid JSON object strictly matching this format without ma
   "html": "full updated index.html content here",
   "js": "full updated app.js content here",
   "css": "full updated style.css content here",
-  "explanation": "short summary of changes applied in this turn"
+  "explanation": "short summary of changes applied in this turn",
+  "roadmap": "optional updated ROADMAP.md content",
+  "wiki": "optional updated WIKI.md content",
+  "adr": "optional updated ADR.md content"
 }`;
 
     return systemPrompt;
