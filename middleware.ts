@@ -43,25 +43,23 @@ export async function middleware(request: NextRequest) {
   if (pathname === '/login') {
     const rawRedirect = searchParams.get('redirect');
     const cleanRedirect = LumiUrlSchema.sanitizeRedirectUrl(rawRedirect, '');
-    url.pathname = '/auth/login';
-    if (cleanRedirect) url.searchParams.set('redirect', cleanRedirect);
-    return NextResponse.redirect(url, 308);
+    const redirectUrl = new URL('/auth/login', request.url);
+    if (cleanRedirect) redirectUrl.searchParams.set('redirect', cleanRedirect);
+    return NextResponse.redirect(redirectUrl, 308);
   }
   if (pathname === '/signup') {
     const rawRedirect = searchParams.get('redirect');
     const cleanRedirect = LumiUrlSchema.sanitizeRedirectUrl(rawRedirect, '');
-    url.pathname = '/auth/signup';
-    if (cleanRedirect) url.searchParams.set('redirect', cleanRedirect);
-    return NextResponse.redirect(url, 308);
+    const redirectUrl = new URL('/auth/signup', request.url);
+    if (cleanRedirect) redirectUrl.searchParams.set('redirect', cleanRedirect);
+    return NextResponse.redirect(redirectUrl, 308);
   }
 
   // Hardened Security: If user is ALREADY authenticated and visiting auth pages, redirect to /account or target
   if (user && (pathname === '/auth/login' || pathname === '/auth/signup')) {
     const rawRedirect = searchParams.get('redirect');
     const cleanRedirect = LumiUrlSchema.sanitizeRedirectUrl(rawRedirect, '/account');
-    url.pathname = cleanRedirect;
-    url.searchParams.delete('redirect');
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(new URL(cleanRedirect, request.url));
   }
 
   // Hardened Security: Protect private account management routes if unauthenticated

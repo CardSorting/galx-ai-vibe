@@ -53,9 +53,19 @@ export class LumiUrlSchema {
    */
   static sanitizeRedirectUrl(targetUrl: string | null | undefined, fallback: string = '/account'): string {
     if (!targetUrl || typeof targetUrl !== 'string') return fallback;
-    const trimmed = targetUrl.trim();
-    // Must start with '/' and NOT '//' (protocol relative URL) and NOT contain ':' (protocol scheme)
-    if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !trimmed.includes(':')) {
+    let trimmed = targetUrl.trim();
+
+    try {
+      if (trimmed.includes('%')) {
+        trimmed = decodeURIComponent(trimmed).trim();
+      }
+    } catch {
+      // Ignore decoding exceptions
+    }
+
+    // Must start with '/' and NOT '//' (protocol relative URL) and NOT contain ':' before query string
+    const pathPart = trimmed.split('?')[0];
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//') && !pathPart.includes(':')) {
       return trimmed;
     }
     return fallback;
