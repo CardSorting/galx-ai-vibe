@@ -1,3 +1,5 @@
+import { IncrementalCodeModifier } from './incremental_modifier';
+
 export interface LumiUrlParams {
   username?: string;
   appSlug?: string;
@@ -92,8 +94,9 @@ export class LumiUrlSchema {
    * Slugify raw app title or prompt into a clean URL slug.
    */
   static slugifyAppSlug(title: string): string {
+    const cleanTitle = IncrementalCodeModifier.extractCleanPrompt(title);
     return (
-      title
+      cleanTitle
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '') || 'app'
