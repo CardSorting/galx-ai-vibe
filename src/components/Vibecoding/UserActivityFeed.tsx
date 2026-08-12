@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { UserProfile, AppOwnership } from '@/lib/lumi/user-ownership';
 import { LumiUrlSchema } from '@/lib/lumi/url-schema';
+import { sanitizeDisplayMessage } from '@/components/Vibecoding/VoiceConversationAgent';
 
 interface UserActivityFeedProps {
   profile: UserProfile;
@@ -102,7 +103,7 @@ export function UserActivityFeed({ profile, apps }: UserActivityFeedProps) {
                     {new Date(evt.timestamp).toLocaleDateString()}
                   </span>
                 </div>
-                <div className="text-slate-400 text-[11px] mt-0.5">{evt.detail}</div>
+                <div className="text-slate-400 text-[11px] mt-0.5 break-words whitespace-pre-wrap">{sanitizeDisplayMessage(evt.detail)}</div>
               </div>
             </div>
           ))}
