@@ -256,7 +256,7 @@ export const BuildingTransitionOverlay: React.FC<BuildingTransitionOverlayProps>
       </header>
 
       {/* Main Comforting Card Container */}
-      <main className="w-full max-w-3xl my-auto bg-slate-900/90 border-2 border-purple-500/40 rounded-3xl p-6 sm:p-8 shadow-[0_0_90px_rgba(168,85,247,0.25)] flex flex-col gap-6 relative z-10 backdrop-blur-2xl">
+      <main className="w-full max-w-3xl max-h-[85vh] my-auto bg-slate-900/90 border-2 border-purple-500/40 rounded-3xl p-5 sm:p-7 shadow-[0_0_90px_rgba(168,85,247,0.25)] flex flex-col gap-5 relative z-10 backdrop-blur-2xl overflow-y-auto scrollbar-thin">
         
         {/* Top Reassuring Breadcrumb Timeline with Completed Checkmarks */}
         <div className="flex items-center justify-between border-b border-purple-500/20 pb-4">
@@ -459,7 +459,7 @@ export const BuildingTransitionOverlay: React.FC<BuildingTransitionOverlayProps>
               {/* Typewriter Code Stream Editor */}
               <div
                 ref={codeContainerRef}
-                className="p-4 font-mono text-xs leading-relaxed max-h-64 overflow-y-auto bg-slate-950 text-slate-200 select-text scrollbar-thin"
+                className="p-4 font-mono text-xs leading-relaxed h-48 sm:h-56 overflow-y-auto overflow-x-hidden bg-slate-950 text-slate-200 select-text scrollbar-thin scroll-smooth"
               >
                 {currentLinesStreamed.map((line, idx) => (
                   <div key={idx} className="flex items-start hover:bg-purple-950/20 px-1.5 py-0.5 rounded transition-colors group">
