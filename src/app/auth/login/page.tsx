@@ -50,13 +50,13 @@ function LoginForm() {
 
       if (error) throw error;
 
-      setSuccessMsg('Authentication successful! Redirecting...');
+      setSuccessMsg('Authentication successful! Redirecting to workspace...');
+      router.refresh();
       setTimeout(() => {
-        router.push(redirectPath);
-      }, 800);
+        window.location.assign(redirectPath);
+      }, 400);
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to sign in. Please check your credentials.');
-    } finally {
       setLoading(false);
     }
   };

@@ -68,14 +68,14 @@ function SignupForm() {
       if (error) throw error;
 
       setSuccessMsg(
-        'Account created successfully! Check your email to confirm, or sign in now.'
+        'Account created successfully! Redirecting to workspace...'
       );
+      router.refresh();
       setTimeout(() => {
-        router.push(redirectPath);
-      }, 2500);
+        window.location.assign(redirectPath);
+      }, 500);
     } catch (err: any) {
       setErrorMsg(err.message || 'Failed to create account. Please try again.');
-    } finally {
       setLoading(false);
     }
   };

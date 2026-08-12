@@ -66,18 +66,18 @@ export function AuthModal({ isOpen, onClose, initialMode = 'signin' }: AuthModal
 
         setMessage({
           type: 'success',
-          text: 'Signed in successfully!',
+          text: 'Signed in successfully! Redirecting...',
         });
         setTimeout(() => {
           onClose();
-        }, 1000);
+          window.location.reload();
+        }, 500);
       }
     } catch (err: any) {
       setMessage({
         type: 'error',
         text: err.message || 'An error occurred during authentication.',
       });
-    } finally {
       setLoading(false);
     }
   };
