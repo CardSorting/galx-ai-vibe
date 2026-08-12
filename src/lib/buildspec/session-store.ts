@@ -159,10 +159,16 @@ class AgentSessionStoreService {
       updatedSpec = DynamicBuildSpecInferrer.inferFromUserTurn(session.buildSpec, text);
     }
 
+    const cleanText = text
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '')
+      .replace(/<scratchpad>[\s\S]*?<\/scratchpad>/gi, '')
+      .replace(/<thought>[\s\S]*?<\/thought>/gi, '');
+
     const newMsg: AgentSessionMessage = {
       id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 4)}`,
       sender,
-      text,
+      text: cleanText,
       timestamp: timestampStr,
       evolution,
     };

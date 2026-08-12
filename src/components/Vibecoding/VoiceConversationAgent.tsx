@@ -34,17 +34,37 @@ export function sanitizeDisplayMessage(text: string): string {
   let cleaned = text
     .replace(/<think>[\s\S]*?<\/think>/gi, '')
     .replace(/<reasoning>[\s\S]*?<\/reasoning>/gi, '')
-    .replace(/<scratchpad>[\s\S]*?<\/scratchpad>/gi, '');
+    .replace(/<scratchpad>[\s\S]*?<\/scratchpad>/gi, '')
+    .replace(/<thought>[\s\S]*?<\/thought>/gi, '')
+    .replace(/<system>[\s\S]*?<\/system>/gi, '');
 
-  if (cleaned.includes('LIVING AGENCY BUILD BRIEF') || cleaned.includes('BUILD MANDATE')) {
+  if (
+    cleaned.includes('LIVING AGENCY BUILD BRIEF') ||
+    cleaned.includes('BUILD MANDATE') ||
+    cleaned.includes('PROJECT SIGNAL') ||
+    cleaned.includes('SCOPED REQUIREMENTS') ||
+    cleaned.includes('Decision coverage') ||
+    cleaned.includes('===================================================')
+  ) {
     cleaned = cleaned
-      .replace(/===================================================[\s\S]*?===================================================/g, '')
+      .replace(/={3,}[\s\S]*?={3,}/g, '')
       .replace(/LIVING AGENCY BUILD BRIEF:[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
       .replace(/BUILD MANDATE[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/PROJECT SIGNAL[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/SCOPED REQUIREMENTS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/OPEN DECISIONS & REVERSIBLE AGENCY ASSUMPTIONS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/ACCEPTANCE & QUALITY CRITERIA[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/TEST SCENARIOS & CRITICAL RISKS[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/DISCOVERY DELIBERATION HISTORY[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/- Preserve confirmed requirements[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
+      .replace(/- Build a coherent, usable first version now[\s\S]*?(?=\n\n|\n[A-Z]|$)/gi, '')
       .trim();
   }
 
+  // Strip code blocks or remaining raw markdown fences
   cleaned = cleaned.replace(/```[\s\S]*?```/gi, '').trim();
+
+  // If cleaning stripped everything (because prompt compiler was passed verbatim), return a warm reassuring message
   return cleaned || "Brief aligned! Synthesizing code and launching your web application.";
 }
 
@@ -581,7 +601,7 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
 
                 {/* Inline Chat Bubble Container with Web Audio Google TTS Voice Playback */}
                 <div
-                  onClick={() => isAssistant && AgencyVoiceAssistant.speak(msg.text)}
+                  onClick={() => isAssistant && AgencyVoiceAssistant.speak(sanitizeDisplayMessage(msg.text))}
                   className={`max-w-2xl sm:max-w-4xl lg:max-w-5xl px-5 sm:px-6 py-4 rounded-3xl shadow-2xl border transition-all ${
                     isAssistant
                       ? 'bg-gradient-to-br from-slate-950 via-slate-900 to-purple-950/80 border-purple-500/40 text-slate-100 rounded-tl-sm cursor-pointer hover:border-purple-400/80 group/bubble'
@@ -598,7 +618,7 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          AgencyVoiceAssistant.speak(msg.text);
+                          AgencyVoiceAssistant.speak(sanitizeDisplayMessage(msg.text));
                         }}
                         className="p-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 transition shrink-0 mt-0.5 shadow-sm"
                         title="Play voice audio (Google TTS Web Audio API)"
