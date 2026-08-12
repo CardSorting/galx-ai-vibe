@@ -15,6 +15,8 @@
  * 11. AST Symbol Knowledge Graph & Health Telemetry (`.lumi/knowledge_graph.json`, `.lumi/health_report.json`, `.lumi/decision_tree.json`, `.lumi/audit_trail.log`)
  */
 
+import { IncrementalCodeModifier } from './incremental_modifier';
+
 export interface AdrRecord {
   id: string;
   title: string;
@@ -152,8 +154,8 @@ export class AppDocsEngine {
    * Generates initial 10-pillar documentation suite, health telemetry report & shadow knowledge graph.
    */
   public static generateInitialDocs(appTitle: string, prompt: string): GeneratedDocs {
-    const cleanTitle = appTitle || 'Vibecoded Application';
-    const cleanPrompt = prompt || 'Interactive Web Application';
+    const cleanTitle = IncrementalCodeModifier.extractCleanPrompt(appTitle || 'Vibecoded Application');
+    const cleanPrompt = IncrementalCodeModifier.extractCleanPrompt(prompt || 'Interactive Web Application');
     const timestamp = new Date().toISOString().split('T')[0];
 
     const initialAdrs: AdrRecord[] = [
@@ -458,7 +460,8 @@ TURN : 1 | PHASE : PHASE 1: MVP FOUNDATION & CORE WIREFRAME
       auditTrailLog?: string;
     };
   }): GeneratedDocs {
-    const { userPrompt, turnIndex, explanation, code, existingDocs } = params;
+    const { userPrompt: rawUserPrompt, turnIndex, explanation, code, existingDocs } = params;
+    const userPrompt = IncrementalCodeModifier.extractCleanPrompt(rawUserPrompt);
     const appTitle = params.appTitle || AppDocsEngine.extractTitleFromHtml(code.html) || 'Vibecoded Application';
     const timestamp = new Date().toISOString().split('T')[0];
 

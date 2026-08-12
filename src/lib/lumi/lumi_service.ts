@@ -467,6 +467,7 @@ canvas {
     }
 
 
+    const cleanConcept = IncrementalCodeModifier.extractCleanPrompt(prompt);
     const modelInfo = this.cfHandler.getModel();
     const steps: SwarmThoughtStep[] = [
       {
@@ -475,7 +476,7 @@ canvas {
         title: 'Architecting Project Structure & Knowledge Graph',
         detail: isCloudflareUsed
           ? `Executed Cloudflare Workers AI endpoint [${modelInfo.id}] (${modelInfo.info.contextWindow.toLocaleString()} context tokens)`
-          : `Analyzing prompt: "${prompt}". Evolving 10-pillar documentation suite & symbol knowledge graph...`,
+          : `Analyzing prompt: "${cleanConcept}". Evolving 10-pillar documentation suite & symbol knowledge graph...`,
         timestamp: Date.now(),
         status: 'completed',
       },

@@ -1,5 +1,6 @@
 import React from 'react';
 import { Cpu, CheckCircle2, Loader2, Sparkles, Shield, Code, Palette, Compass } from 'lucide-react';
+import { sanitizeDisplayMessage } from './VoiceConversationAgent';
 
 export interface SwarmThoughtStep {
   id: string;
@@ -96,7 +97,7 @@ export const SwarmStreamConsole: React.FC<SwarmStreamConsoleProps> = ({ steps, i
                 </div>
               </div>
               <p className="text-slate-400 text-[11px] leading-relaxed pl-1">
-                {step.detail}
+                {sanitizeDisplayMessage(step.detail)}
               </p>
             </div>
           ))
