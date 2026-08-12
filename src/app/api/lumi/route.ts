@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { lumiService } from '@/lib/lumi/lumi_service';
+import { SubscriptionEntitlementGuard } from '@/lib/subscriptions/entitlement-guard';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -48,17 +49,66 @@ export async function POST(req: NextRequest) {
 
     if (action === 'turn') {
       const activeSessionId = sessionId || 'default_studio_session';
+
+      // Pre-execution entitlement guard check
+      if (userId) {
+        const entitlement = await SubscriptionEntitlementGuard.assertBuildEntitlement(userId);
+        if (!entitlement.allowed) {
+          return NextResponse.json({
+            error: entitlement.reason,
+            upgradeRequired: true,
+            planId: entitlement.planId,
+          }, { status: entitlement.statusCode || 429 });
+        }
+      }
+
       const result = await lumiService.executeMultiTurnPrompt(activeSessionId, prompt || '', {
         username,
         appSlug,
         passNumber,
         userId,
       });
+
+      // Record metered build event after successful turn execution with idempotency key
+      if (userId) {
+        const idempotencyKey = `ik_${activeSessionId}_t${turnIndex ?? Date.now()}_${prompt?.substring(0, 15)}`;
+        await SubscriptionEntitlementGuard.recordUsageEvent(
+          userId,
+          'build_credit',
+          1,
+          { sessionId: activeSessionId, prompt },
+          idempotencyKey
+        );
+      }
+
       return NextResponse.json(result);
     }
 
     if (action === 'build') {
+      if (userId) {
+        const entitlement = await SubscriptionEntitlementGuard.assertBuildEntitlement(userId);
+        if (!entitlement.allowed) {
+          return NextResponse.json({
+            error: entitlement.reason,
+            upgradeRequired: true,
+            planId: entitlement.planId,
+          }, { status: entitlement.statusCode || 429 });
+        }
+      }
+
       const result = await lumiService.buildAppPrompt(prompt || '');
+
+      if (userId) {
+        const idempotencyKey = `ik_build_${Date.now()}_${prompt?.substring(0, 15)}`;
+        await SubscriptionEntitlementGuard.recordUsageEvent(
+          userId,
+          'build_credit',
+          1,
+          { prompt },
+          idempotencyKey
+        );
+      }
+
       return NextResponse.json(result);
     }
 

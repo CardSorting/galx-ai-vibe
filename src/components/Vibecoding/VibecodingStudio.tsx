@@ -1,11 +1,15 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { Lock, Sparkles, UserPlus, LogIn, ArrowRight } from 'lucide-react';
 import { VoiceOrbCanvas } from './VoiceOrbCanvas';
 import { VoiceConversationAgent } from './VoiceConversationAgent';
 import { PlayableAppStage } from './PlayableAppStage';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { DynamicBuildSpec, useAgentSession } from '@/lib/buildspec';
+import { useAuth } from '@/components/auth/AuthProvider';
+import { LumiUrlSchema } from '@/lib/lumi/url-schema';
 
 export interface ChatTurn {
   id: string;
@@ -25,6 +29,7 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
   initialPrompt,
   initialTemplate,
 }) => {
+  const { user, isLoading } = useAuth();
   const fallbackPrompt = initialPrompt || initialTemplate || 'App';
   const {
     session,
@@ -113,6 +118,69 @@ export const VibecodingStudio: React.FC<VibecodingStudioProps> = ({
       setIsBuilding(false);
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-[calc(100vh-65px)] bg-[#08090C] flex items-center justify-center p-8 text-slate-400 font-mono text-xs">
+        <div className="flex items-center gap-3">
+          <div className="w-4 h-4 rounded-full border-2 border-amber-500 border-t-transparent animate-spin" />
+          <span>Verifying authentication state...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    const redirectUrl = LumiUrlSchema.getStudioSessionUrl(sessionId || '', { prompt: initialPrompt || initialTemplate });
+    return (
+      <div className="min-h-[calc(100vh-65px)] bg-[#08090C] flex items-center justify-center p-4 sm:p-8 relative overflow-hidden text-slate-100">
+        <div className="absolute -top-32 -left-32 w-80 h-80 bg-amber-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-sky-500/10 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="w-full max-w-md bg-[#0d1017]/90 border border-slate-800/90 rounded-3xl p-8 shadow-2xl backdrop-blur-xl text-center space-y-6 relative z-10">
+          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center mx-auto text-amber-400 shadow-inner">
+            <Lock className="w-8 h-8" />
+          </div>
+
+          <div className="space-y-2">
+            <h2 className="text-2xl font-black tracking-tight text-slate-100 flex items-center justify-center gap-2">
+              <span>Authentication Required</span>
+              <Sparkles className="w-4 h-4 text-amber-400" />
+            </h2>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Please sign in or create an account to enter the studio and build applications.
+            </p>
+          </div>
+
+          {fallbackPrompt && fallbackPrompt !== 'App' && (
+            <div className="p-3.5 bg-slate-950/80 border border-slate-800 rounded-2xl text-left">
+              <span className="text-[10px] font-bold text-amber-400 uppercase tracking-widest block mb-1">Your Selected Prompt</span>
+              <p className="text-xs text-slate-200 line-clamp-2 italic">"{fallbackPrompt}"</p>
+            </div>
+          )}
+
+          <div className="space-y-3 pt-2">
+            <Link
+              href={LumiUrlSchema.getSignupUrl(redirectUrl)}
+              className="w-full py-3.5 px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-extrabold rounded-2xl text-xs tracking-wide shadow-xl shadow-amber-500/20 transition-all flex items-center justify-center gap-2 group"
+            >
+              <UserPlus className="w-4 h-4" />
+              <span>Sign Up to Build Apps</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+
+            <Link
+              href={LumiUrlSchema.getLoginUrl(redirectUrl)}
+              className="w-full py-3 px-4 bg-slate-900/90 border border-slate-800 hover:border-slate-700 hover:bg-slate-800 text-slate-300 hover:text-slate-100 font-bold rounded-2xl text-xs transition-all flex items-center justify-center gap-2"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>Already have an account? Sign In</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (phase === 'voice') {
     return (

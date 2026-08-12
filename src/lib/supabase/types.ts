@@ -813,6 +813,66 @@ export type Database = {
         }
         Relationships: []
       }
+      usage_events_log: {
+        Row: {
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          metadata: Json
+          metric_name: string
+          units_consumed: number
+          usage_signature: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          metadata?: Json
+          metric_name: string
+          units_consumed?: number
+          usage_signature?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          metadata?: Json
+          metric_name?: string
+          units_consumed?: number
+          usage_signature?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      usage_security_alerts: {
+        Row: {
+          alert_type: string
+          created_at: string
+          details: Json
+          id: string
+          severity: string
+          user_id: string
+        }
+        Insert: {
+          alert_type: string
+          created_at?: string
+          details?: Json
+          id?: string
+          severity?: string
+          user_id: string
+        }
+        Update: {
+          alert_type?: string
+          created_at?: string
+          details?: Json
+          id?: string
+          severity?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_activity_logs: {
         Row: {
           app_id: string | null
@@ -929,6 +989,126 @@ export type Database = {
           },
         ]
       }
+      user_stripe_customers: {
+        Row: {
+          created_at: string
+          id: string
+          payment_status: string
+          stripe_customer_id: string
+          stripe_price_id: string | null
+          stripe_subscription_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          payment_status?: string
+          stripe_customer_id: string
+          stripe_price_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          payment_status?: string
+          stripe_customer_id?: string
+          stripe_price_id?: string | null
+          stripe_subscription_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_subscriptions: {
+        Row: {
+          billing_cycle: string
+          created_at: string
+          current_period_end: string
+          current_period_start: string
+          id: string
+          plan_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          billing_cycle: string
+          created_at?: string
+          current_period_end?: string
+          current_period_start?: string
+          id?: string
+          plan_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          billing_cycle?: string
+          created_at?: string
+          current_period_end?: string
+          current_period_start?: string
+          id?: string
+          plan_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_usage_ledger: {
+        Row: {
+          active_apps_count: number
+          active_apps_limit: number
+          created_at: string
+          custom_domains_count: number
+          custom_domains_limit: number
+          id: string
+          monthly_build_count: number
+          monthly_build_limit: number
+          period_reset_at: string
+          storage_limit_bytes: number
+          storage_used_bytes: number
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        Insert: {
+          active_apps_count?: number
+          active_apps_limit?: number
+          created_at?: string
+          custom_domains_count?: number
+          custom_domains_limit?: number
+          id?: string
+          monthly_build_count?: number
+          monthly_build_limit?: number
+          period_reset_at?: string
+          storage_limit_bytes?: number
+          storage_used_bytes?: number
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          active_apps_count?: number
+          active_apps_limit?: number
+          created_at?: string
+          custom_domains_count?: number
+          custom_domains_limit?: number
+          id?: string
+          monthly_build_count?: number
+          monthly_build_limit?: number
+          period_reset_at?: string
+          storage_limit_bytes?: number
+          storage_used_bytes?: number
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       trending_apps_view: {
@@ -1025,6 +1205,15 @@ export type Database = {
       }
     }
     Functions: {
+      generate_usage_hmac: {
+        Args: {
+          p_user_id: string
+          p_metric_name: string
+          p_units: number
+          p_timestamp: string
+        }
+        Returns: string
+      }
       gtrgm_compress: {
         Args: {
           "": unknown
@@ -1061,6 +1250,32 @@ export type Database = {
         }
         Returns: undefined
       }
+      increment_user_build_count: {
+        Args: {
+          p_user_id: string
+        }
+        Returns: Json
+      }
+      record_metered_usage_event:
+        | {
+            Args: {
+              p_user_id: string
+              p_metric_name: string
+              p_units?: number
+              p_metadata?: Json
+            }
+            Returns: Json
+          }
+        | {
+            Args: {
+              p_user_id: string
+              p_metric_name: string
+              p_units?: number
+              p_metadata?: Json
+              p_idempotency_key?: string
+            }
+            Returns: Json
+          }
       set_limit: {
         Args: {
           "": number

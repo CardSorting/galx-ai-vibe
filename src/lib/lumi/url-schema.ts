@@ -139,6 +139,15 @@ export class LumiUrlSchema {
   }
 
   /**
+   * Generates Dedicated Checkout URL: /checkout?plan=pro&cycle=annual
+   */
+  static getCheckoutUrl(planId: string = 'pro', cycle: string = 'annual', redirect?: string): string {
+    const search = new URLSearchParams({ plan: planId, cycle });
+    if (redirect) search.set('redirect', redirect);
+    return `/checkout?${search.toString()}`;
+  }
+
+  /**
    * Generates User Profile URL: /u/[username]
    */
   static getUserProfileUrl(username: string): string {

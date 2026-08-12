@@ -89,7 +89,7 @@ export class AgencyVoiceAssistant {
     // Try HTML5 Web Audio Element streaming first (great browser support & autoplay permission compatibility)
     try {
       const audio = new Audio(ttsUrl);
-      audio.playbackRate = 1.3; // 1.3x speed
+      audio.playbackRate = 1.0; // 1.0x normal speed
       this.activeAudio = audio;
 
       audio.onplay = () => this.notifySpeaking(true);
@@ -133,7 +133,7 @@ export class AgencyVoiceAssistant {
 
           const source = this.audioCtx.createBufferSource();
           source.buffer = audioBuffer;
-          source.playbackRate.value = 1.3; // 1.3x speed
+          source.playbackRate.value = 1.0; // 1.0x normal speed
           source.connect(this.audioCtx.destination);
 
           this.currentSource = source;
@@ -165,7 +165,7 @@ export class AgencyVoiceAssistant {
       window.speechSynthesis.cancel();
 
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 1.3; // 1.3x speed
+      utterance.rate = 1.0; // 1.0x normal speed
       utterance.pitch = 1.0;
       utterance.volume = 0.95;
 

@@ -95,3 +95,125 @@ VALUES
     '[]'::jsonb
   )
 ON CONFLICT (session_id) DO NOTHING;
+
+-- 4. Mock User Subscriptions Matrix
+INSERT INTO public.user_subscriptions (
+  id, user_id, plan_id, billing_cycle, status, current_period_start, current_period_end
+)
+VALUES
+  (
+    'a1a1a1a1-a1a1-a1a1-a1a1-a1a1a1a1a1a1',
+    '00000000-0000-0000-0000-000000000001',
+    'pro',
+    'annual',
+    'active',
+    now(),
+    now() + interval '1 year'
+  ),
+  (
+    'b2b2b2b2-b2b2-b2b2-b2b2-b2b2b2b2b2b2',
+    '00000000-0000-0000-0000-000000000002',
+    'starter',
+    'monthly',
+    'active',
+    now(),
+    now() + interval '1 month'
+  )
+ON CONFLICT (user_id) DO NOTHING;
+
+-- 5. Mock User Usage Ledger
+INSERT INTO public.user_usage_ledger (
+  id, user_id, monthly_build_count, monthly_build_limit, active_apps_count, active_apps_limit, custom_domains_count, custom_domains_limit, storage_used_bytes, storage_limit_bytes
+)
+VALUES
+  (
+    'c3c3c3c3-c3c3-c3c3-c3c3-c3c3c3c3c3c3',
+    '00000000-0000-0000-0000-000000000001',
+    42,
+    500,
+    5,
+    50,
+    1,
+    5,
+    1258291200, -- 1.2 GB
+    10737418240 -- 10 GB
+  ),
+  (
+    'd4d4d4d4-d4d4-d4d4-d4d4-d4d4d4d4d4d4',
+    '00000000-0000-0000-0000-000000000002',
+    2,
+    10,
+    1,
+    3,
+    0,
+    0,
+    52428800, -- 50 MB
+    524288000 -- 500 MB
+  )
+ON CONFLICT (user_id) DO NOTHING;
+
+-- 6. Mock Usage Events Time-Series Log
+INSERT INTO public.usage_events_log (
+  id, user_id, metric_name, units_consumed, metadata, created_at
+)
+VALUES
+  (
+    'e5e5e5e5-e5e5-e5e5-e5e5-e5e5e5e5e5e5',
+    '00000000-0000-0000-0000-000000000001',
+    'build_credit',
+    1,
+    '{"sessionId":"session_user_a_multi_turn","prompt":"Build 3D particle game"}'::jsonb,
+    now() - interval '2 days'
+  ),
+  (
+    'f6f6f6f6-f6f6-f6f6-f6f6-f6f6f6f6f6f6',
+    '00000000-0000-0000-0000-000000000002',
+    'build_credit',
+    1,
+    '{"sessionId":"session_user_b_multi_turn","prompt":"Build audio synth studio"}'::jsonb,
+    now() - interval '1 day'
+  )
+ON CONFLICT (id) DO NOTHING;
+
+-- 7. Mock Usage Security Alerts
+INSERT INTO public.usage_security_alerts (
+  id, user_id, alert_type, severity, details, created_at
+)
+VALUES
+  (
+    '77777777-7777-7777-7777-777777777777',
+    '00000000-0000-0000-0000-000000000002',
+    'quota_exceeded',
+    'medium',
+    '{"attempted_units":1,"current_count":10,"limit":10}'::jsonb,
+    now() - interval '1 hour'
+  )
+ON CONFLICT (id) DO NOTHING;
+
+-- 8. Mock User Stripe Customers
+INSERT INTO public.user_stripe_customers (
+  id, user_id, stripe_customer_id, stripe_subscription_id, stripe_price_id, payment_status
+)
+VALUES
+  (
+    '88888888-8888-8888-8888-888888888888',
+    '00000000-0000-0000-0000-000000000001',
+    'cus_test_user_a_123',
+    'sub_test_pro_annual_456',
+    'price_pro_annual_15',
+    'active'
+  ),
+  (
+    '99999999-9999-9999-9999-999999999999',
+    '00000000-0000-0000-0000-000000000002',
+    'cus_test_user_b_789',
+    'sub_test_starter_789',
+    'price_starter_free',
+    'active'
+  )
+ON CONFLICT (user_id) DO NOTHING;
+
+
+
+
+

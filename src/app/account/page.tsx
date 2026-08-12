@@ -8,6 +8,8 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import Link from 'next/link';
 import { User, Package, ShieldCheck, ArrowRight, Sparkles, Plus, Eye, Star, GitFork } from 'lucide-react';
 
+import { SubscriptionUsageHUD } from '@/components/Vibecoding/SubscriptionUsageHUD';
+
 export default function AccountOverviewPage() {
   const { user: authUser, profile: authProfile, isLoading } = useAuth();
 
@@ -133,6 +135,9 @@ export default function AccountOverviewPage() {
           <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">App Views</div>
         </div>
       </div>
+
+      {/* Live Subscription Usage & Entitlements Meter */}
+      <SubscriptionUsageHUD />
 
       {/* Account Feature Hub Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
