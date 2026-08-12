@@ -443,7 +443,7 @@ export const FloatingAgentBubbleWidget: React.FC<FloatingAgentBubbleWidgetProps>
                         : 'bg-slate-800/90 border border-slate-700/80 text-slate-100 rounded-2xl rounded-tl-sm font-medium'
                     }`}
                   >
-                    <p>{sanitizeDisplayMessage(msg.text)}</p>
+                    <p className="break-words whitespace-pre-wrap overflow-hidden">{sanitizeDisplayMessage(msg.text)}</p>
 
                     {/* Fin Pass Evolution Card Attachment */}
                     {msg.evolution && (

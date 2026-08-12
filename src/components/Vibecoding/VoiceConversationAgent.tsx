@@ -1,13 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Bot, 
-  User, 
-  Mic, 
-  Send, 
-  Sparkles, 
-  Volume2, 
+import {
+  Bot,
+  User,
+  Mic,
+  Send,
+  Sparkles,
+  Volume2,
   VolumeX,
   CheckCircle2,
   Wand2,
@@ -16,10 +16,10 @@ import { AgencyVoiceAssistant } from './AgencyVoiceAssistant';
 import { AudioFeedbackEngine } from './AudioFeedbackEngine';
 import { AudioWaveformVisualizer } from './AudioWaveformVisualizer';
 import { VoiceKaraokeStream } from './VoiceKaraokeStream';
-import { 
-  DynamicBuildSpec, 
-  DynamicBuildSpecInferrer, 
-  BuildSpecPromptCompiler 
+import {
+  DynamicBuildSpec,
+  DynamicBuildSpecInferrer,
+  BuildSpecPromptCompiler
 } from '@/lib/buildspec';
 
 export interface ChatMessage {
@@ -309,7 +309,7 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
     if (!text) return;
 
     if (recognitionRef.current) {
-      try { recognitionRef.current.stop(); } catch {}
+      try { recognitionRef.current.stop(); } catch { }
     }
     setIsListening(false);
     setTranscript('');
@@ -410,17 +410,16 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
   return (
     <div className="h-screen w-screen bg-slate-950 flex flex-col items-center justify-between p-3 sm:p-5 font-sans select-none overflow-hidden relative">
       {/* Dynamic Background Lighting Vignettes */}
-      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-all duration-700 blur-[180px] ${
-        isListening
+      <div className={`absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-all duration-700 blur-[180px] ${isListening
           ? 'w-[750px] h-[750px] bg-sky-500/25'
           : isAiSpeaking
-          ? 'w-[750px] h-[750px] bg-purple-500/30 animate-pulse'
-          : 'w-[600px] h-[600px] bg-indigo-600/20'
-      }`} />
+            ? 'w-[750px] h-[750px] bg-purple-500/30 animate-pulse'
+            : 'w-[600px] h-[600px] bg-indigo-600/20'
+        }`} />
 
       {/* Main Full-Width Responsive Conversational Stage */}
       <div className="w-full max-w-7xl flex-1 my-2 sm:my-3 bg-slate-900/80 border-2 border-purple-500/30 rounded-3xl p-4 sm:p-8 shadow-[0_0_50px_rgba(168,85,247,0.15)] backdrop-blur-2xl flex flex-col justify-between relative z-10 overflow-hidden min-h-0">
-        
+
         {/* AI App Design Summary Pill */}
         <button
           type="button"
@@ -464,9 +463,9 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
                 <span className="text-sky-300 font-bold">{buildSpec.readiness.coveragePercent}% Mapped</span>
               </div>
               <div className="w-full bg-slate-900 rounded-full h-2 overflow-hidden border border-slate-800 p-0.5">
-                <div 
-                  className="bg-gradient-to-r from-purple-500 via-indigo-500 to-sky-400 h-full rounded-full transition-all duration-500" 
-                  style={{ width: `${buildSpec.readiness.coveragePercent}%` }} 
+                <div
+                  className="bg-gradient-to-r from-purple-500 via-indigo-500 to-sky-400 h-full rounded-full transition-all duration-500"
+                  style={{ width: `${buildSpec.readiness.coveragePercent}%` }}
                 />
               </div>
             </div>
@@ -586,9 +585,8 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
             return (
               <div
                 key={msg.id}
-                className={`flex items-start gap-3 sm:gap-5 animate-fade-slide-up ${
-                  isAssistant ? 'justify-start' : 'justify-end'
-                }`}
+                className={`flex items-start gap-3 sm:gap-5 animate-fade-slide-up ${isAssistant ? 'justify-start' : 'justify-end'
+                  }`}
               >
                 {/* Assistant Avatar */}
                 {isAssistant && (
@@ -602,11 +600,10 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
                 {/* Inline Chat Bubble Container with Web Audio Google TTS Voice Playback */}
                 <div
                   onClick={() => isAssistant && AgencyVoiceAssistant.speak(sanitizeDisplayMessage(msg.text))}
-                  className={`max-w-2xl sm:max-w-4xl lg:max-w-5xl px-5 sm:px-6 py-4 rounded-3xl shadow-2xl border transition-all ${
-                    isAssistant
+                  className={`max-w-2xl sm:max-w-4xl lg:max-w-5xl px-5 sm:px-6 py-4 rounded-3xl shadow-2xl border transition-all ${isAssistant
                       ? 'bg-gradient-to-br from-slate-950 via-slate-900 to-purple-950/80 border-purple-500/40 text-slate-100 rounded-tl-sm cursor-pointer hover:border-purple-400/80 group/bubble'
                       : 'bg-gradient-to-br from-purple-900/95 via-indigo-950 to-slate-900 border-purple-400/60 text-slate-100 rounded-tr-sm'
-                  }`}
+                    }`}
                   title={isAssistant ? "Click to hear voice audio" : undefined}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -671,11 +668,10 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
           <button
             type="button"
             onClick={toggleListening}
-            className={`px-3.5 py-3 rounded-xl border transition-all duration-300 flex items-center gap-2 ${
-              isListening
+            className={`px-3.5 py-3 rounded-xl border transition-all duration-300 flex items-center gap-2 ${isListening
                 ? 'bg-sky-500 text-slate-950 border-sky-400 shadow-lg shadow-sky-500/50 animate-pulse'
                 : 'bg-slate-950 hover:bg-purple-950/60 text-purple-300 border-slate-800 hover:border-purple-500/50'
-            }`}
+              }`}
             title="Speak hands-free (Press Spacebar)"
           >
             <Mic className={`w-5 h-5 ${isListening ? 'animate-bounce' : ''}`} />
@@ -688,11 +684,10 @@ export const VoiceConversationAgent: React.FC<VoiceConversationAgentProps> = ({
           <button
             type="button"
             onClick={toggleAudioMute}
-            className={`px-3 py-3 rounded-xl border transition flex items-center gap-1.5 ${
-              isMuted
+            className={`px-3 py-3 rounded-xl border transition flex items-center gap-1.5 ${isMuted
                 ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
                 : 'bg-slate-950 hover:bg-slate-800 text-slate-300 border-slate-800'
-            }`}
+              }`}
             title={`Toggle Audio Mute (${modKey}M)`}
           >
             {isMuted ? <VolumeX className="w-4.5 h-4.5" /> : <Volume2 className="w-4.5 h-4.5 text-sky-400" />}

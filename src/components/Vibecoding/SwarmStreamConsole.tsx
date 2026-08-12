@@ -96,7 +96,7 @@ export const SwarmStreamConsole: React.FC<SwarmStreamConsoleProps> = ({ steps, i
                   )}
                 </div>
               </div>
-              <p className="text-slate-400 text-[11px] leading-relaxed pl-1">
+              <p className="text-slate-400 text-[11px] leading-relaxed pl-1 break-words overflow-hidden">
                 {sanitizeDisplayMessage(step.detail)}
               </p>
             </div>
